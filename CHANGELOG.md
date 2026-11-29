@@ -9,6 +9,16 @@ A short record of every build, newest first. Each entry gives the build ID, the 
 - **Corrected 2026-11-26:** the build-049 post-review snapshot was briefly committed and tagged as build-050; its build identity is 049-20261125. Build 050 is the checker-hardening build. No game or shell behaviour changed.
 
 <!-- NEW ENTRIES: paste the newest short entry on the line below this comment, above the previous newest. Never edit older entries except to add a dated correction line in the header. -->
+## 051-20261128 — 2026-11-28 (Same rules for every agent and tool)
+
+Built from prompt: P-51 (stage 3 of the governance audit: make the checker correct for multi-model builds, portable across tools and tamper-evident; private archive file `prompts/P-51_any-agent-same-rules.txt`)  
+Tool and model: **DeepSeek V4.1 Flash Free** (OpenCode); effort High  
+What changed: No game change. The checker now reads the ledger row of the model that built, so a prompt-only row may come first; whole-file hashes use raw bytes and a BOM or CRLF fails; a deleted old prompt, report, manifest, buildlog or archive fails; the newest manifest pins every earlier manifest, the checker and its fault suite. The guide's "existing game" count, the four About game-count strings and the frozen module list are checked. New: `inventory` and `portability` checks, `plans/build-workflow.md`, a capability gate in the prompt template, `plans/backup.md` and the exact owner git order. The checker runs 29 checks; the fault suite runs 57 cases.  
+Games changed: none  
+Checked: check-project.py 29/29 PASS on the mirror; the live check follows the one-step swap. Fault-injection.py 57 cases, 0 unexpected. Both inline scripts parse with `node --check`. All twelve module hashes unchanged.  
+Not checked: Safari, a physical phone, sound playback and owner visual approval after the build.  
+Time and usage: about 28 h 35 min wall-clock, including a token-limit pause; usage not stated because the two-day tool window slid during the pause.
+
 ## 050-20261126 — 2026-11-26 (The rule checker guards the records too)
 
 Built from prompt: P-50 (stage 2 of the governance audit: harden the rule checker and add its fault suite; private archive file `prompts/P-50_checker-hardening.txt`)  
