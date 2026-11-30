@@ -6,8 +6,8 @@
   Repository : https://github.com/lohyapkant/KANTMICROGAMES
   Play online: https://kantmicrogames.lohyapkant.workers.dev/
   Hosting    : Cloudflare Workers (https://workers.cloudflare.com/)
-  Current    : build 051-20261128 — the rule checker is portable and tamper-evident:
-               records, raw bytes, every earlier manifest and the checker itself are pinned
+  Current    : build 052-20261130 — the private rulebook has a front door and a design
+               contract; the checker pins the shell, the module isolation and the rules
   Names      : project and on-screen brand KANTMICROGAMES ·
                save keys and the console tag use the KANTMICROGAMES prefix
   Build log  : build 028-20261114, DeepSeek V4.1 Flash Free (OpenCode) — a short
@@ -1897,7 +1897,7 @@
 
 const APP = {
     name: "KANTMICROGAMES",
-    fileVersion: "051-20261128",       // build number of THIS one-file app
+    fileVersion: "052-20261130",       // build number of THIS one-file app
     savePrefix: "KANTMICROGAMES."      // best scores live at prefix + GAMEID + ".best"
 };
 

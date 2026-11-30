@@ -9,6 +9,14 @@ A short record of every build, newest first. Each entry gives the build ID, the 
 - **Corrected 2026-11-26:** the build-049 post-review snapshot was briefly committed and tagged as build-050; its build identity is 049-20261125. Build 050 is the checker-hardening build. No game or shell behaviour changed.
 
 <!-- NEW ENTRIES: paste the newest short entry on the line below this comment, above the previous newest. Never edit older entries except to add a dated correction line in the header. -->
+## 052-20261130 — 2026-11-30 (The rules front door and the design contract)
+Built from prompt: P-52 (stage 4 of the governance audit: a numbered private rulebook, a design contract, a shell pin, an isolation ratchet, a cleanup queue, tool adapters, one verify command and the Dropbox archive; private archive file `prompts/P-52_rules-front-door.txt`)  
+Tool and model: **DeepSeek V4.1 Flash Free** (OpenCode); effort High  
+What changed: No app or game change. New private `rules/` front door: eleven numbered pages (index, start here, product, design contract D1–D20, shell contract, new-game pipeline, legacy migration, owner git and backup, checker guide, tool adapters, glossary) and two templates. `plans/projects/legacy-modernization.md` lists the six-game cleanup queue and the one-way isolation ratchet; `plans/shell-versions.txt` pins seven flow-critical shell regions by hash. The checker grows from 29 to 34 checks (`shell`, `module-isolation`, `design`, `rules-docs`, `design-contract`) and gains `--print-shell`; the fault suite grows from 57 to 66 cases. New `tests/verify.py` runs every check in one command and `tests/archive-project.py` builds the versioned Dropbox zip with a restore test. `plans/backup.md` and conventions section 9 now describe that archive; the old second-repository plan is retired in place. `AGENTS.md` points at the front door and stays 130/130.  
+Games changed: none  
+Checked: check-project.py 34/34 PASS on the mirror; the live check follows the one-step swap. Fault-injection.py 66 cases, 0 unexpected. Both inline scripts parse with `node --check`. All twelve module hashes unchanged.  
+Not checked: Safari, a physical phone, sound playback and owner visual approval after the build.  
+Time and usage: not measured — the build spanned 2026-11-29 and 2026-11-30; the final meter reading is 580,624 tokens, cache reads not counted.  
 ## 051-20261128 — 2026-11-28 (Same rules for every agent and tool)
 
 Built from prompt: P-51 (stage 3 of the governance audit: make the checker correct for multi-model builds, portable across tools and tamper-evident; private archive file `prompts/P-51_any-agent-same-rules.txt`)  

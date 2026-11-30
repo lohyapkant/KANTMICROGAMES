@@ -4,7 +4,7 @@ Twelve tiny pixel-art games in one HTML file. Open it, pick a game, play a minut
 
 Play online: <https://kantmicrogames.lohyapkant.workers.dev/>
 
-**Current build:** `051-20261128` — twelve games, one file, and a rule checker that now guards the records, history, whole-file bytes and every earlier manifest.
+**Current build:** `052-20261130` — twelve games, one file, a private numbered rulebook, a written set of design rules and a checker that now guards the shell, the module boundaries and the rulebook itself.
 
 ## About this project
 
