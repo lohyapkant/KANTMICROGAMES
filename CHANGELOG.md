@@ -7,8 +7,17 @@ A short record of every build, newest first. Each entry gives the build ID, the 
 - **Corrections are dated, not silent.** A wrong past record is corrected by a dated line that names the build that corrected it.
 - **Corrected in build 028:** 13 lines in entries 000 to 018 were cut off mid-sentence when this record was made in build 027; they were restored in full from the private record. (The build 028 prompt expected 15: entries 001 and 000 were named too, but their lines were already whole, so nothing there needed changing.)
 - **Corrected 2026-11-26:** the build-049 post-review snapshot was briefly committed and tagged as build-050; its build identity is 049-20261125. Build 050 is the checker-hardening build. No game or shell behaviour changed.
+- **Corrected 2026-12-01:** the 053 entry's card measurement for HUGPARADE and CATNAPCATCH said 4 lines / 22 characters; the measured longest instruction lines are 15 and 20 characters. The 053 entry is left as written; build 054 carries the corrected numbers in the design sheets and the queue.
 
 <!-- NEW ENTRIES: paste the newest short entry on the line below this comment, above the previous newest. Never edit older entries except to add a dated correction line in the header. -->
+## 054-20261201 — 2026-12-01 (The capability table: short and long play, saves, guides and multiplayer)
+Built from prompt: P-54 (the capability contract: `plans/game-profiles.txt`, the design-sheet fields, the long/save, guide and multiplayer rules, and the `game-profiles` check; private archive file `prompts/P-54_capability-contract.txt`)  
+Tool and model: **DeepSeek V4.1 Flash Free** (OpenCode); effort High  
+What changed: No game, shell or app behaviour change. `plans/game-profiles.txt` gives every game one row: format, class limit, save, online and players; all twelve are micro, 120 s, no save, offline, one player. Every design sheet now carries `Format`, `Save`, `Online` and `Players`, and the 053 card prose is corrected to the measured widths (HUGPARADE 15, CATNAPCATCH 20, CHASEKILLKANT 16, PENGUINSLIDE 20, HESHETHEYIT 22; the real exceptions are BOOPEEK 25 and SPROUTUP 31). New `rules/10-GAME-CLASSES.md` defines the micro/long classes, the shell-owned save and the resume card; `rules/11-GUIDES.md` defines the offline shelf guide and its anti-drift source; `rules/12-MULTIPLAYER.md` defines local-first play, the dedicated multiplayer section and the scoped offline guarantee. D1, D7, D9, D10 and D20 are updated, the index and glossary grow, and the checker grows from 35 to 36 checks (`game-profiles`) with the fault suite from 71 to 76 cases. `AGENTS.md` stays 130/130; no game or shell region changed.  
+Games changed: none  
+Checked: check-project.py 36/36 PASS on the mirror; the live check follows the one-step swap. Fault-injection.py 76 cases, 0 unexpected. Both inline scripts parse with `node --check`. All twelve module hashes and revisions unchanged.  
+Not checked: Safari, a physical phone, sound playback and owner visual approval after the build.  
+Time and usage: not measured — the session exposes no meter, so no delta is stated.  
 ## 053-20261201 — 2026-12-01 (Design sheets for all twelve games, and the card baseline)
 Built from prompt: P-53 (documentation track: one design sheet per game, the card-width baseline, the playtest form, the two-track cleanup order and the `game-designs` check; private archive file `prompts/P-53_design-sheets-and-cards.txt`)  
 Tool and model: **DeepSeek V4.1 Flash Free** (OpenCode); effort High  
