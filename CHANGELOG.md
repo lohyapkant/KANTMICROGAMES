@@ -9,6 +9,14 @@ A short record of every build, newest first. Each entry gives the build ID, the 
 - **Corrected 2026-11-26:** the build-049 post-review snapshot was briefly committed and tagged as build-050; its build identity is 049-20261125. Build 050 is the checker-hardening build. No game or shell behaviour changed.
 
 <!-- NEW ENTRIES: paste the newest short entry on the line below this comment, above the previous newest. Never edit older entries except to add a dated correction line in the header. -->
+## 053-20261201 — 2026-12-01 (Design sheets for all twelve games, and the card baseline)
+Built from prompt: P-53 (documentation track: one design sheet per game, the card-width baseline, the playtest form, the two-track cleanup order and the `game-designs` check; private archive file `prompts/P-53_design-sheets-and-cards.txt`)  
+Tool and model: **DeepSeek V4.1 Flash Free** (OpenCode); effort High  
+What changed: No game, shell or app behaviour change. `plans/design/` now holds a design sheet for each of the twelve games with the revision, frozen build, live module hash, run length and the exact how-to card. `plans/design-baseline.txt` records the two frozen cards over the 22-character width (BOOPEEK 1 line / 25 characters and SPROUTUP 1 / 31) as a one-way ratchet, so a card that later fits must lose its row. `rules/templates/playtest-sheet.md` is the playtest form. `rules/05-LEGACY-MIGRATION.md` now states the two tracks in order — design sheets first with no unfreeze, then the code debt one game per build — and `plans/projects/legacy-modernization.md` closes queue rows 7 and 8 (HUGPARADE and CATNAPCATCH measured 4 lines / 22 characters) and names the real exceptions. The checker grows from 34 to 35 checks (`game-designs`) and the fault suite from 66 to 71 cases. `AGENTS.md` stays 130/130.  
+Games changed: none  
+Checked: check-project.py 35/35 PASS on the mirror; the live check follows the one-step swap. Fault-injection.py 71 cases, 0 unexpected. Both inline scripts parse with `node --check`. All twelve module hashes and revisions unchanged.  
+Not checked: Safari, a physical phone, sound playback and owner visual approval after the build.  
+Time and usage: not measured — the build spanned 2026-11-30 and 2026-12-01, with token-limit pauses; the two-day readings slid apart, so no delta is stated.  
 ## 052-20261130 — 2026-11-30 (The rules front door and the design contract)
 Built from prompt: P-52 (stage 4 of the governance audit: a numbered private rulebook, a design contract, a shell pin, an isolation ratchet, a cleanup queue, tool adapters, one verify command and the Dropbox archive; private archive file `prompts/P-52_rules-front-door.txt`)  
 Tool and model: **DeepSeek V4.1 Flash Free** (OpenCode); effort High  
