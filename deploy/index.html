@@ -6,8 +6,8 @@
   Repository : https://github.com/lohyapkant/KANTMICROGAMES
   Play online: https://kantmicrogames.lohyapkant.workers.dev/
   Hosting    : Cloudflare Workers (https://workers.cloudflare.com/)
-  Current    : build 056-20261202 — the validation gate: the tag rule, the product
-               build row, full fault coverage and the usage meter; no game change
+  Current    : build 057-20261202 — the first legacy cleanup: PANDASNACK loses its
+               offscreen canvas and gains a four-line how-to card; gameplay is unchanged
   Names      : project and on-screen brand KANTMICROGAMES ·
                save keys and the console tag use the KANTMICROGAMES prefix
   Build log  : build 028-20261114, DeepSeek V4.1 Flash Free (OpenCode) — a short
@@ -1897,7 +1897,7 @@
 
 const APP = {
     name: "KANTMICROGAMES",
-    fileVersion: "056-20261202",       // build number of THIS one-file app
+    fileVersion: "057-20261202",       // build number of THIS one-file app
     savePrefix: "KANTMICROGAMES."      // best scores live at prefix + GAMEID + ".best"
 };
 
@@ -2561,7 +2561,7 @@ function paintPandaSnackPreview(ctx) {
    the module's own versionNumber, the build where its content last changed.
    Keep this table in step with plans/game-versions.txt; the check script,
    tests/check-project.py, compares them. */
-const GAME_REVISIONS = { PANDASNACK: { revision: 1, frozen: true }, BOOPEEK: { revision: 2, frozen: true }, DUCKLINE: { revision: 1, frozen: true }, SPROUTUP: { revision: 1, frozen: true }, SLIMEHOP: { revision: 1, frozen: true }, SNAILRACE: { revision: 1, frozen: true }, HUGPARADE: { revision: 2, frozen: true }, CATNAPCATCH: { revision: 2, frozen: true }, PENGUINSLIDE: { revision: 9, frozen: true }, CHASEKILLKANT: { revision: 4, frozen: true }, HESHETHEYIT: { revision: 2, frozen: true }, SIMONENUTS: { revision: 1, frozen: true } };
+const GAME_REVISIONS = { PANDASNACK: { revision: 2, frozen: true }, BOOPEEK: { revision: 2, frozen: true }, DUCKLINE: { revision: 1, frozen: true }, SPROUTUP: { revision: 1, frozen: true }, SLIMEHOP: { revision: 1, frozen: true }, SNAILRACE: { revision: 1, frozen: true }, HUGPARADE: { revision: 2, frozen: true }, CATNAPCATCH: { revision: 2, frozen: true }, PENGUINSLIDE: { revision: 9, frozen: true }, CHASEKILLKANT: { revision: 4, frozen: true }, HESHETHEYIT: { revision: 2, frozen: true }, SIMONENUTS: { revision: 1, frozen: true } };
 
 /* The identity line's sizes, named so the code below has no loose numbers.
    The height is only a fallback: the real height comes from the CSS. */
@@ -5536,18 +5536,19 @@ syncSoundUI();
     "use strict";
 
     /* ------------------------------------------------------------------
-       MODULE: PANDASNACK — content 007-20261101 — FROZEN.
-       Owner request: temporarily unfrozen in build 007 to add live
-       in-stage HUD score tracking matching DuckLine and BooPeek, then
-       refrozen. It is the reference game for the shared pixel language,
-       and it intentionally paints through the shared stageCtx.
+       MODULE: PANDASNACK — content 057-20261202 — FROZEN.
+       Owner request: unfrozen in build 007 to add live in-stage HUD score
+       tracking, then refrozen; unfrozen again in build 057 for the first
+       legacy cleanup (the offscreen canvas is gone and the title card now
+       teaches the controls). It is the reference game for the shared pixel
+       language, and it intentionally paints through the shared stageCtx.
        ------------------------------------------------------------------ */
 
     /* ---------- PANDASNACK settings ---------- */
 
     const SETTINGS = {
         gameName: "PANDASNACK",
-        versionNumber: "007-20261101",         // game content build (updated in 007 for live HUD)
+        versionNumber: "057-20261202",         // game content build (updated in 057 for the cleanup)
         stageSize: 100,                        // design pixels; stage is a square
         saveKey: "KANTMICROGAMES.PANDASNACK.best",
 
@@ -5894,12 +5895,10 @@ syncSoundUI();
 
     /* ---------- painting ---------- */
 
-    const bgCanvas = document.createElement("canvas");
-    bgCanvas.width = SETTINGS.stageSize;
-    bgCanvas.height = SETTINGS.stageSize;
-
-    function paintBackgroundCache() {
-        const ctx = bgCanvas.getContext("2d");
+    /* The meadow is painted fresh every frame instead of into a private
+       offscreen canvas. The checker squares, tufts and flowers are cheap,
+       and the module now owns no canvas of its own. */
+    function paintBackground(ctx) {
         for (let by = 0; by < 10; by++) {
             for (let bx = 0; bx < 10; bx++) {
                 ctx.fillStyle = (bx + by) % 2 === 0 ? PAL.meadowCheckerA : PAL.meadowCheckerB;
@@ -5987,17 +5986,23 @@ syncSoundUI();
     }
 
     function paintTitle() {
-        drawPanda(stageCtx, 43, 62, {
+        /* A dark plate keeps the four instruction lines readable over the
+           meadow. The lines are the same four recorded in the design sheet. */
+        paintRoundBlob(stageCtx, 5, 6, 90, 52, "rgba(59,47,39,0.72)");
+        paintPixelText(stageCtx, "PANDASNACK", 50, 10, PAL.textPink, null, 2);
+        paintPixelText(stageCtx, "WASD OR ARROWS TO MOVE", 50, 26, PAL.textCream, null, 1);
+        paintPixelText(stageCtx, "SPACE OR TAP TO DASH", 50, 33, PAL.textCream, null, 1);
+        paintPixelText(stageCtx, "EAT BAMBOO DODGE WASPS", 50, 40, PAL.textCream, null, 1);
+        paintPixelText(stageCtx, "THREE HEARTS, NO CLOCK", 50, 47, PAL.textCream, null, 1);
+        drawPanda(stageCtx, 43, 60, {
             bob: Math.floor(clock / 0.9) % 2 === 0 ? 0 : 1,
             blink: panda.blinking,
             chomp: panda.chompT > 0
         });
-        paintPixelText(stageCtx, "PANDA", 50, 15, PAL.textBrown, PAL.meadowCheckerA, 2);
-        paintPixelText(stageCtx, "SNACK!", 50, 30, PAL.textPink, PAL.meadowCheckerA, 2);
+        paintPixelText(stageCtx, "BEST " + Math.max(storedBest, score), 50, 80, PAL.textBrown, null, 1);
         if (Math.floor(clock / 0.55) % 2 === 0) {
-            paintPixelText(stageCtx, "PRESS ANY KEY OR TAP", 50, 84, PAL.textBrown, null, 1);
+            paintPixelText(stageCtx, "PRESS ANY KEY OR TAP", 50, 90, PAL.textBrown, null, 1);
         }
-        paintPixelText(stageCtx, "BEST " + Math.max(storedBest, score), 50, 71, PAL.textBrown, null, 1);
     }
 
     function paintPlay() {
@@ -6049,7 +6054,7 @@ syncSoundUI();
     }
 
     function paint(ctx) {
-        ctx.drawImage(bgCanvas, 0, 0);
+        paintBackground(ctx);
         for (const shoot of bamboo) drawBamboo(shoot);
         if (state === STATE.TITLE) paintTitle();
         else if (state === STATE.PLAY) { paintPlay(); for (const wasp of wasps) drawWasp(wasp); }
@@ -6107,7 +6112,6 @@ syncSoundUI();
         panda.invulnT = 0; panda.chompT = 0; panda.blinking = false; panda.blinkTimer = 2.2;
         bamboo = []; pendingBamboo = 0; respawnTimers = [];
         wasps = []; sparkles = []; waspSpawnTimer = 0;
-        paintBackgroundCache();
         // the title meadow keeps two tasty shoots on display
         bamboo = [{ x: 14, y: 58, sway: 0 }, { x: 80, y: 54, sway: 1 }];
         accumulator = 0;

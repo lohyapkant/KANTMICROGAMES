@@ -12,6 +12,14 @@ A short record of every build, newest first. Each entry gives the build ID, the 
 - **Corrected 2026-12-02:** the 054 and 055 entries first said the session exposed no token meter. The OpenCode session does keep per-message token counts; build 055 now records the measured build window. The 054 row is left as written and its reading is not reconstructed.
 
 <!-- NEW ENTRIES: paste the newest short entry on the line below this comment, above the previous newest. Never edit older entries except to add a dated correction line in the header. -->
+## 057-20261202 — 2026-12-02 (PANDASNACK v2: the first legacy cleanup — no offscreen canvas, a four-line how-to card)
+Built from prompt: P-57 (the first legacy cleanup: PANDASNACK's isolation, card and name; private archive file `prompts/P-57_pandasnack-cleanup.txt`)  
+Tool and model: **DeepSeek V4.1 Flash Free** (OpenCode); effort High  
+What changed: PANDASNACK only. The module no longer creates a private offscreen canvas; the meadow is painted fresh each frame with the same checker squares, tufts and flowers, so its isolation baseline row is gone. The title card now shows `PANDASNACK` and four instruction lines (move, dash, goal, three hearts) at the 22-character limit, replacing the split `PANDA SNACK!` name and the empty card. The revision is v2 and the module hash is new. Gameplay, art, sound, controls and the shelf are unchanged; the other eleven modules are untouched.  
+Games changed: PANDASNACK v1 → v2 (`f6dd1614db8ca9d6` → `58f1c2c5a6aab33d`); eleven others unchanged.  
+Checked: check-project.py 38/38 PASS on the mirror (with `--unfrozen PANDASNACK` while the module was open, and normally after the refreeze); the live check passed after the one-step swap. Fault-injection.py 92 cases, 0 unexpected. Both inline scripts parse with `node --check`. All twelve module hashes and revisions match `plans/game-versions.txt`; `AGENTS.md` 130/130.  
+Not checked: the owner playtest (keyboard, touch, seven viewports, offline, reduced motion, sound), Safari and a physical phone; no behaviour change is claimed beyond the title card.  
+Time and usage: about 17 min (20:06:05–20:23:06 on 2026-12-02); 120,391 tokens processed (61,792 input + 25,876 output + 32,723 reasoning); 6,383,360 cache reads not counted; 54 steps; the difference between the two `opencode stats --days 2 --json` readings.  
 ## 056-20261202 — 2026-12-02 (Validation gate: the tag rule, the product build row, full fault coverage and the usage meter)
 Built from prompt: P-56 (the validation gate before the cleanup queue: audit every rule, check, guardrail, form and record; fix the confirmed defects; prove every check with a fault; private archive file `prompts/P-56_validation-gate.txt`)  
 Tool and model: **DeepSeek V4.1 Flash Free** (OpenCode); effort High  
