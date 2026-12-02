@@ -12,6 +12,14 @@ A short record of every build, newest first. Each entry gives the build ID, the 
 - **Corrected 2026-12-02:** the 054 and 055 entries first said the session exposed no token meter. The OpenCode session does keep per-message token counts; build 055 now records the measured build window. The 054 row is left as written and its reading is not reconstructed.
 
 <!-- NEW ENTRIES: paste the newest short entry on the line below this comment, above the previous newest. Never edit older entries except to add a dated correction line in the header. -->
+## 056-20261202 — 2026-12-02 (Validation gate: the tag rule, the product build row, full fault coverage and the usage meter)
+Built from prompt: P-56 (the validation gate before the cleanup queue: audit every rule, check, guardrail, form and record; fix the confirmed defects; prove every check with a fault; private archive file `prompts/P-56_validation-gate.txt`)  
+Tool and model: **DeepSeek V4.1 Flash Free** (OpenCode); effort High  
+What changed: No game, shell or app behaviour change. `rules/06-GIT-AND-BACKUP.md` now says what to do when a tag already exists: the owner may move a tag that points at an earlier commit of the same build, and a tag from a different build is never moved. `build-id` also checks the `rules/01-PRODUCT.md` row, so the duplicate current-build fact can no longer drift. The new `fault-coverage` check reads the fault suite and fails when a registered check has no planted fault; eleven older meta-checks gained their missing faults. `plans/conventions.md` says a tool with a meter (OpenCode: `opencode stats --days 2 --json`) is never "not measured". The checker grows from 37 to 38 checks and the fault suite from 80 to 92 cases. `AGENTS.md` stays 130/130; all twelve module hashes unchanged.  
+Games changed: none  
+Checked: check-project.py 38/38 PASS on the mirror; the live check follows the one-step swap. Fault-injection.py 92 cases, 0 unexpected. Both inline scripts parse with `node --check`. All twelve module hashes and revisions unchanged.  
+Not checked: Safari, a physical phone, sound playback and owner visual approval after the build; the guide, save and multiplayer features do not exist yet.  
+Time and usage: about 23 minutes; 205,165 tokens processed (129,040 input + 27,994 output + 48,131 reasoning; 9,057,152 cache reads not counted), the difference between the two `opencode stats --days 1 --json` readings at 07:59:41 and 08:22:22 on 2026-12-02.  
 ## 055-20261201 — 2026-12-01 (Contract validation: stale facts, the capability forms and stricter checks)
 Built from prompt: P-55 (the contract validation pass: correct stale rule facts, put the capability fields into the concept, review, playtest and prompt forms, require the canonical class limit, scan for network tokens and prove each change with a fault; private archive file `prompts/P-55_contract-validation.txt`)  
 Tool and model: **DeepSeek V4.1 Flash Free** (OpenCode); effort High  
