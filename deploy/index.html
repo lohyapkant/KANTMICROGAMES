@@ -6,8 +6,8 @@
   Repository : https://github.com/lohyapkant/KANTMICROGAMES
   Play online: https://kantmicrogames.lohyapkant.workers.dev/
   Hosting    : Cloudflare Workers (https://workers.cloudflare.com/)
-  Current    : build 057-20261202 — the first legacy cleanup: PANDASNACK loses its
-               offscreen canvas and gains a four-line how-to card; gameplay is unchanged
+  Current    : build 058-20261202 — the second legacy cleanup: HUGPARADE's score
+               epoch moves to shell helpers; its card and gameplay are unchanged
   Names      : project and on-screen brand KANTMICROGAMES ·
                save keys and the console tag use the KANTMICROGAMES prefix
   Build log  : build 028-20261114, DeepSeek V4.1 Flash Free (OpenCode) — a short
@@ -1897,7 +1897,7 @@
 
 const APP = {
     name: "KANTMICROGAMES",
-    fileVersion: "057-20261202",       // build number of THIS one-file app
+    fileVersion: "058-20261202",       // build number of THIS one-file app
     savePrefix: "KANTMICROGAMES."      // best scores live at prefix + GAMEID + ".best"
 };
 
@@ -1935,6 +1935,26 @@ function saveLastResult(gameId, text) {
         window.localStorage.setItem(APP.savePrefix + gameId + ".last", String(text));
     } catch (error) {
         /* saving quietly refused; the answer still shows this run */
+    }
+}
+
+/* Build 058: the score epoch for a game whose score scale changed.
+   HUGPARADE uses it to retire a 014 best (100+) once when the 015 scale
+   starts. The key is the same one the module used before the isolation
+   cleanup, so an already-migrated player is not reset again. */
+function readScoreEpoch(gameId) {
+    try {
+        return window.localStorage.getItem(APP.savePrefix + gameId + ".best.epoch");
+    } catch (error) {
+        return null;  // private browsing: the epoch check falls back to a reset
+    }
+}
+
+function saveScoreEpoch(gameId, epoch) {
+    try {
+        window.localStorage.setItem(APP.savePrefix + gameId + ".best.epoch", String(epoch));
+    } catch (error) {
+        /* saving quietly refused; the epoch check still runs next launch */
     }
 }
 
@@ -2561,7 +2581,7 @@ function paintPandaSnackPreview(ctx) {
    the module's own versionNumber, the build where its content last changed.
    Keep this table in step with plans/game-versions.txt; the check script,
    tests/check-project.py, compares them. */
-const GAME_REVISIONS = { PANDASNACK: { revision: 2, frozen: true }, BOOPEEK: { revision: 2, frozen: true }, DUCKLINE: { revision: 1, frozen: true }, SPROUTUP: { revision: 1, frozen: true }, SLIMEHOP: { revision: 1, frozen: true }, SNAILRACE: { revision: 1, frozen: true }, HUGPARADE: { revision: 2, frozen: true }, CATNAPCATCH: { revision: 2, frozen: true }, PENGUINSLIDE: { revision: 9, frozen: true }, CHASEKILLKANT: { revision: 4, frozen: true }, HESHETHEYIT: { revision: 2, frozen: true }, SIMONENUTS: { revision: 1, frozen: true } };
+const GAME_REVISIONS = { PANDASNACK: { revision: 2, frozen: true }, BOOPEEK: { revision: 2, frozen: true }, DUCKLINE: { revision: 1, frozen: true }, SPROUTUP: { revision: 1, frozen: true }, SLIMEHOP: { revision: 1, frozen: true }, SNAILRACE: { revision: 1, frozen: true }, HUGPARADE: { revision: 3, frozen: true }, CATNAPCATCH: { revision: 2, frozen: true }, PENGUINSLIDE: { revision: 9, frozen: true }, CHASEKILLKANT: { revision: 4, frozen: true }, HESHETHEYIT: { revision: 2, frozen: true }, SIMONENUTS: { revision: 1, frozen: true } };
 
 /* The identity line's sizes, named so the code below has no loose numbers.
    The height is only a fallback: the real height comes from the CSS. */
@@ -6176,8 +6196,8 @@ syncSoundUI();
      let those modules read these names. The only shared things a
      module may touch are: the module contract (start / stop / restart /
      update / paint / onDir / onAction / onStageTap / onAnyKey), the
-     pixel helpers in PART 1, readBest / saveBest, and the shared chrome
-     handles scoreEl / bestEl / msgEl.
+     pixel helpers in PART 1, readBest / saveBest, readScoreEpoch /
+     saveScoreEpoch, and the shared chrome handles scoreEl / bestEl / msgEl.
    * Every private name in this module is prefixed peek / boo / pip /
      BOO_ / PIP_ on purpose. Keep that habit when adding art or logic.
    * Paint with the ctx passed into paint(ctx); never assume stageCtx.
@@ -10082,13 +10102,14 @@ syncSoundUI();
 
 
 /* ==================================================================
-   PART 5-G — HUGPARADE module (content 015-20261102) — FROZEN
+   PART 5-G — HUGPARADE module (content 058-20261202) — FROZEN
    ------------------------------------------------------------------
    MODULE BOUNDARY — READ BEFORE EDITING
-   * MODULE: HUGPARADE — content 015-20261102 — FROZEN.
+   * MODULE: HUGPARADE — content 058-20261202 — FROZEN.
      Owner request (build 026): the hedge-maze hug chase is approved
      as-is. Do not restyle, rebalance or refactor this module; ask the
-     owner before touching its art.
+     owner before touching its art. Unfrozen in build 058 for the first
+     isolation cleanup: the score epoch now goes through shell helpers.
    * Everything inside this IIFE is PRIVATE to HUGPARADE: SETTINGS,
      palette, hedge maps, maze state, timers and draw helpers.
    * Do NOT read or write other modules' names from here, and do NOT
@@ -10113,7 +10134,7 @@ syncSoundUI();
 
     const SETTINGS = {
         gameName: "HUGPARADE",
-        versionNumber: "015-20261102",
+        versionNumber: "058-20261202",
         stageSize: 100,
         saveKey: "KANTMICROGAMES.HUGPARADE.best",
         scoreEpoch: "015",
@@ -11079,18 +11100,14 @@ syncSoundUI();
     /* ---------- HUGPARADE module contract ---------- */
 
     /* 014 scored 100+ per hug; 015 scores 1..4, so the first 015 launch
-       retires the old best once and starts the new scale at zero */
+       retires the old best once and starts the new scale at zero. The
+       epoch key is read and written through the shell helpers. */
     function loadBestWithEpoch() {
         let best = readBest(SETTINGS.gameName);
-        try {
-            const epochKey = APP.savePrefix + SETTINGS.gameName + ".best.epoch";
-            if (window.localStorage.getItem(epochKey) !== SETTINGS.scoreEpoch) {
-                window.localStorage.setItem(epochKey, SETTINGS.scoreEpoch);
-                saveBest(SETTINGS.gameName, 0);
-                best = 0;
-            }
-        } catch (error) {
-            /* storage refused: keep the value readBest already returned */
+        if (readScoreEpoch(SETTINGS.gameName) !== SETTINGS.scoreEpoch) {
+            saveScoreEpoch(SETTINGS.gameName, SETTINGS.scoreEpoch);
+            saveBest(SETTINGS.gameName, 0);
+            best = 0;
         }
         return best;
     }

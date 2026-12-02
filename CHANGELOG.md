@@ -12,6 +12,14 @@ A short record of every build, newest first. Each entry gives the build ID, the 
 - **Corrected 2026-12-02:** the 054 and 055 entries first said the session exposed no token meter. The OpenCode session does keep per-message token counts; build 055 now records the measured build window. The 054 row is left as written and its reading is not reconstructed.
 
 <!-- NEW ENTRIES: paste the newest short entry on the line below this comment, above the previous newest. Never edit older entries except to add a dated correction line in the header. -->
+## 058-20261202 — 2026-12-02 (HUGPARADE v3: the second legacy cleanup — the score epoch moves to shell helpers)
+Built from prompt: P-58 (the second legacy cleanup: HUGPARADE's score epoch; private archive file `prompts/P-58_hugparade-cleanup.txt`)  
+Tool and model: **DeepSeek V4.1 Flash Free** (OpenCode); effort High  
+What changed: HUGPARADE only. The module no longer reads or writes `window.localStorage`; the score-epoch check now calls the new shell helpers `readScoreEpoch` / `saveScoreEpoch`, which use the same `KANTMICROGAMES.HUGPARADE.best.epoch` key. An already-migrated player keeps the 015 epoch and is not reset again; a 014 best is still retired once. The two isolation baseline rows are gone. The revision is v3 and the module hash is new. The card, art, sound, controls, gameplay and the shelf are unchanged; the other eleven modules are untouched.  
+Games changed: HUGPARADE v2 → v3 (`151deb6e718b23a6` → `43d036a83231f2bc`); eleven others unchanged.  
+Checked: check-project.py 38/38 PASS on the mirror (with `--unfrozen HUGPARADE` while the module was open, and normally after the refreeze); the live check passed after the one-step swap. Fault-injection.py 93 cases, 0 unexpected. Both inline scripts parse with `node --check`. All twelve module hashes and revisions match `plans/game-versions.txt`; `AGENTS.md` 130/130. The shell pin is unchanged: the two helpers sit outside every pinned region.  
+Not checked: the owner playtest (keyboard, touch, seven viewports, offline, reduced motion, sound), Safari and a physical phone; no behaviour change is claimed beyond the epoch's storage path.  
+Time and usage: about 11 min (20:41:08–20:52:34 on 2026-12-02); 119,482 tokens processed (81,007 input + 20,638 output + 17,837 reasoning); 4,746,624 cache reads not counted; 44 steps.  
 ## 057-20261202 — 2026-12-02 (PANDASNACK v2: the first legacy cleanup — no offscreen canvas, a four-line how-to card)
 Built from prompt: P-57 (the first legacy cleanup: PANDASNACK's isolation, card and name; private archive file `prompts/P-57_pandasnack-cleanup.txt`)  
 Tool and model: **DeepSeek V4.1 Flash Free** (OpenCode); effort High  
