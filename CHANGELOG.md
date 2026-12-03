@@ -12,6 +12,14 @@ A short record of every build, newest first. Each entry gives the build ID, the 
 - **Corrected 2026-12-02:** the 054 and 055 entries first said the session exposed no token meter. The OpenCode session does keep per-message token counts; build 055 now records the measured build window. The 054 row is left as written and its reading is not reconstructed.
 
 <!-- NEW ENTRIES: paste the newest short entry on the line below this comment, above the previous newest. Never edit older entries except to add a dated correction line in the header. -->
+## 063-20261203 — 2026-12-03 (BOOPEEK v3: the seventh legacy cleanup — the how-to card fits)
+Built from prompt: P-63 (the seventh legacy cleanup: BOOPEEK's card; private archive file `prompts/P-63_boopeek-card.txt`)  
+Tool and model: **DeepSeek V4.1 Flash Free** (OpenCode); effort High  
+What changed: BOOPEEK only. Its single how-to line, `POKE HIM WHEN HE POPS OUT` (25 characters), became two lines, `POKE HIM WHEN` and `HE POPS OUT` (13 and 11), inside the four-line / 22-character rule. The design-baseline row is gone, the revision is v3 and the module hash is new. The card wording, art, sound, controls, scoring, gameplay and the shelf are unchanged; the other eleven modules are untouched.  
+Games changed: BOOPEEK v2 → v3 (`f321297984175b84` → `e38f6a9f207b23ff`); eleven others unchanged.  
+Checked: check-project.py 38/38 PASS on the mirror and again live after the one-step swap. Fault-injection.py 93 cases, 0 unexpected. Both inline scripts parse. All twelve module hashes and revisions match `plans/game-versions.txt`; `AGENTS.md` 130/130. The shell pin is unchanged.  
+Not checked: the owner playtest (keyboard, touch, seven viewports, offline, reduced motion, sound), Safari and a physical phone. The card holds the same words in the same order; only the line break changed.  
+Time and usage: about 5 min (20:16:07–20:21:31 on 2026-12-03); 60,184 tokens processed (36,385 input + 16,683 output + 7,116 reasoning); 1,882,752 cache reads not counted; 20 steps.  
 ## 062-20261203 — 2026-12-03 (SIMONENUTS v2: the sixth and last legacy cleanup — the clock moves to a shell helper)
 Built from prompt: P-62 (the sixth legacy cleanup: SIMONENUTS's clock; private archive file `prompts/P-62_simonanuts-cleanup.txt`)  
 Tool and model: **DeepSeek V4.1 Flash Free** (OpenCode); effort High  

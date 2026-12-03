@@ -6,8 +6,8 @@
   Repository : https://github.com/lohyapkant/KANTMICROGAMES
   Play online: https://kantmicrogames.lohyapkant.workers.dev/
   Hosting    : Cloudflare Workers (https://workers.cloudflare.com/)
-  Current    : build 062-20261203 — the sixth legacy cleanup: SIMONENUTS asks the
-               shell for its clock; its card and gameplay are unchanged
+  Current    : build 063-20261203 — the seventh legacy cleanup: BOOPEEK's one
+               25-character card line becomes two lines; gameplay is unchanged
   Names      : project and on-screen brand KANTMICROGAMES ·
                save keys and the console tag use the KANTMICROGAMES prefix
   Build log  : build 028-20261114, DeepSeek V4.1 Flash Free (OpenCode) — a short
@@ -1897,7 +1897,7 @@
 
 const APP = {
     name: "KANTMICROGAMES",
-    fileVersion: "062-20261203",       // build number of THIS one-file app
+    fileVersion: "063-20261203",       // build number of THIS one-file app
     savePrefix: "KANTMICROGAMES."      // best scores live at prefix + GAMEID + ".best"
 };
 
@@ -2588,7 +2588,7 @@ function paintPandaSnackPreview(ctx) {
    the module's own versionNumber, the build where its content last changed.
    Keep this table in step with plans/game-versions.txt; the check script,
    tests/check-project.py, compares them. */
-const GAME_REVISIONS = { PANDASNACK: { revision: 2, frozen: true }, BOOPEEK: { revision: 2, frozen: true }, DUCKLINE: { revision: 1, frozen: true }, SPROUTUP: { revision: 1, frozen: true }, SLIMEHOP: { revision: 1, frozen: true }, SNAILRACE: { revision: 1, frozen: true }, HUGPARADE: { revision: 3, frozen: true }, CATNAPCATCH: { revision: 2, frozen: true }, PENGUINSLIDE: { revision: 10, frozen: true }, CHASEKILLKANT: { revision: 5, frozen: true }, HESHETHEYIT: { revision: 3, frozen: true }, SIMONENUTS: { revision: 2, frozen: true } };
+const GAME_REVISIONS = { PANDASNACK: { revision: 2, frozen: true }, BOOPEEK: { revision: 3, frozen: true }, DUCKLINE: { revision: 1, frozen: true }, SPROUTUP: { revision: 1, frozen: true }, SLIMEHOP: { revision: 1, frozen: true }, SNAILRACE: { revision: 1, frozen: true }, HUGPARADE: { revision: 3, frozen: true }, CATNAPCATCH: { revision: 2, frozen: true }, PENGUINSLIDE: { revision: 10, frozen: true }, CHASEKILLKANT: { revision: 5, frozen: true }, HESHETHEYIT: { revision: 3, frozen: true }, SIMONENUTS: { revision: 2, frozen: true } };
 
 /* The identity line's sizes, named so the code below has no loose numbers.
    The height is only a fallback: the real height comes from the CSS. */
@@ -6190,10 +6190,10 @@ syncSoundUI();
 })();
 
 /* ==================================================================
-   PART 5-B — BOOPEEK module (content 006-20261101) — FROZEN
+   PART 5-B — BOOPEEK module (content 063-20261203) — FROZEN
    ------------------------------------------------------------------
    MODULE BOUNDARY — READ BEFORE EDITING
-   * MODULE: BOOPEEK — content 006-20261101 — FROZEN.
+   * MODULE: BOOPEEK — content 063-20261203 — FROZEN.
      Owner request: do not restyle, rebalance or refactor this module
      without the owner asking. Pip the lantern mouse and Boo the nightcap
      ghost are approved as-is.
@@ -6219,7 +6219,7 @@ syncSoundUI();
 
     const SETTINGS = {
         gameName: "BOOPEEK",
-        versionNumber: "006-20261101",
+        versionNumber: "063-20261203",
         stageSize: 100,
         saveKey: "KANTMICROGAMES.BOOPEEK.best",
 
@@ -6855,9 +6855,10 @@ syncSoundUI();
     }
 
     function paintPeekTitle(ctx) {
-        drawPeekPlate(ctx, 8, 32, 0.80);
-        paintPixelText(ctx, "BOOPEEK", 50, 13, PAL.booTextPink, PAL.booGhostDark, 2);
-        paintPixelText(ctx, "POKE HIM WHEN HE POPS OUT", 50, 29, PAL.booText, null, 1);
+        drawPeekPlate(ctx, 8, 38, 0.80);
+        paintPixelText(ctx, "BOOPEEK", 50, 12, PAL.booTextPink, PAL.booGhostDark, 2);
+        paintPixelText(ctx, "POKE HIM WHEN", 50, 27, PAL.booText, null, 1);
+        paintPixelText(ctx, "HE POPS OUT", 50, 37, PAL.booText, null, 1);
         if (Math.floor(peekClock / 0.55) % 2 === 0) {
             drawPeekPlate(ctx, 80, 12, 0.72);
             paintPixelText(ctx, "PRESS ANY KEY OR TAP", 50, 84, PAL.booText, PAL.booGhostDark, 1);
