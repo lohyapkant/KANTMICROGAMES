@@ -12,6 +12,14 @@ A short record of every build, newest first. Each entry gives the build ID, the 
 - **Corrected 2026-12-02:** the 054 and 055 entries first said the session exposed no token meter. The OpenCode session does keep per-message token counts; build 055 now records the measured build window. The 054 row is left as written and its reading is not reconstructed.
 
 <!-- NEW ENTRIES: paste the newest short entry on the line below this comment, above the previous newest. Never edit older entries except to add a dated correction line in the header. -->
+## 061-20261203 — 2026-12-03 (HESHETHEYIT v3: the fifth legacy cleanup — the private ?test=1 hook is removed)
+Built from prompt: P-61 (the fifth legacy cleanup: HESHETHEYIT's test hook; private archive file `prompts/P-61_heshetheyit-cleanup.txt`)  
+Tool and model: **DeepSeek V4.1 Flash Free** (OpenCode); effort High  
+What changed: HESHETHEYIT only. The private `?test=1` hook and its fixture (`snapshot`, `forceFlower`, `showPick`, `pullStart`, `pullInstant`, `showResult`) are removed because no current check used them. The module no longer reads `window.location` or writes `window.__HESHETHEYIT_TEST__`, so its isolation row is gone. The revision is v3 and the module hash is new. The card, art, sound, controls, gameplay and the shelf are unchanged; the other eleven modules are untouched.  
+Games changed: HESHETHEYIT v2 → v3 (`056e61bec1c933f2` → `9a4c0e95d2eaad48`); eleven others unchanged.  
+Checked: check-project.py 38/38 PASS on the mirror (with `--unfrozen HESHETHEYIT` while the module was open, and normally after the refreeze); the live check passed after the one-step swap. Fault-injection.py 93 cases, 0 unexpected. Both inline scripts parse. All twelve module hashes and revisions match `plans/game-versions.txt`; `AGENTS.md` 130/130. The shell pin is unchanged.  
+Not checked: the owner playtest (keyboard, touch, seven viewports, offline, reduced motion, sound), Safari and a physical phone; the removed hook was test-only and no current check used it.  
+Time and usage: about 4 min (19:43:08–19:47:12 on 2026-12-03); 37,094 tokens processed (21,306 input + 13,992 output + 1,796 reasoning); 1,700,736 cache reads not counted; 19 steps.  
 ## 060-20261203 — 2026-12-03 (CHASEKILLKANT v5: the fourth legacy cleanup — the private ?test=1 hook is removed)
 Built from prompt: P-60 (the fourth legacy cleanup: CHASEKILLKANT's test hook; private archive file `prompts/P-60_chasekillkant-cleanup.txt`)  
 Tool and model: **DeepSeek V4.1 Flash Free** (OpenCode); effort High  

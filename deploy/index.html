@@ -6,7 +6,7 @@
   Repository : https://github.com/lohyapkant/KANTMICROGAMES
   Play online: https://kantmicrogames.lohyapkant.workers.dev/
   Hosting    : Cloudflare Workers (https://workers.cloudflare.com/)
-  Current    : build 060-20261203 — the fourth legacy cleanup: CHASEKILLKANT loses
+  Current    : build 061-20261203 — the fifth legacy cleanup: HESHETHEYIT loses
                its private ?test=1 hook; its card and gameplay are unchanged
   Names      : project and on-screen brand KANTMICROGAMES ·
                save keys and the console tag use the KANTMICROGAMES prefix
@@ -1897,7 +1897,7 @@
 
 const APP = {
     name: "KANTMICROGAMES",
-    fileVersion: "060-20261203",       // build number of THIS one-file app
+    fileVersion: "061-20261203",       // build number of THIS one-file app
     savePrefix: "KANTMICROGAMES."      // best scores live at prefix + GAMEID + ".best"
 };
 
@@ -2581,7 +2581,7 @@ function paintPandaSnackPreview(ctx) {
    the module's own versionNumber, the build where its content last changed.
    Keep this table in step with plans/game-versions.txt; the check script,
    tests/check-project.py, compares them. */
-const GAME_REVISIONS = { PANDASNACK: { revision: 2, frozen: true }, BOOPEEK: { revision: 2, frozen: true }, DUCKLINE: { revision: 1, frozen: true }, SPROUTUP: { revision: 1, frozen: true }, SLIMEHOP: { revision: 1, frozen: true }, SNAILRACE: { revision: 1, frozen: true }, HUGPARADE: { revision: 3, frozen: true }, CATNAPCATCH: { revision: 2, frozen: true }, PENGUINSLIDE: { revision: 10, frozen: true }, CHASEKILLKANT: { revision: 5, frozen: true }, HESHETHEYIT: { revision: 2, frozen: true }, SIMONENUTS: { revision: 1, frozen: true } };
+const GAME_REVISIONS = { PANDASNACK: { revision: 2, frozen: true }, BOOPEEK: { revision: 2, frozen: true }, DUCKLINE: { revision: 1, frozen: true }, SPROUTUP: { revision: 1, frozen: true }, SLIMEHOP: { revision: 1, frozen: true }, SNAILRACE: { revision: 1, frozen: true }, HUGPARADE: { revision: 3, frozen: true }, CATNAPCATCH: { revision: 2, frozen: true }, PENGUINSLIDE: { revision: 10, frozen: true }, CHASEKILLKANT: { revision: 5, frozen: true }, HESHETHEYIT: { revision: 3, frozen: true }, SIMONENUTS: { revision: 1, frozen: true } };
 
 /* The identity line's sizes, named so the code below has no loose numbers.
    The height is only a fallback: the real height comes from the CSS. */
@@ -16139,7 +16139,7 @@ syncSoundUI();
 
 
 /* ==================================================================
-   PART 5-K — HESHETHEYIT module (content 043-20261121)
+   PART 5-K — HESHETHEYIT module (content 061-20261203)
    PRIVATE to HESHETHEYIT. Shared: the contract, the PART 1 pixel
    helpers, readBest / saveBest, readLastResult / saveLastResult,
    readDeviceHour, setActionLabel, setScoreChipsHidden and msgEl.
@@ -16175,7 +16175,7 @@ syncSoundUI();
     /* ---------- HESHETHEYIT settings (private) ---------- */
     const SETTINGS = {
         gameName: "HESHETHEYIT",
-        versionNumber: "043-20261121",
+        versionNumber: "061-20261203",
         stageSize: 100,
         saveKey: "KANTMICROGAMES.HESHETHEYIT.best",   // a label; the shell owns the real key
 
@@ -17593,94 +17593,6 @@ syncSoundUI();
         start, stop, restart, update, paint, onDir, onAction, onStageTap, onAnyKey
     });
 
-    /* ---------- HESHETHEYIT test hook (private, only with ?test=1) ---------- */
-
-    /* A small test window: the browser and logic checks use it to set up a
-       flower or an answer without waiting through a whole reading. It is
-       never installed in a normal visit. */
-    if (window.location && window.location.search.indexOf("test=1") >= 0) {
-        window.__HESHETHEYIT_TEST__ = {
-            /* Read the current state without touching it. */
-            snapshot: function () {
-                const headX = LAYOUT.flowerCentreX +
-                    Math.round(Math.sin(worldClock * SETTINGS.swaySpeed) * SETTINGS.swayAmplitudePixels) +
-                    recoilOffset();
-                return {
-                    state: state,
-                    actionLabel: currentActionLabel,
-                    selectedIndex: selectedIndex,
-                    selectedLabel: PRONOUNS[selectedIndex].label,
-                    petalCount: flower ? flower.petalCount : 0,
-                    seed: flower ? flower.seed : 0,
-                    petalsLeft: petalsLeft,
-                    phrase: phrase,
-                    answer: answer,
-                    skyPhase: chosenSky,
-                    deviceSkyPhase: SKY_NAMES[deviceSkyIndex],
-                    paletteName: flower ? flower.palette.name : "",
-                    palette: flower ? flower.palette : null,
-                    shapeName: flower ? flower.shape.name : "",
-                    taperPower: flower ? flower.shape.taperPower : 0,
-                    notched: flower ? flower.shape.notched : false,
-                    centreIndex: flower ? flower.centreIndex : 0,
-                    thorns: flower ? flower.thorns : false,
-                    headRadius: flower ? flower.headRadius : 0,
-                    widthFactor: flower ? flower.widthFactor : 0,
-                    clock: worldClock,
-                    headX: flower ? headX : 0,
-                    headY: LAYOUT.flowerCentreY,
-                    fallingActive: falling.active,
-                    fallingX: falling.active ? Math.round(falling.x) : 0,
-                    fallingY: falling.active ? Math.round(falling.y) : 0,
-                    fallingAngle: falling.active ? falling.spin : 0,
-                    fallenCount: fallenPetals.length,
-                    fallen: fallenPetals.map((petal) => ({
-                        x: petal.x, y: petal.y, angle: petal.angle
-                    }))
-                };
-            },
-            /* Put a chosen flower on stage, ready for the first pull. */
-            forceFlower: function (options) {
-                const choices = options || {};
-                if (choices.phase !== undefined) setChosenSky(skyIndexForPhase(choices.phase));
-                flower = makeFlower(choices.seed !== undefined ? choices.seed : nextSeed(), choices);
-                beginPull();
-            },
-            /* Choose a pronoun and show the pick card with that choice. */
-            showPick: function (index) {
-                beginPick();
-                selectedIndex = index;
-            },
-            /* Start one petal falling without landing it, for the art check. */
-            pullStart: function () {
-                pullNextPetal();
-            },
-            /* Pull one petal and let it land immediately for a harness. */
-            pullInstant: function () {
-                pullNextPetal();
-                if (falling.active) {
-                    falling.y = SETTINGS.fallingRestPixels;
-                    falling.landed = true;
-                    falling.rest = SETTINGS.fallingRestSeconds;
-                }
-                updateFallingPetal(0);
-            },
-            /* Ask and answer in one call, for a result card photograph. */
-            showResult: function (index, options) {
-                const choices = options || {};
-                selectedIndex = index;
-                const count = choices.petalCount !== undefined ? choices.petalCount : 5;
-                flower = makeFlower(choices.seed !== undefined ? choices.seed : nextSeed(),
-                    Object.assign({}, choices, { petalCount: count }));
-                beginPull();
-                for (let pull = 0; pull < count; pull++) {
-                    pullNextPetal();
-                    falling = { active: false, landed: true };
-                }
-                finishReading();
-            }
-        };
-    }
 })();
 
 
