@@ -12,6 +12,14 @@ A short record of every build, newest first. Each entry gives the build ID, the 
 - **Corrected 2026-12-02:** the 054 and 055 entries first said the session exposed no token meter. The OpenCode session does keep per-message token counts; build 055 now records the measured build window. The 054 row is left as written and its reading is not reconstructed.
 
 <!-- NEW ENTRIES: paste the newest short entry on the line below this comment, above the previous newest. Never edit older entries except to add a dated correction line in the header. -->
+## 059-20261203 — 2026-12-03 (PENGUINSLIDE v10: the third legacy cleanup — the private ?test=1 hook is removed)
+Built from prompt: P-59 (the third legacy cleanup: PENGUINSLIDE's test hook; private archive file `prompts/P-59_penguinslide-cleanup.txt`)  
+Tool and model: **DeepSeek V4.1 Flash Free** (OpenCode); effort High  
+What changed: PENGUINSLIDE only. The private `?test=1` hook and its four test helpers (`testState`, `testWin`, `testLose`, `testPatrol`) are removed because no current check used them. The module no longer reads `window.location` or writes `window.__PENGUIN_TEST__`, so its isolation row is gone. The revision is v10 and the module hash is new. The card, art, sound, controls, gameplay and the shelf are unchanged; the other eleven modules are untouched.  
+Games changed: PENGUINSLIDE v9 → v10 (`6f7a9fafdfc17dca` → `6ed64377042ca875`); eleven others unchanged.  
+Checked: check-project.py 38/38 PASS on the mirror (with `--unfrozen PENGUINSLIDE` while the module was open, and normally after the refreeze); the live check passed after the one-step swap. Fault-injection.py 93 cases, 0 unexpected. Both inline scripts parse. All twelve module hashes and revisions match `plans/game-versions.txt`; `AGENTS.md` 130/130. The shell pin is unchanged.  
+Not checked: the owner playtest (keyboard, touch, seven viewports, offline, reduced motion, sound), Safari and a physical phone; the removed hook was test-only and no current check used it.  
+Time and usage: about 9 min (19:09:23–19:18:09 on 2026-12-03); 79,688 tokens processed (49,133 input + 19,978 output + 10,577 reasoning); 5,959,680 cache reads not counted; 49 steps.  
 ## 058-20261202 — 2026-12-02 (HUGPARADE v3: the second legacy cleanup — the score epoch moves to shell helpers)
 Built from prompt: P-58 (the second legacy cleanup: HUGPARADE's score epoch; private archive file `prompts/P-58_hugparade-cleanup.txt`)  
 Tool and model: **DeepSeek V4.1 Flash Free** (OpenCode); effort High  

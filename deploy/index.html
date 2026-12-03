@@ -6,8 +6,8 @@
   Repository : https://github.com/lohyapkant/KANTMICROGAMES
   Play online: https://kantmicrogames.lohyapkant.workers.dev/
   Hosting    : Cloudflare Workers (https://workers.cloudflare.com/)
-  Current    : build 058-20261202 — the second legacy cleanup: HUGPARADE's score
-               epoch moves to shell helpers; its card and gameplay are unchanged
+  Current    : build 059-20261203 — the third legacy cleanup: PENGUINSLIDE loses
+               its private ?test=1 hook; its card and gameplay are unchanged
   Names      : project and on-screen brand KANTMICROGAMES ·
                save keys and the console tag use the KANTMICROGAMES prefix
   Build log  : build 028-20261114, DeepSeek V4.1 Flash Free (OpenCode) — a short
@@ -1897,7 +1897,7 @@
 
 const APP = {
     name: "KANTMICROGAMES",
-    fileVersion: "058-20261202",       // build number of THIS one-file app
+    fileVersion: "059-20261203",       // build number of THIS one-file app
     savePrefix: "KANTMICROGAMES."      // best scores live at prefix + GAMEID + ".best"
 };
 
@@ -2581,7 +2581,7 @@ function paintPandaSnackPreview(ctx) {
    the module's own versionNumber, the build where its content last changed.
    Keep this table in step with plans/game-versions.txt; the check script,
    tests/check-project.py, compares them. */
-const GAME_REVISIONS = { PANDASNACK: { revision: 2, frozen: true }, BOOPEEK: { revision: 2, frozen: true }, DUCKLINE: { revision: 1, frozen: true }, SPROUTUP: { revision: 1, frozen: true }, SLIMEHOP: { revision: 1, frozen: true }, SNAILRACE: { revision: 1, frozen: true }, HUGPARADE: { revision: 3, frozen: true }, CATNAPCATCH: { revision: 2, frozen: true }, PENGUINSLIDE: { revision: 9, frozen: true }, CHASEKILLKANT: { revision: 4, frozen: true }, HESHETHEYIT: { revision: 2, frozen: true }, SIMONENUTS: { revision: 1, frozen: true } };
+const GAME_REVISIONS = { PANDASNACK: { revision: 2, frozen: true }, BOOPEEK: { revision: 2, frozen: true }, DUCKLINE: { revision: 1, frozen: true }, SPROUTUP: { revision: 1, frozen: true }, SLIMEHOP: { revision: 1, frozen: true }, SNAILRACE: { revision: 1, frozen: true }, HUGPARADE: { revision: 3, frozen: true }, CATNAPCATCH: { revision: 2, frozen: true }, PENGUINSLIDE: { revision: 10, frozen: true }, CHASEKILLKANT: { revision: 4, frozen: true }, HESHETHEYIT: { revision: 2, frozen: true }, SIMONENUTS: { revision: 1, frozen: true } };
 
 /* The identity line's sizes, named so the code below has no loose numbers.
    The height is only a fallback: the real height comes from the CSS. */
@@ -12218,7 +12218,7 @@ syncSoundUI();
 
 
 /* ==================================================================
-   PART 5-I — PENGUINSLIDE module (content 037-20261115)
+   PART 5-I — PENGUINSLIDE module (content 059-20261203)
    ================================================================
    HOW THIS GAME WORKS
    - Pip the baby penguin waddles across a 7 by 7 field of arctic ice,
@@ -12252,7 +12252,7 @@ syncSoundUI();
        plain explanation of what changing it does. */
     const SETTINGS = {
         gameName: "PENGUINSLIDE",
-        versionNumber: "037-20261115",
+        versionNumber: "059-20261203",
         stageSize: 100,
         stageCenterX: 50,
 
@@ -14278,72 +14278,6 @@ syncSoundUI();
         } else if (phase === PHASE.OVER) {
             paintOverCard(ctx);
         }
-    }
-
-    /* ---------- browser test hook ---------- */
-
-    /* Report the live run state, only when the page is opened with ?test=1. */
-    function testState() {
-        const sealStates = [];
-        for (let i = 0; i < seals.length; i++) {
-            sealStates.push({
-                column: seals[i].column,
-                row: seals[i].row,
-                wakeClock: seals[i].wakeClock
-            });
-        }
-        return {
-            phase: phase,
-            endReason: endReason,
-            playerColumn: playerColumn,
-            playerRow: playerRow,
-            fishColumn: fishColumn,
-            fishRow: fishRow,
-            fishVisible: fishVisible,
-            fishEaten: fishEaten,
-            heartsLeft: heartsLeft,
-            score: score,
-            bestScore: bestScore,
-            seals: sealStates
-        };
-    }
-
-    /* Jump straight to the win card so the browser check can photograph it. */
-    function testWin() {
-        beginRun();
-        fishEaten = SETTINGS.fishToWin;
-        finishRun("win");
-    }
-
-    /* Jump straight to the lose card so the browser check can photograph it. */
-    function testLose() {
-        beginRun();
-        fishEaten = 2;
-        heartsLeft = 0;
-        finishRun("lose");
-    }
-
-    /* Put both seals on patrol with no damage, for the fairness simulation. */
-    function testPatrol() {
-        beginRun();
-        fishEaten = SETTINGS.sealSecondFishIndex;
-        secondSealSurfaced = true;
-        seals = [
-            makeSeal(SEAL_A_ROUTE, 0, sealASpeed(), SEAL_A_COLORS),
-            makeSeal(SEAL_B_ROUTE, 0, sealBSpeed(), SEAL_B_COLORS)
-        ];
-        patrolOnly = true;
-    }
-
-    /* Expose the test hook only for a page opened with ?test=1. */
-    if (typeof window !== "undefined" && window.location &&
-            window.location.search.indexOf("test=1") !== -1) {
-        window.__PENGUIN_TEST__ = {
-            state: testState,
-            win: testWin,
-            lose: testLose,
-            patrol: testPatrol
-        };
     }
 
     /* Register the rebuilt game with the shared shelf and runtime. */
