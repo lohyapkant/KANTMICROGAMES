@@ -6,8 +6,8 @@
   Repository : https://github.com/lohyapkant/KANTMICROGAMES
   Play online: https://kantmicrogames.lohyapkant.workers.dev/
   Hosting    : Cloudflare Workers (https://workers.cloudflare.com/)
-  Current    : build 061-20261203 — the fifth legacy cleanup: HESHETHEYIT loses
-               its private ?test=1 hook; its card and gameplay are unchanged
+  Current    : build 062-20261203 — the sixth legacy cleanup: SIMONENUTS asks the
+               shell for its clock; its card and gameplay are unchanged
   Names      : project and on-screen brand KANTMICROGAMES ·
                save keys and the console tag use the KANTMICROGAMES prefix
   Build log  : build 028-20261114, DeepSeek V4.1 Flash Free (OpenCode) — a short
@@ -1897,7 +1897,7 @@
 
 const APP = {
     name: "KANTMICROGAMES",
-    fileVersion: "061-20261203",       // build number of THIS one-file app
+    fileVersion: "062-20261203",       // build number of THIS one-file app
     savePrefix: "KANTMICROGAMES."      // best scores live at prefix + GAMEID + ".best"
 };
 
@@ -1962,6 +1962,13 @@ function saveScoreEpoch(gameId, epoch) {
    clock. The game calls this, so its module never touches Date itself. */
 function readDeviceHour() {
     return new Date().getHours();
+}
+
+/* Build 062: a monotonic clock in milliseconds for a module that needs one.
+   SIMONENUTS blinks its prompt and shakes its table; it now asks the shell,
+   so its module never touches performance.now() itself. */
+function nowMilliseconds() {
+    return performance.now();
 }
 
 /* Build 023: how many times a game was opened on this device. One count per
@@ -2581,7 +2588,7 @@ function paintPandaSnackPreview(ctx) {
    the module's own versionNumber, the build where its content last changed.
    Keep this table in step with plans/game-versions.txt; the check script,
    tests/check-project.py, compares them. */
-const GAME_REVISIONS = { PANDASNACK: { revision: 2, frozen: true }, BOOPEEK: { revision: 2, frozen: true }, DUCKLINE: { revision: 1, frozen: true }, SPROUTUP: { revision: 1, frozen: true }, SLIMEHOP: { revision: 1, frozen: true }, SNAILRACE: { revision: 1, frozen: true }, HUGPARADE: { revision: 3, frozen: true }, CATNAPCATCH: { revision: 2, frozen: true }, PENGUINSLIDE: { revision: 10, frozen: true }, CHASEKILLKANT: { revision: 5, frozen: true }, HESHETHEYIT: { revision: 3, frozen: true }, SIMONENUTS: { revision: 1, frozen: true } };
+const GAME_REVISIONS = { PANDASNACK: { revision: 2, frozen: true }, BOOPEEK: { revision: 2, frozen: true }, DUCKLINE: { revision: 1, frozen: true }, SPROUTUP: { revision: 1, frozen: true }, SLIMEHOP: { revision: 1, frozen: true }, SNAILRACE: { revision: 1, frozen: true }, HUGPARADE: { revision: 3, frozen: true }, CATNAPCATCH: { revision: 2, frozen: true }, PENGUINSLIDE: { revision: 10, frozen: true }, CHASEKILLKANT: { revision: 5, frozen: true }, HESHETHEYIT: { revision: 3, frozen: true }, SIMONENUTS: { revision: 2, frozen: true } };
 
 /* The identity line's sizes, named so the code below has no loose numbers.
    The height is only a fallback: the real height comes from the CSS. */
@@ -17597,7 +17604,7 @@ syncSoundUI();
 
 
 /* ==================================================================
-   PART 5-L — SIMONENUTS module (content 046-20261121)
+   PART 5-L — SIMONENUTS module (content 062-20261203)
    PRIVATE to SIMONENUTS. Shared: the contract, the PART 1 pixel
    helpers, readBest / saveBest, cueBoop, cueFanfare, cueBlip,
    cueTick, setActionLabel, and msgEl. Paint through paint(ctx) only.
@@ -17623,7 +17630,7 @@ syncSoundUI();
 
     const SETTINGS = {
         gameName: "SIMONENUTS",
-        versionNumber: "046-20261121",
+        versionNumber: "062-20261203",
         stageSizePixels: 100,
         roundDurationSeconds: 60,
         warningThresholdSeconds: 5,
@@ -18222,7 +18229,7 @@ syncSoundUI();
         paintPixelText(canvasContext, "AVOID PURPLE POISON", 50, SETTINGS.howToLineThreeY, "#b71540", null, 1);
         paintPixelText(canvasContext, "CATCH THE LOVE ACORN", 50, SETTINGS.howToLineFourY, "#d63031", null, 1);
 
-        const blinkVisible = Math.floor(performance.now() / SETTINGS.blinkPeriodMilliseconds) % 2 === 0;
+        const blinkVisible = Math.floor(nowMilliseconds() / SETTINGS.blinkPeriodMilliseconds) % 2 === 0;
         if (blinkVisible) {
             paintPixelText(canvasContext, "TAP TO START", 50, SETTINGS.howToPromptY, "#e67e22", null, 1);
         }
@@ -18239,7 +18246,7 @@ syncSoundUI();
         paintPixelText(canvasContext, "SCORE " + currentScore, 50, SETTINGS.overScoreY, "#4a3b32", null, 1);
         paintPixelText(canvasContext, "BEST " + storedBestScore, 50, SETTINGS.overBestY, "#f39c12", null, 1);
 
-        const blinkVisible = Math.floor(performance.now() / SETTINGS.blinkPeriodMilliseconds) % 2 === 0;
+        const blinkVisible = Math.floor(nowMilliseconds() / SETTINGS.blinkPeriodMilliseconds) % 2 === 0;
         if (blinkVisible) {
             paintPixelText(canvasContext, "PRESS SMASH TO PLAY", 50, SETTINGS.overPromptY, "#e67e22", null, 1);
         }
@@ -18250,7 +18257,7 @@ syncSoundUI();
         canvasContext.save();
 
         if (screenShakeTimer > 0) {
-            const shakeOffset = (Math.floor(performance.now() / 30) % 2 === 0 ? 1 : -1) * 1;
+            const shakeOffset = (Math.floor(nowMilliseconds() / 30) % 2 === 0 ? 1 : -1) * 1;
             canvasContext.translate(shakeOffset, 0);
         }
 

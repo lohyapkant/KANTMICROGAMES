@@ -12,6 +12,14 @@ A short record of every build, newest first. Each entry gives the build ID, the 
 - **Corrected 2026-12-02:** the 054 and 055 entries first said the session exposed no token meter. The OpenCode session does keep per-message token counts; build 055 now records the measured build window. The 054 row is left as written and its reading is not reconstructed.
 
 <!-- NEW ENTRIES: paste the newest short entry on the line below this comment, above the previous newest. Never edit older entries except to add a dated correction line in the header. -->
+## 062-20261203 — 2026-12-03 (SIMONENUTS v2: the sixth and last legacy cleanup — the clock moves to a shell helper)
+Built from prompt: P-62 (the sixth legacy cleanup: SIMONENUTS's clock; private archive file `prompts/P-62_simonanuts-cleanup.txt`)  
+Tool and model: **DeepSeek V4.1 Flash Free** (OpenCode); effort High  
+What changed: SIMONENUTS only. Its three direct `performance.now()` calls (two for the how-to and game-over prompt blink, one for the screen shake) now call a new shell helper, `nowMilliseconds()`, which returns the same `performance.now()` value. The module no longer reads the clock itself, so its isolation row is gone. The revision is v2 and the module hash is new. The card, art, sound, controls, gameplay and the shelf are unchanged; the other eleven modules are untouched.  
+Games changed: SIMONENUTS v1 → v2 (`2be9783af27bac24` → `b17e686fe0838937`); eleven others unchanged.  
+Checked: check-project.py 38/38 PASS on the mirror and again live after the one-step swap. Fault-injection.py 93 cases, 0 unexpected. Both inline scripts parse. All twelve module hashes and revisions match `plans/game-versions.txt`; `AGENTS.md` 130/130. The shell pin still passes: the new helper sits outside every pinned region.  
+Not checked: the owner playtest (keyboard, touch, seven viewports, offline, reduced motion, sound), Safari and a physical phone. The changed code returns the same clock value as before, so the blink and shake should look identical.  
+Time and usage: about 10 min (19:56:15–20:05:49 on 2026-12-03); 78,309 tokens processed (47,675 input + 18,207 output + 12,427 reasoning); 5,255,168 cache reads not counted; 37 steps.  
 ## 061-20261203 — 2026-12-03 (HESHETHEYIT v3: the fifth legacy cleanup — the private ?test=1 hook is removed)
 Built from prompt: P-61 (the fifth legacy cleanup: HESHETHEYIT's test hook; private archive file `prompts/P-61_heshetheyit-cleanup.txt`)  
 Tool and model: **DeepSeek V4.1 Flash Free** (OpenCode); effort High  
