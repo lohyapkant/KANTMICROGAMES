@@ -12,6 +12,14 @@ A short record of every build, newest first. Each entry gives the build ID, the 
 - **Corrected 2026-12-02:** the 054 and 055 entries first said the session exposed no token meter. The OpenCode session does keep per-message token counts; build 055 now records the measured build window. The 054 row is left as written and its reading is not reconstructed.
 
 <!-- NEW ENTRIES: paste the newest short entry on the line below this comment, above the previous newest. Never edit older entries except to add a dated correction line in the header. -->
+## 060-20261203 — 2026-12-03 (CHASEKILLKANT v5: the fourth legacy cleanup — the private ?test=1 hook is removed)
+Built from prompt: P-60 (the fourth legacy cleanup: CHASEKILLKANT's test hook; private archive file `prompts/P-60_chasekillkant-cleanup.txt`)  
+Tool and model: **DeepSeek V4.1 Flash Free** (OpenCode); effort High  
+What changed: CHASEKILLKANT only. The private `?test=1` hook and its fixture are removed because no current check used them. The module no longer reads `window.location` or writes `window.__CHASE_TEST__`, so its isolation row is gone. The revision is v5 and the module hash is new. The card, art, sound, controls, gameplay and the shelf are unchanged; the other eleven modules are untouched.  
+Games changed: CHASEKILLKANT v4 → v5 (`9424f9eec77b56dc` → `bfa576af7c57c038`); eleven others unchanged.  
+Checked: check-project.py 38/38 PASS on the mirror (with `--unfrozen CHASEKILLKANT` while the module was open, and normally after the refreeze); the live check passed after the one-step swap. Fault-injection.py 93 cases, 0 unexpected. Both inline scripts parse. All twelve module hashes and revisions match `plans/game-versions.txt`; `AGENTS.md` 130/130. The shell pin is unchanged.  
+Not checked: the owner playtest (keyboard, touch, seven viewports, offline, reduced motion, sound), Safari and a physical phone; the removed hook was test-only and no current check used it.  
+Time and usage: about 5 min (19:24:53–19:29:28 on 2026-12-03); 305,411 tokens processed (288,175 input + 14,504 output + 2,732 reasoning); 2,365,056 cache reads not counted; 22 steps.  
 ## 059-20261203 — 2026-12-03 (PENGUINSLIDE v10: the third legacy cleanup — the private ?test=1 hook is removed)
 Built from prompt: P-59 (the third legacy cleanup: PENGUINSLIDE's test hook; private archive file `prompts/P-59_penguinslide-cleanup.txt`)  
 Tool and model: **DeepSeek V4.1 Flash Free** (OpenCode); effort High  

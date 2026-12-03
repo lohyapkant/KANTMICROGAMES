@@ -6,7 +6,7 @@
   Repository : https://github.com/lohyapkant/KANTMICROGAMES
   Play online: https://kantmicrogames.lohyapkant.workers.dev/
   Hosting    : Cloudflare Workers (https://workers.cloudflare.com/)
-  Current    : build 059-20261203 — the third legacy cleanup: PENGUINSLIDE loses
+  Current    : build 060-20261203 — the fourth legacy cleanup: CHASEKILLKANT loses
                its private ?test=1 hook; its card and gameplay are unchanged
   Names      : project and on-screen brand KANTMICROGAMES ·
                save keys and the console tag use the KANTMICROGAMES prefix
@@ -1897,7 +1897,7 @@
 
 const APP = {
     name: "KANTMICROGAMES",
-    fileVersion: "059-20261203",       // build number of THIS one-file app
+    fileVersion: "060-20261203",       // build number of THIS one-file app
     savePrefix: "KANTMICROGAMES."      // best scores live at prefix + GAMEID + ".best"
 };
 
@@ -2581,7 +2581,7 @@ function paintPandaSnackPreview(ctx) {
    the module's own versionNumber, the build where its content last changed.
    Keep this table in step with plans/game-versions.txt; the check script,
    tests/check-project.py, compares them. */
-const GAME_REVISIONS = { PANDASNACK: { revision: 2, frozen: true }, BOOPEEK: { revision: 2, frozen: true }, DUCKLINE: { revision: 1, frozen: true }, SPROUTUP: { revision: 1, frozen: true }, SLIMEHOP: { revision: 1, frozen: true }, SNAILRACE: { revision: 1, frozen: true }, HUGPARADE: { revision: 3, frozen: true }, CATNAPCATCH: { revision: 2, frozen: true }, PENGUINSLIDE: { revision: 10, frozen: true }, CHASEKILLKANT: { revision: 4, frozen: true }, HESHETHEYIT: { revision: 2, frozen: true }, SIMONENUTS: { revision: 1, frozen: true } };
+const GAME_REVISIONS = { PANDASNACK: { revision: 2, frozen: true }, BOOPEEK: { revision: 2, frozen: true }, DUCKLINE: { revision: 1, frozen: true }, SPROUTUP: { revision: 1, frozen: true }, SLIMEHOP: { revision: 1, frozen: true }, SNAILRACE: { revision: 1, frozen: true }, HUGPARADE: { revision: 3, frozen: true }, CATNAPCATCH: { revision: 2, frozen: true }, PENGUINSLIDE: { revision: 10, frozen: true }, CHASEKILLKANT: { revision: 5, frozen: true }, HESHETHEYIT: { revision: 2, frozen: true }, SIMONENUTS: { revision: 1, frozen: true } };
 
 /* The identity line's sizes, named so the code below has no loose numbers.
    The height is only a fallback: the real height comes from the CSS. */
@@ -14296,7 +14296,7 @@ syncSoundUI();
 
 
 /* ==================================================================
-   PART 5-J — CHASEKILLKANT module (content 041-20261118)
+   PART 5-J — CHASEKILLKANT module (content 060-20261203)
    ================================================================
    HOW THIS GAME WORKS
    - Kant runs away down a warm office corridor, seen from behind at a
@@ -14343,7 +14343,7 @@ syncSoundUI();
        plain explanation of what changing it does. */
     const SETTINGS = {
         gameName: "CHASEKILLKANT",
-        versionNumber: "041-20261118",
+        versionNumber: "060-20261203",
         stageSize: 100,
         stageCenterX: 50,
 
@@ -16121,50 +16121,6 @@ syncSoundUI();
         }
         if (steps === 4) accumulator = 0;
         syncChrome(false);
-    }
-
-    /* Expose a small fixture only for a page opened with ?test=1, so a
-       browser check can photograph the two result cards without playing. */
-    if (typeof window !== "undefined" && window.location &&
-            window.location.search.indexOf("test=1") !== -1) {
-        window.__CHASE_TEST__ = {
-            /* Land the last hit at once, so the win card paints. */
-            win: function () {
-                hits = SETTINGS.hitsToWin - 1;
-                scoreHit({ x: kantX, y: SETTINGS.kantCentreY });
-            },
-            /* Run the clock out at once, so the lose card paints. */
-            lose: function () {
-                clockLeft = 0;
-                finishRun(false);
-            },
-            /* Daze the player, so the stars and the frozen run show. */
-            daze: function () {
-                dazeTimer = SETTINGS.potDazeSeconds;
-            },
-            /* Put the hit count where the art check wants it, without a run. */
-            hits: function (count) {
-                hits = count;
-            },
-            /* Float a pot above the player's lane, so its rim and shadow show. */
-            pot: function () {
-                hazards.push({
-                    kind: "pot",
-                    x: playerX,
-                    y: SETTINGS.hazardSpawnY + 30
-                });
-            },
-            /* Float a fresh crate above the player with its gold tell, so the
-               pickup and the blinking outline show in one photograph. */
-            crate: function () {
-                spawnCrate(true);
-            },
-            /* Show the steady gold rim on demand, so the art check can
-               photograph it without waiting for a duck. */
-            rim: function () {
-                enterStumble();
-            }
-        };
     }
 
     /* Register the game with the shared shelf and runtime. */
