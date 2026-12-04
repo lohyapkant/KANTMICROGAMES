@@ -12,6 +12,14 @@ A short record of every build, newest first. Each entry gives the build ID, the 
 - **Corrected 2026-12-02:** the 054 and 055 entries first said the session exposed no token meter. The OpenCode session does keep per-message token counts; build 055 now records the measured build window. The 054 row is left as written and its reading is not reconstructed.
 
 <!-- NEW ENTRIES: paste the newest short entry on the line below this comment, above the previous newest. Never edit older entries except to add a dated correction line in the header. -->
+## 064-20261204 — 2026-12-04 (SPROUTUP v2: the eighth legacy cleanup — the last card fits)
+Built from prompt: P-64 (the eighth legacy cleanup: SPROUTUP's card; private archive file `prompts/P-64_sproutup-card.txt`)  
+Tool and model: **DeepSeek V4.1 Flash Free** (OpenCode); effort High  
+What changed: SPROUTUP only. Its single how-to line, `WEAVE THROUGH THE RAIN TO BLOOM` (31 characters), became two lines, `WEAVE THROUGH THE RAIN` (22) and `TO BLOOM` (8), inside the four-line / 22-character rule. The last design-baseline row is gone, the revision is v2 and the module hash is new. The card wording, art, sound, controls, scoring, gameplay and the shelf are unchanged; the other eleven modules are untouched.  
+Games changed: SPROUTUP v1 → v2 (`adff7441c41aef44` → `59de320dde7ee7b7`); eleven others unchanged.  
+Checked: check-project.py 38/38 PASS on the mirror and again live after the one-step swap. Fault-injection.py 93 cases, 0 unexpected. Both inline scripts parse. All twelve module hashes and revisions match `plans/game-versions.txt`; `AGENTS.md` 130/130. The shell pin is unchanged.  
+Not checked: the owner playtest (keyboard, touch, seven viewports, offline, reduced motion, sound), Safari and a physical phone. The card holds the same words in the same order; only the line break changed.  
+Time and usage: about 27 min (07:45:39–08:12:43 on 2026-12-04); 65,407 tokens processed (38,953 input + 19,250 output + 7,204 reasoning); 3,708,032 cache reads not counted; 26 steps.  
 ## 063-20261203 — 2026-12-03 (BOOPEEK v3: the seventh legacy cleanup — the how-to card fits)
 Built from prompt: P-63 (the seventh legacy cleanup: BOOPEEK's card; private archive file `prompts/P-63_boopeek-card.txt`)  
 Tool and model: **DeepSeek V4.1 Flash Free** (OpenCode); effort High  

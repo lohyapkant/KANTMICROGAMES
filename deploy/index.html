@@ -6,8 +6,8 @@
   Repository : https://github.com/lohyapkant/KANTMICROGAMES
   Play online: https://kantmicrogames.lohyapkant.workers.dev/
   Hosting    : Cloudflare Workers (https://workers.cloudflare.com/)
-  Current    : build 063-20261203 — the seventh legacy cleanup: BOOPEEK's one
-               25-character card line becomes two lines; gameplay is unchanged
+  Current    : build 064-20261204 — the eighth legacy cleanup: SPROUTUP's one
+               31-character card line becomes two lines; gameplay is unchanged
   Names      : project and on-screen brand KANTMICROGAMES ·
                save keys and the console tag use the KANTMICROGAMES prefix
   Build log  : build 028-20261114, DeepSeek V4.1 Flash Free (OpenCode) — a short
@@ -1897,7 +1897,7 @@
 
 const APP = {
     name: "KANTMICROGAMES",
-    fileVersion: "063-20261203",       // build number of THIS one-file app
+    fileVersion: "064-20261204",       // build number of THIS one-file app
     savePrefix: "KANTMICROGAMES."      // best scores live at prefix + GAMEID + ".best"
 };
 
@@ -2588,7 +2588,7 @@ function paintPandaSnackPreview(ctx) {
    the module's own versionNumber, the build where its content last changed.
    Keep this table in step with plans/game-versions.txt; the check script,
    tests/check-project.py, compares them. */
-const GAME_REVISIONS = { PANDASNACK: { revision: 2, frozen: true }, BOOPEEK: { revision: 3, frozen: true }, DUCKLINE: { revision: 1, frozen: true }, SPROUTUP: { revision: 1, frozen: true }, SLIMEHOP: { revision: 1, frozen: true }, SNAILRACE: { revision: 1, frozen: true }, HUGPARADE: { revision: 3, frozen: true }, CATNAPCATCH: { revision: 2, frozen: true }, PENGUINSLIDE: { revision: 10, frozen: true }, CHASEKILLKANT: { revision: 5, frozen: true }, HESHETHEYIT: { revision: 3, frozen: true }, SIMONENUTS: { revision: 2, frozen: true } };
+const GAME_REVISIONS = { PANDASNACK: { revision: 2, frozen: true }, BOOPEEK: { revision: 3, frozen: true }, DUCKLINE: { revision: 1, frozen: true }, SPROUTUP: { revision: 2, frozen: true }, SLIMEHOP: { revision: 1, frozen: true }, SNAILRACE: { revision: 1, frozen: true }, HUGPARADE: { revision: 3, frozen: true }, CATNAPCATCH: { revision: 2, frozen: true }, PENGUINSLIDE: { revision: 10, frozen: true }, CHASEKILLKANT: { revision: 5, frozen: true }, HESHETHEYIT: { revision: 3, frozen: true }, SIMONENUTS: { revision: 2, frozen: true } };
 
 /* The identity line's sizes, named so the code below has no loose numbers.
    The height is only a fallback: the real height comes from the CSS. */
@@ -7789,7 +7789,7 @@ syncSoundUI();
 
 
 /* ==================================================================
-   PART 5-D — SPROUTUP module (content 007-20261101) — FROZEN
+   PART 5-D — SPROUTUP module (content 064-20261204) — FROZEN
    ------------------------------------------------------------------
    MODULE BOUNDARY — READ BEFORE EDITING
    * Everything inside this IIFE is PRIVATE to SPROUTUP: SETTINGS, PAL,
@@ -7815,7 +7815,7 @@ syncSoundUI();
 
     const SETTINGS = {
         gameName: "SPROUTUP",
-        versionNumber: "007-20261101",
+        versionNumber: "064-20261204",
         stageSize: 100,
         saveKey: "KANTMICROGAMES.SPROUTUP.best",
 
@@ -8255,9 +8255,10 @@ syncSoundUI();
     }
 
     function paintSproutTitle(ctx) {
-        drawSproutPlate(ctx, 8, 32, 0.82);
-        paintPixelText(ctx, "SPROUTUP", 50, 13, PAL.sproutTextGold, PAL.soilDark, 2);
-        paintPixelText(ctx, "WEAVE THROUGH THE RAIN TO BLOOM", 50, 29, PAL.sproutText, null, 1);
+        drawSproutPlate(ctx, 8, 38, 0.82);
+        paintPixelText(ctx, "SPROUTUP", 50, 12, PAL.sproutTextGold, PAL.soilDark, 2);
+        paintPixelText(ctx, "WEAVE THROUGH THE RAIN", 50, 27, PAL.sproutText, null, 1);
+        paintPixelText(ctx, "TO BLOOM", 50, 37, PAL.sproutText, null, 1);
         if (Math.floor(sproutClock / 0.55) % 2 === 0) {
             drawSproutPlate(ctx, 80, 12, 0.72);
             paintPixelText(ctx, "PRESS ANY KEY OR TAP", 50, 84, PAL.sproutText, PAL.soilDark, 1);
