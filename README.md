@@ -4,7 +4,7 @@ Twelve tiny pixel-art games in one HTML file. Open it, pick a game, play a minut
 
 Play online: <https://kantmicrogames.lohyapkant.workers.dev/>
 
-**Current build:** `064-20261204` — twelve games, one file, a private numbered rulebook, a written set of design rules, a design sheet for every game, a capability table for short and long play, device-local saves, shelf guides and a future multiplayer section, capability-checked concept, review, playtest and prompt forms, and a checker that guards the shell, the module boundaries, the rulebook, the design cards and the network ban.
+**Current build:** `065-20261204` — twelve games, one file, a private numbered rulebook, a written set of design rules, a design sheet for every game, a capability table for short and long play, device-local saves, shelf guides and a future multiplayer section, capability-checked concept, review, playtest and prompt forms, and a checker that guards the shell, the module boundaries, the rulebook, the design cards and the network ban.
 
 ## About this project
 
@@ -50,31 +50,30 @@ Keyboard, touch and device details are in CONTROLS.md.
 
 ## The experiment so far
 
-<!-- BEGIN:tools-table  (add or edit rows only) -->
+<!-- BEGIN:tools-table (generated; do not edit by hand) -->
 | Tool | What it is | Link |
 |---|---|---|
-| OpenCode | open-source coding agent for terminal, desktop and IDE | https://opencode.ai/ |
-| Google Antigravity | agent-first development platform | https://antigravity.google/ |
-| Qoder CLI | terminal coding agent | https://qoder.com/ |
-| Claude.ai | chat assistant (used to write some of the prompts) | https://claude.ai/ |
-| Vibe CLI | Mistral coding agent | https://mistral.ai/ |
-| OpenAI Codex CLI | OpenAI command-line coding agent | https://openai.com/ |
+| OpenCode | Open-source coding agent for terminal, desktop and IDE. | https://opencode.ai/ |
+| Google Antigravity | Agent-first development platform. | https://antigravity.google/ |
+| Qoder CLI | Terminal coding agent. | https://qoder.com/ |
+| Claude.ai | Chat assistant used to write some of the prompts. | https://claude.ai/ |
+| Vibe CLI | Mistral coding agent. | https://mistral.ai/ |
+| OpenAI Codex CLI | OpenAI command-line coding agent. | https://openai.com/ |
 <!-- END:tools-table -->
 
-<!-- BEGIN:models-table  (add or edit rows only) -->
-| Model | Developer | Used via | Builds | How it went (owner notes, 2026-11-01) |
+<!-- BEGIN:models-table (generated; do not edit by hand) -->
+| Model | Developer | Used via | Builds | How it went |
 |---|---|---|---|---|
-| DeepSeek V4.1 Flash Free | [DeepSeek](https://www.deepseek.com/) | OpenCode | 000, 001, 005, 006, 017, 018, 019, 020, 021, 022, 023, 024, 025, 026, 027, 028, 036, 037, 038, 039, 040, 041, 042, 047, 048, 049, 050, 051, 052, 053, 054, 055 | Clear pixel art and clean code (owner: "amazing"). |
-| Mistral Medium 3.5 High | [Mistral AI](https://mistral.ai/) | Vibe CLI | 029 | Initial PENGUINSLIDE version; rebuilt in build 031 after the owner found the character art and puzzle were not usable. |
-| GPT-6-Luna | [OpenAI](https://openai.com/) | OpenAI Codex CLI | 030, 031, 043, 045 | Owner feedback led to a complete PENGUINSLIDE rebuild in build 031; completed HESHETHEYIT v2 and polished the About page. |
-| GLM-5.3 Flash Free | [Z.ai (Zhipu AI)](https://z.ai/) | OpenCode | 002, 003 | Worked mechanically; one game needed a full rework. |
-| Flint 40B Free | [Recursive](https://recursive.com/) | OpenCode | 004 | A working module, but its art had to be rebuilt. |
-| Gemini 3.8 Flash | [Google](https://gemini.google.com/) | Antigravity | 006, 007, 022 (started, halted), 032, 033, 034, 035, 044, 046 | Delivered SPROUTUP; overhauled PENGUINSLIDE to pseudo-isometric view with Tuna. Owner's Build 045 note: strong HTML5 coding, less detailed pixel art than OpenCode DeepSeek V4.1; added SIMONENUTS in build 046. |
-| GPT-OSS 120B Medium | [OpenAI](https://openai.com/index/introducing-gpt-oss/) | Antigravity | 008 (attempt) | Abandoned: it deleted sections of the docs instead of editing them. |
-| Claude Opus 4.6 Thinking | [Anthropic](https://www.anthropic.com/) | Antigravity | 008, 044 (prompt) | Did most of the docs work, then halted mid-round. |
-| Qwen3.8-Flash | [Alibaba Qwen](https://qwen.ai/) | Qoder CLI | 008 (finish), 009, 010, 011, 012, 013, 014, 015, 016, 017 | Delivered the responsive shell and four new games, corrected HUGPARADE's movement and scoring in 015, then delivered CATNAPCATCH in 016; older games stayed unchanged. |
-| Claude.ai Sonnet 5.5 Extra | [Anthropic](https://claude.ai/) | Claude.ai chat | 009, 012, 013, 017, 018, 019, 020, 021, 022, 023 (prompt only), 024 (prompt only), 025 (prompt only), 026 (prompt only), 027 (prompt only) | Wrote the responsive-shell prompt that Qwen executed, and later the prompts for builds 017 onward. |
-| Claude.ai Sonnet 5.5 (effort High) | [Anthropic](https://claude.ai/) | Claude.ai chat | 028 (prompt only), 045 (reflection edit) | Owner note, 2026-11-14: effort lowered from Extra to High after the free-tier weekly meter passed 77%; edited the About reflection for Build 045. |
+| DeepSeek V4.1 Flash Free | [DeepSeek](https://www.deepseek.com/) | OpenCode | 000-001, 005-006, 017-028, 036-042, 047-064 | Clear pixel art and clean code (owner: "amazing"). |
+| Mistral Medium 3.5 | [Mistral AI](https://mistral.ai/about/) | Vibe CLI | 029 | The first PENGUINSLIDE version; rebuilt in build 031. The model is now deprecated. |
+| GPT-6-Luna | [OpenAI](https://openai.com/) | OpenAI Codex CLI | 030-031, 043, 045 | Rebuilt PENGUINSLIDE in build 031, completed HESHETHEYIT v2 and polished the About page. |
+| GLM-5.3 Flash Free | [Z.ai (Zhipu AI)](https://z.ai/) | OpenCode | 002-003 | Worked mechanically; one game needed a full rework. |
+| Flint 40B | [Recursive](https://recursive.com/updates/introducing-recursive-flint) | OpenCode | 004 | A working module, but its art had to be rebuilt. |
+| Gemini 3.8 Flash | [Google](https://gemini.google.com/) | Antigravity | 006-007, 022, 032-035, 044, 046 | Delivered SPROUTUP and SIMONENUTS, and overhauled PENGUINSLIDE; stronger at HTML5 code than at detailed pixel art. |
+| GPT-OSS 120B | [OpenAI](https://openai.com/index/introducing-gpt-oss/) | Antigravity | 008 | Abandoned: it deleted sections of the docs instead of editing them. |
+| Claude Opus 4.6 Thinking | [Anthropic](https://www.anthropic.com/) | Antigravity | 008, 044 | Did most of the docs work in build 008, then halted; planned part of the About prompt in build 044. |
+| Qwen3.8-Flash | [Alibaba Qwen](https://qwen.ai/) | Qoder CLI | 008-017 | Built the responsive shell and four games; corrected HUGPARADE and delivered CATNAPCATCH. |
+| Claude Sonnet 5.5 | [Anthropic](https://claude.ai/) | Claude.ai chat | 009, 012-013, 017-028, 045 | Wrote the responsive-shell prompt and later prompts; effort lowered from Extra to High in build 028. |
 <!-- END:models-table -->
 
 One person's dated snapshots from a handful of builds. Not a ranking. Time and usage for every build are tabulated in MODELS.md; a short record of every build is in CHANGELOG.md. Most builds run on free or trial plans; how that works is in MODELS.md.

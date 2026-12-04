@@ -12,6 +12,15 @@ A short record of every build, newest first. Each entry gives the build ID, the 
 - **Corrected 2026-12-02:** the 054 and 055 entries first said the session exposed no token meter. The OpenCode session does keep per-message token counts; build 055 now records the measured build window. The 054 row is left as written and its reading is not reconstructed.
 
 <!-- NEW ENTRIES: paste the newest short entry on the line below this comment, above the previous newest. Never edit older entries except to add a dated correction line in the header. -->
+## 065-20261204 — 2026-12-04 (Credits sync: one roster, two generated views)
+Built from prompt: P-65 (the credits sync; private archive file `prompts/P-65_credits-sync.txt`)  
+Tool and model: **DeepSeek V4.1 Flash Free** (OpenCode); effort High  
+What changed: documentation and the About panel only; no game changed. A new private roster, `plans/credits.txt`, is now the one list of every model, tool and platform. The two experiment tables in `README.md` and the **MODELS AND TOOLS** block in About are generated from it, so they can no longer drift. About now names the real models (DeepSeek V4.1 Flash Free, Qwen3.8-Flash, Gemini 3.8 Flash, GPT-6-Luna, Claude Opus 4.6 Thinking, Claude Sonnet 5.5, GLM-5.3 Flash Free, Flint 40B from Recursive, Mistral Medium 3.5) instead of the old wrong names; GPT-OSS 120B stays as the smaller "Also Tried" entry. A `credits` check, six planted faults, an `about-credits` shell pin and `rules/13-CREDITS.md` guard the result.  
+Games changed: none.  
+Checked: check-project.py 39/39 PASS on the mirror and again live after the one-step swap. Fault-injection.py 99 cases, 0 unexpected. Both inline scripts parse. All twelve module hashes and revisions match `plans/game-versions.txt`; `AGENTS.md` 130/130. The new `about-credits` pin passes; the other seven pins are unchanged.  
+Not checked: the owner playtest (no game changed), Safari, a physical phone and the live Cloudflare page. The About panel is raw HTML; its generated block was compared with the roster, not viewed in a browser.  
+Time and usage: about 21 min (20:06:52–20:28:03 on 2026-12-04); 352,506 tokens processed (280,778 input + 38,017 output + 33,711 reasoning); 12,944,768 cache reads not counted; 124 steps.  
+
 ## 064-20261204 — 2026-12-04 (SPROUTUP v2: the eighth legacy cleanup — the last card fits)
 Built from prompt: P-64 (the eighth legacy cleanup: SPROUTUP's card; private archive file `prompts/P-64_sproutup-card.txt`)  
 Tool and model: **DeepSeek V4.1 Flash Free** (OpenCode); effort High  

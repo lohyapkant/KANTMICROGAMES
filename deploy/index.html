@@ -6,8 +6,8 @@
   Repository : https://github.com/lohyapkant/KANTMICROGAMES
   Play online: https://kantmicrogames.lohyapkant.workers.dev/
   Hosting    : Cloudflare Workers (https://workers.cloudflare.com/)
-  Current    : build 064-20261204 — the eighth legacy cleanup: SPROUTUP's one
-               31-character card line becomes two lines; gameplay is unchanged
+  Current    : build 065-20261204 — one private credits roster generates the two
+               README tables and the About panel, so the names cannot drift
   Names      : project and on-screen brand KANTMICROGAMES ·
                save keys and the console tag use the KANTMICROGAMES prefix
   Build log  : build 028-20261114, DeepSeek V4.1 Flash Free (OpenCode) — a short
@@ -1687,23 +1687,31 @@
                     <section class="aboutSection">
                         <h3 class="aboutHeading">MODELS AND TOOLS</h3>
                         <p class="aboutSubtext">This project is built intentionally using free tiers, community trials, and rate-limited developer accounts to discover what can be created without a development budget.</p>
+<!-- BEGIN:about-credits (generated; do not edit by hand) -->
                         <div class="creditsGroup">
                             <h4>Language Models &amp; AI</h4>
                             <ul>
                                 <li><a href="https://www.deepseek.com/" target="_blank" rel="noopener noreferrer">DeepSeek</a> (DeepSeek V4.1 Flash Free)</li>
-                                <li><a href="https://www.anthropic.com/" target="_blank" rel="noopener noreferrer">Anthropic</a> (Claude Opus 4.6, Claude 3.5 Sonnet)</li>
-                                <li><a href="https://gemini.google.com/" target="_blank" rel="noopener noreferrer">Google</a> (Gemini 3.8 Flash, Gemini 2.5 Flash/Pro)</li>
-                                <li><a href="https://openai.com/" target="_blank" rel="noopener noreferrer">OpenAI</a> (GPT-6-Luna, Codex CLI models)</li>
-                                <li><a href="https://chatglm.cn/" target="_blank" rel="noopener noreferrer">Zhipu AI</a> (GLM-5.3 Flash Free)</li>
-                                <li><a href="https://mistral.ai/" target="_blank" rel="noopener noreferrer">Mistral AI</a> (Ministral, Mistral Medium 3.5)</li>
-                                <li><a href="https://www.zyphra.com/" target="_blank" rel="noopener noreferrer">Zyphra</a> (Flint 40B)</li>
+                                <li><a href="https://mistral.ai/about/" target="_blank" rel="noopener noreferrer">Mistral AI</a> (Mistral Medium 3.5)</li>
+                                <li><a href="https://openai.com/" target="_blank" rel="noopener noreferrer">OpenAI</a> (GPT-6-Luna)</li>
+                                <li><a href="https://z.ai/" target="_blank" rel="noopener noreferrer">Z.ai (Zhipu AI)</a> (GLM-5.3 Flash Free)</li>
+                                <li><a href="https://recursive.com/updates/introducing-recursive-flint" target="_blank" rel="noopener noreferrer">Recursive</a> (Flint 40B)</li>
+                                <li><a href="https://gemini.google.com/" target="_blank" rel="noopener noreferrer">Google</a> (Gemini 3.8 Flash)</li>
+                                <li><a href="https://www.anthropic.com/" target="_blank" rel="noopener noreferrer">Anthropic</a> (Claude Opus 4.6 Thinking, Claude Sonnet 5.5)</li>
+                                <li><a href="https://qwen.ai/" target="_blank" rel="noopener noreferrer">Alibaba Qwen</a> (Qwen3.8-Flash)</li>
+                            </ul>
+                            <h4>Also Tried</h4>
+                            <ul>
+                                <li><a href="https://openai.com/index/introducing-gpt-oss/" target="_blank" rel="noopener noreferrer">OpenAI</a> (GPT-OSS 120B)</li>
                             </ul>
                             <h4>Harnesses &amp; Command Line Tools</h4>
                             <ul>
-                                <li><a href="https://opencode.ai/" target="_blank" rel="noopener noreferrer">OpenCode CLI</a></li>
-                                <li><a href="https://antigravity.google/" target="_blank" rel="noopener noreferrer">Google Antigravity CLI</a></li>
+                                <li><a href="https://opencode.ai/" target="_blank" rel="noopener noreferrer">OpenCode</a></li>
+                                <li><a href="https://antigravity.google/" target="_blank" rel="noopener noreferrer">Google Antigravity</a></li>
                                 <li><a href="https://qoder.com/" target="_blank" rel="noopener noreferrer">Qoder CLI</a></li>
-                                <li><a href="https://mistral.ai/" target="_blank" rel="noopener noreferrer">Mistral Vibe CLI</a></li>
+                                <li><a href="https://claude.ai/" target="_blank" rel="noopener noreferrer">Claude.ai</a></li>
+                                <li><a href="https://mistral.ai/" target="_blank" rel="noopener noreferrer">Vibe CLI</a></li>
+                                <li><a href="https://openai.com/" target="_blank" rel="noopener noreferrer">OpenAI Codex CLI</a></li>
                             </ul>
                             <h4>Platform &amp; Repository</h4>
                             <ul>
@@ -1711,6 +1719,7 @@
                                 <li><a href="https://workers.cloudflare.com/" target="_blank" rel="noopener noreferrer">Cloudflare Workers</a></li>
                             </ul>
                         </div>
+<!-- END:about-credits -->
                     </section>
 
                     <!-- Section 6: License -->
@@ -1897,7 +1906,7 @@
 
 const APP = {
     name: "KANTMICROGAMES",
-    fileVersion: "064-20261204",       // build number of THIS one-file app
+    fileVersion: "065-20261204",       // build number of THIS one-file app
     savePrefix: "KANTMICROGAMES."      // best scores live at prefix + GAMEID + ".best"
 };
 
