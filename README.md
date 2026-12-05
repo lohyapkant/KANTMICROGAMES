@@ -4,7 +4,7 @@ Twelve tiny pixel-art games in one HTML file. Open it, pick a game, play a minut
 
 Play online: <https://kantmicrogames.lohyapkant.workers.dev/>
 
-**Current build:** `067-20261205` — twelve games, one file, a private numbered rulebook, a written set of design rules, a design sheet for every game, a capability table for short and long play, device-local saves, shelf guides and a future multiplayer section, capability-checked concept, review, playtest and prompt forms, a checker that guards the shell, the module boundaries, the named sound cues, the rulebook, the design cards and the network ban, and one roster that names the models, API-access gateways and tools.
+**Current build:** `068-20261205` — twelve games, one file, a private numbered rulebook, a written set of design rules, a design sheet for every game, a capability table for short and long play, device-local saves, an offline shelf-guides panel with one short guide per game and a future multiplayer section, capability-checked concept, review, playtest and prompt forms, a checker that guards the shell, the module boundaries, the named sound cues, the shelf guides, the rulebook, the design cards and the network ban, and one roster that names the models, API-access gateways and tools.
 
 ## About this project
 

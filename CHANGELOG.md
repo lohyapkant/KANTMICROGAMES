@@ -12,6 +12,16 @@ A short record of every build, newest first. Each entry gives the build ID, the 
 - **Corrected 2026-12-02:** the 054 and 055 entries first said the session exposed no token meter. The OpenCode session does keep per-message token counts; build 055 now records the measured build window. The 054 row is left as written and its reading is not reconstructed.
 
 <!-- NEW ENTRIES: paste the newest short entry on the line below this comment, above the previous newest. Never edit older entries except to add a dated correction line in the header. -->
+## 068-20261205 — 2026-12-05 (The shelf guides)
+
+Built from prompt: P-68 (the owner's "UNFREEZE SHELL guides" message; private archive file `prompts/P-68_shelf-guides.txt`)  
+Tool and model: **DeepSeek V4.1 Flash Free** (OpenCode); effort High  
+What changed: shell only; no game changed. The shelf gains one collapsed `GUIDES` panel after the card grid, with one short, spoiler-free guide for each of the twelve games. The text is generated from `plans/guides/<GAME>.md` into a `SHELF_GUIDES` block by `tests/build-guides.py`; a new `shelf-guides` check proves the panel placement, one guide per registry game, the 120-word cap, no private path, no emoji, the offline rule, the quoted facts and the generator's check mode. A new registry-only `guides` shell pin covers the generated block. The rules page now records that the feature landed.  
+Games changed: none.  
+Checked: check-project.py 41/41 PASS on the mirror and again live after the one-step swap. Fault-injection.py 116 cases, 0 unexpected. Both inline scripts parse. All twelve module hashes and revisions match `plans/game-versions.txt`; `AGENTS.md` 130/130. The new `guides` pin passes; the other nine pins are unchanged.  
+Not checked: the owner playtest (no game changed), Safari, a physical phone and the live Cloudflare page; the panel was not opened in a real browser by the model.  
+Time and usage: about 17 min (11:42:51–12:00:09 on 2026-12-05); 176,808 tokens processed (125,342 input + 32,106 output + 19,360 reasoning); 9,766,272 cache reads not counted; 83 steps.  
+
 ## 067-20261205 — 2026-12-05 (Audio as a first-class element)
 
 Built from prompt: P-67 (the owner's "UNFREEZE SHELL audio-cues" answer; private archive file `prompts/P-67_audio-cues.txt`)  

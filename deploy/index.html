@@ -6,8 +6,8 @@
   Repository : https://github.com/lohyapkant/KANTMICROGAMES
   Play online: https://kantmicrogames.lohyapkant.workers.dev/
   Hosting    : Cloudflare Workers (https://workers.cloudflare.com/)
-  Current    : build 067-20261205 — one checked sound-cue registry; a game asks
-               for a sound by name, and the shell owns audio
+  Current    : build 068-20261205 — one short, offline guide for every game,
+               generated from the private sources into one GUIDES panel
   Names      : project and on-screen brand KANTMICROGAMES ·
                save keys and the console tag use the KANTMICROGAMES prefix
   Build log  : build 028-20261114, DeepSeek V4.1 Flash Free (OpenCode) — a short
@@ -462,6 +462,107 @@
             /* min() keeps the 228 px card from overflowing a 252 px phone column */
             grid-template-columns: repeat(auto-fill, minmax(min(228px, 100%), 1fr));
             gap: 16px;
+        }
+
+        /* Build 068: the guides sit after the card grid and share its width.
+           The panel is collapsed by default; the list scrolls inside its own
+           box so a long guide never covers the stage or runs off a phone. */
+        #guidesPanel {
+            width: 100%;
+            max-width: 760px;
+            margin-top: 18px;
+            border: 1px solid var(--outline);
+            border-radius: 18px;
+            background: var(--panel);
+            text-align: left;
+        }
+
+        #guidesPanel > summary {
+            min-height: 48px;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            font-size: 14px;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            cursor: pointer;
+        }
+
+        #guidesPanel[open] > summary {
+            border-bottom: 1px solid var(--outline);
+        }
+
+        .guidesIntro {
+            margin: 12px 16px 0;
+            font-size: 13px;
+            font-weight: 600;
+            line-height: 1.45;
+            color: var(--ink-soft);
+        }
+
+        #guidesList {
+            max-height: 60vh;
+            overflow-y: auto;
+            padding: 12px 16px 16px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
+            gap: 12px;
+        }
+
+        .guideCard {
+            padding: 12px 14px;
+            border: 1px solid var(--outline);
+            border-radius: 14px;
+            background: var(--cream);
+        }
+
+        .guideCard h2 {
+            margin: 0;
+            font-size: 15px;
+            font-weight: 800;
+        }
+
+        .guideMeta {
+            margin: 4px 0 8px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+            color: var(--ink-soft);
+        }
+
+        .guideShort {
+            margin: 0;
+            font-size: 13px;
+            font-weight: 600;
+            line-height: 1.5;
+        }
+
+        .guideControls {
+            margin: 8px 0 0;
+            font-size: 11px;
+            font-weight: 600;
+            line-height: 1.45;
+            color: var(--ink-soft);
+        }
+
+        .guideSpoiler {
+            margin-top: 10px;
+            border-top: 1px dashed var(--outline);
+            padding-top: 8px;
+        }
+
+        .guideSpoiler > summary {
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.05em;
+        }
+
+        .guideFull {
+            margin: 8px 0 0;
+            font-size: 13px;
+            font-weight: 600;
+            line-height: 1.5;
         }
 
         .card {
@@ -1595,6 +1696,16 @@
 
         <main id="shelf" aria-label="Micro games"></main>
 
+        <!-- Build 068: the guides are a sibling after the shelf, never a child.
+             SORT rebuilds #shelf and would wipe a guide placed inside it. The
+             panel is collapsed until asked for, works offline and names no
+             private file. -->
+        <details id="guidesPanel">
+            <summary>GUIDES</summary>
+            <p class="guidesIntro">Short, spoiler-free guides for every game.</p>
+            <div id="guidesList"></div>
+        </details>
+
         <div id="settingsScrim" hidden>
             <div id="settingsDialog" role="dialog" aria-modal="true" aria-label="Settings">
                 <canvas data-label="SETTINGS" data-scale="--corner-label" width="1" height="5" aria-hidden="true"></canvas>
@@ -1918,7 +2029,7 @@
 
 const APP = {
     name: "KANTMICROGAMES",
-    fileVersion: "067-20261205",       // build number of THIS one-file app
+    fileVersion: "068-20261205",       // build number of THIS one-file app
     savePrefix: "KANTMICROGAMES."      // best scores live at prefix + GAMEID + ".best"
 };
 
@@ -2989,6 +3100,198 @@ function checkErasedNote() {
         /* the note still shows once in this page life */
     }
     return showErasedNote();
+}
+
+/* ==================================================================
+   Build 068 — the shelf guides. One short, spoiler-free guide for every
+   registry game, generated from the private guide sources so the app and the
+   archive cannot drift. The panel markup is after </main>; this code only
+   fills its list. Nothing here runs inside a game module.
+   ================================================================== */
+
+/* BEGIN:shelf-guides */
+/* Generated by the guide builder from the private guide sources.
+   Do not edit this block by hand: edit a source and run the builder. */
+const SHELF_GUIDES = {
+    "PANDASNACK": {
+        "name": "PANDASNACK",
+        "action": "DASH",
+        "controls": "desktop: WASD move · SPACE or tap stage to dash · R restart · ESC shelf",
+        "run": "Open-ended; three hearts, no clock",
+        "save": "none",
+        "online": "no",
+        "players": 1,
+        "short": "PANDASNACK is a score chase in a bamboo meadow. Move with WASD, the arrow keys or the direction pad, and press SPACE, the action pad or tap the stage to DASH out of trouble. Eat bamboo to raise your score; a wasp costs a heart and knocks you back. Bamboo grows back, so keep moving and circle away from a wasp before it reaches you. Three hearts is all you have, and there is no clock: play until the meadow wins. Tip: save DASH for a wasp you cannot walk around.",
+        "full": null
+    },
+    "BOOPEEK": {
+        "name": "BOOPEEK",
+        "action": "POKE",
+        "controls": "desktop: WASD move · SPACE or tap stage to poke · R restart · ESC shelf",
+        "run": "20 seconds",
+        "save": "none",
+        "online": "no",
+        "players": 1,
+        "short": "BOOPEEK is a midnight nursery seek-and-poke. Move with WASD, the arrow keys or the direction pad, and press SPACE, the action pad or tap the stage to POKE when Boo the nightcap ghost pops out. Pip has a short reach, so get close before you poke. Land enough pokes to fill the heart goal; after that the run turns into a score chase until the clock runs out. Boo hides again quickly, so watch the room rather than chase the last spot. Tip: stand near two hiding places and wait.",
+        "full": null
+    },
+    "DUCKLINE": {
+        "name": "DUCKLINE",
+        "action": "GO",
+        "controls": "desktop: WASD swim · SPACE or tap stage to quack-boost · R restart · ESC shelf",
+        "run": "22 seconds",
+        "save": "none",
+        "online": "no",
+        "players": 1,
+        "short": "DUCKLINE is a sunny pond swim. Move with WASD, the arrow keys or the direction pad, and press SPACE, the action pad or tap the stage to GO for a short quack-boost. Gather the three ducklings one at a time, then lead the waddling line to the far bank before the clock runs out. Reeds and the pond edge shape the route, so steer wide rather than cut a corner. Tip: collect the duckling nearest your path first; the line follows you, so a clean route home matters more than a fast start.",
+        "full": null
+    },
+    "SPROUTUP": {
+        "name": "SPROUTUP",
+        "action": "REACH",
+        "controls": "desktop: WASD weave · SPACE or tap stage to reach · R restart · ESC shelf",
+        "run": "24 seconds",
+        "save": "none",
+        "online": "no",
+        "players": 1,
+        "short": "SPROUTUP is a summer-rain weave. Move with WASD, the arrow keys or the direction pad, and press SPACE, the action pad or tap the stage to REACH for a short burst. Gather falling drops to fill the bloom goal while stepping around the rain. Gold sparkles are worth getting; a run full of small detours beats one dash into a downpour. The flower opens when the goal is full. Tip: stay near the middle where drops are easy to reach, and use REACH to cross a gap rather than to chase one drop.",
+        "full": null
+    },
+    "SLIMEHOP": {
+        "name": "SLIMEHOP",
+        "action": "STOMP",
+        "controls": "desktop: WASD hop · SPACE or tap stage to stomp · R restart · ESC shelf",
+        "run": "30 seconds",
+        "save": "none",
+        "online": "no",
+        "players": 1,
+        "short": "SLIMEHOP is a one-hop-at-a-time lily-pad puzzle. Each press of WASD, an arrow key or the direction pad moves Slimey exactly one pad; holding does not repeat. Press SPACE, the action pad or tap the stage to STOMP and bloom the pad underfoot. Bloom every pad before the clock runs out, but a sleepy snail crawls around eating blooms, so keep an eye on it. Tip: work a route that ends near the snail, then STOMP to stun it and bloom the last pads in peace.",
+        "full": null
+    },
+    "SNAILRACE": {
+        "name": "SNAILRACE",
+        "action": "ZOOM",
+        "controls": "desktop: WASD steer · SPACE or tap stage to zoom · R restart · ESC shelf",
+        "run": "20 seconds",
+        "save": "none",
+        "online": "no",
+        "players": 1,
+        "short": "SNAILRACE is a slow dash across a picnic blanket. Steer with WASD, the arrow keys or the direction pad; holding two directions moves diagonally at full speed. Press SPACE, the action pad or tap the stage to ZOOM for a short burst. Lettuce gives you speed and salty spills lock a lane for a moment, so change lanes to find the clean route. Beat Crumb and Dottie to the strawberry. Tip: save ZOOM for a clear lane, and move over early rather than swerve at the last second.",
+        "full": null
+    },
+    "HUGPARADE": {
+        "name": "HUGPARADE",
+        "action": "PEEK",
+        "controls": "desktop: WASD step along the hedge rails · SPACE or tap stage to peek at the next hedges · R restart · ESC shelf",
+        "run": "45 seconds",
+        "save": "none",
+        "online": "no",
+        "players": 1,
+        "short": "HUGPARADE is a hedge-maze reunion. Step with WASD, the arrow keys or the direction pad; one press moves Momo one cell. Gather up to three hearts, then reach Bibi for a hug: each heart held makes the next hug worth more. The maze grows a new tangle every ten seconds, so learn the short route and leave yourself an exit. Press SPACE, the action pad or tap the stage to PEEK at the next hedges when the way is unclear. Tip: collect hearts on the way to Bibi, not after.",
+        "full": null
+    },
+    "CATNAPCATCH": {
+        "name": "CATNAPCATCH",
+        "action": "POUF",
+        "controls": "desktop: A and D slide the pillow · SPACE or tap stage to POUF wider · R restart · ESC shelf",
+        "run": "45 seconds, or three clangs",
+        "save": "none",
+        "online": "no",
+        "players": 1,
+        "short": "CATNAPCATCH is a quiet-bedroom catch game. Slide the paper pillow with A and D, the left and right arrows or the direction pad. Falling noisemakers score when the pillow catches them; press SPACE, the action pad or tap the stage to POUF and widen the pillow for a moment. Too many clangs wake Mochi, so cover the busy side of the room. Tip: keep the pillow near the middle and POUF when two noisemakers fall together.",
+        "full": null
+    },
+    "PENGUINSLIDE": {
+        "name": "PENGUINSLIDE",
+        "action": "DASH",
+        "controls": "arrows or WASD waddle · SPACE or tap dashes · R restarts · ESC shelf",
+        "run": "One run until six fish or three bumps",
+        "save": "none",
+        "online": "no",
+        "players": 1,
+        "short": "PENGUINSLIDE is an ice-field waddle. Move with WASD, the arrow keys or the direction pad, and press SPACE, the action pad or tap the stage to DASH into a belly-slide. Push ice blocks to build bridges over water, eat the golden fish along the safe routes, and dodge the two patrolling seals. A bump costs a heart, so slide away from a seal rather than through it. Tip: clear a short route to one fish at a time, and use the slide to cross open water.",
+        "full": null
+    },
+    "CHASEKILLKANT": {
+        "name": "CHASEKILLKANT",
+        "action": "THROW",
+        "controls": "left and right strafe · SPACE or tap throws · R restarts · ESC shelf",
+        "run": "60 seconds",
+        "save": "none",
+        "online": "no",
+        "players": 1,
+        "short": "CHASEKILLKANT is a corridor chase. Strafe with A and D, the left and right arrows or the direction pad; up and down do nothing. Press SPACE, the action pad or tap the stage to THROW the next piece of cutlery. Land enough hits on Kant to win before the clock runs out. Dodge the falling cacti and catch delivery boxes to restock your cutlery. Kant ducks and glances before he moves, so throw when the lane is clear. Tip: keep one piece in reserve and aim at the space Kant is about to enter.",
+        "full": null
+    },
+    "HESHETHEYIT": {
+        "name": "HESHETHEYIT",
+        "action": "START",
+        "controls": "left right pick HE SHE THEY IT · up down sky · SPACE or tap pulls · R restarts · ESC shelf",
+        "run": "One flower per reading; no clock",
+        "save": "none",
+        "online": "no",
+        "players": 1,
+        "short": "HESHETHEYIT is a one-flower reading. Choose HE, SHE, THEY or IT with A and D, the left and right arrows or the direction pad, and choose the sky with W and S or up and down. Press SPACE, the action pad or tap the stage to START, then one press pulls one petal. The last petal answers the question, and a new reading grows a different flower. There is no score and no clock, so take your time. Tip: pick the sky you like; the reading is for fun, not for winning.",
+        "full": null
+    },
+    "SIMONENUTS": {
+        "name": "SIMONENUTS",
+        "action": "SMASH",
+        "controls": "W A S D or D-pad moves mallet · SPACE or tap smashes · R restarts · ESC shelf",
+        "run": "45 seconds",
+        "save": "none",
+        "online": "no",
+        "players": 1,
+        "short": "SIMONENUTS is a tabletop smash. Move the mallet with WASD, the arrow keys or the direction pad, and press SPACE, the action pad or tap the stage to SMASH. Acorns and walnuts score; purple poison nuts cost points, so let them roll past. Simone's golden heart acorn is the rare prize. The clock is short, so keep the mallet moving and meet each nut rather than chase it across the table. Tip: park under a busy lane and swing as the nuts arrive.",
+        "full": null
+    }
+};
+/* END:shelf-guides */
+
+/* Build the guide cards once, in registry order. The generated table already
+   carries the checked facts; this function only turns them into text, not
+   HTML, so a guide can never inject markup into the page. A missing entry is
+   skipped here and caught by the shelf-guides check before the build ships. */
+function buildGuides() {
+    const list = document.getElementById("guidesList");
+    if (!list) return;
+    list.textContent = "";
+    GAMES.forEach(function (game) {
+        const guide = SHELF_GUIDES[game.id];
+        if (!guide) return;
+        const card = document.createElement("article");
+        card.className = "guideCard";
+        const heading = document.createElement("h2");
+        heading.textContent = displayName(game) + " · " + guide.action;
+        card.appendChild(heading);
+        const meta = document.createElement("p");
+        meta.className = "guideMeta";
+        const saveText = guide.save === "none" ? "no save" : "saved";
+        const playerText = guide.players === 1 ? "one player" : guide.players + " players";
+        meta.textContent = guide.run + " · " + saveText + " · " + playerText;
+        card.appendChild(meta);
+        const shortText = document.createElement("p");
+        shortText.className = "guideShort";
+        shortText.textContent = guide.short;
+        card.appendChild(shortText);
+        const controls = document.createElement("p");
+        controls.className = "guideControls";
+        controls.textContent = guide.controls;
+        card.appendChild(controls);
+        if (guide.full) {
+            const spoiler = document.createElement("details");
+            spoiler.className = "guideSpoiler";
+            const spoilerSummary = document.createElement("summary");
+            spoilerSummary.textContent = "SPOILERS";
+            spoiler.appendChild(spoilerSummary);
+            const fullText = document.createElement("p");
+            fullText.className = "guideFull";
+            fullText.textContent = guide.full;
+            spoiler.appendChild(fullText);
+            card.appendChild(spoiler);
+        }
+        list.appendChild(card);
+    });
 }
 
 /* Build 024: badges. Everything is worked out on this device from the saved
@@ -18520,6 +18823,7 @@ syncSoundUI();
 function boot() {
     verEl.textContent = APP.name + " — build " + APP.fileVersion;
     buildShelf();
+    buildGuides();
     startMascot();
     routeFromHash();
     requestAnimationFrame(frame);
