@@ -6,8 +6,8 @@
   Repository : https://github.com/lohyapkant/KANTMICROGAMES
   Play online: https://kantmicrogames.lohyapkant.workers.dev/
   Hosting    : Cloudflare Workers (https://workers.cloudflare.com/)
-  Current    : build 065-20261204 — one private credits roster generates the two
-               README tables and the About panel, so the names cannot drift
+  Current    : build 066-20261205 — API-access providers get their own kind and
+               table, and the About comic caption is no longer clipped
   Names      : project and on-screen brand KANTMICROGAMES ·
                save keys and the console tag use the KANTMICROGAMES prefix
   Build log  : build 028-20261114, DeepSeek V4.1 Flash Free (OpenCode) — a short
@@ -857,8 +857,6 @@
         .comicPanel {
             position: relative;
             margin: 0;
-            border-radius: 12px;
-            overflow: hidden;
             display: block;
             box-shadow: 0 2px 6px rgba(74, 59, 50, 0.08);
         }
@@ -868,6 +866,12 @@
             width: 100%;
             height: auto;
             aspect-ratio: 1/1;
+            /* Round and clip the artwork itself, not the caption underneath.
+               Build 066: the figure used to clip everything, so the rounded
+               bottom-left corner cut the first letter of the second caption
+               line. The caption now sits outside the clip and stays whole. */
+            border-radius: 12px;
+            overflow: hidden;
             image-rendering: crisp-edges;
             image-rendering: pixelated;
         }
@@ -1713,6 +1717,11 @@
                                 <li><a href="https://mistral.ai/" target="_blank" rel="noopener noreferrer">Vibe CLI</a></li>
                                 <li><a href="https://openai.com/" target="_blank" rel="noopener noreferrer">OpenAI Codex CLI</a></li>
                             </ul>
+                            <h4>API Access</h4>
+                            <ul>
+                                <li><a href="https://www.orcarouter.ai/" target="_blank" rel="noopener noreferrer">OrcaRouter</a></li>
+                                <li><a href="https://tokenharbor.ai/" target="_blank" rel="noopener noreferrer">TokenHarbor</a></li>
+                            </ul>
                             <h4>Platform &amp; Repository</h4>
                             <ul>
                                 <li><a href="https://github.com/lohyapkant/KANTMICROGAMES" target="_blank" rel="noopener noreferrer">GitHub Repository</a></li>
@@ -1906,7 +1915,7 @@
 
 const APP = {
     name: "KANTMICROGAMES",
-    fileVersion: "065-20261204",       // build number of THIS one-file app
+    fileVersion: "066-20261205",       // build number of THIS one-file app
     savePrefix: "KANTMICROGAMES."      // best scores live at prefix + GAMEID + ".best"
 };
 

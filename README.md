@@ -4,7 +4,7 @@ Twelve tiny pixel-art games in one HTML file. Open it, pick a game, play a minut
 
 Play online: <https://kantmicrogames.lohyapkant.workers.dev/>
 
-**Current build:** `065-20261204` — twelve games, one file, a private numbered rulebook, a written set of design rules, a design sheet for every game, a capability table for short and long play, device-local saves, shelf guides and a future multiplayer section, capability-checked concept, review, playtest and prompt forms, and a checker that guards the shell, the module boundaries, the rulebook, the design cards and the network ban.
+**Current build:** `066-20261205` — twelve games, one file, a private numbered rulebook, a written set of design rules, a design sheet for every game, a capability table for short and long play, device-local saves, shelf guides and a future multiplayer section, capability-checked concept, review, playtest and prompt forms, a checker that guards the shell, the module boundaries, the rulebook, the design cards and the network ban, and one roster that names the models, API-access gateways and tools.
 
 ## About this project
 
@@ -60,6 +60,13 @@ Keyboard, touch and device details are in CONTROLS.md.
 | Vibe CLI | Mistral coding agent. | https://mistral.ai/ |
 | OpenAI Codex CLI | OpenAI command-line coding agent. | https://openai.com/ |
 <!-- END:tools-table -->
+
+<!-- BEGIN:access-table (generated; do not edit by hand) -->
+| API Access | What it is | Used via | Recorded in | Status |
+|---|---|---|---|---|
+| [OrcaRouter](https://www.orcarouter.ai/) | One-key gateway used for the POLITIKANT planning session on 2026-11-22. | Claude Code CLI | 066 | shipped |
+| [TokenHarbor](https://tokenharbor.ai/) | API-key gateway used for the POLITIKANT planning and drafting sessions on 2026-11-22 and 2026-11-23. | Claude Code CLI | 066 | shipped |
+<!-- END:access-table -->
 
 <!-- BEGIN:models-table (generated; do not edit by hand) -->
 | Model | Developer | Used via | Builds | How it went |

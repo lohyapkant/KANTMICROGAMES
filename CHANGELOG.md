@@ -12,6 +12,15 @@ A short record of every build, newest first. Each entry gives the build ID, the 
 - **Corrected 2026-12-02:** the 054 and 055 entries first said the session exposed no token meter. The OpenCode session does keep per-message token counts; build 055 now records the measured build window. The 054 row is left as written and its reading is not reconstructed.
 
 <!-- NEW ENTRIES: paste the newest short entry on the line below this comment, above the previous newest. Never edit older entries except to add a dated correction line in the header. -->
+## 066-20261205 — 2026-12-05 (API-access credits and the comic caption fix)
+Built from prompt: P-66 (recorded in the session; no separate pasted file, so the owner's two scope answers are quoted in the long record)  
+Tool and model: **DeepSeek V4.1 Flash Free** (OpenCode); effort High  
+What changed: documentation, the About panel and one CSS rule; no game changed. `plans/credits.txt` gains a fourth kind, `access`, for a gateway that sells an API key reaching other companies' models. OrcaRouter and Token Harbor are credited for the POLITIKANT planning sessions on 2026-11-22 and 2026-11-23, with Claude Code CLI as the tool that used the keys; Runcrate waits for a dated record. A third generated README table and a new About **API Access** group show them, and `MODELS.md` carries the dated note that proves the use. The About comic caption no longer has its second line clipped by the panel's rounded corner.  
+Games changed: none.  
+Checked: check-project.py 39/39 PASS on the mirror and again live after the one-step swap. Fault-injection.py 103 cases, 0 unexpected. Both inline scripts parse. All twelve module hashes and revisions match `plans/game-versions.txt`; `AGENTS.md` 130/130. The updated `about-credits` pin passes; the other seven pins are unchanged.  
+Not checked: the owner playtest (no game changed), Safari, a physical phone and the live Cloudflare page. The comic caption fix was not viewed in a browser by the model; the owner should confirm the first letter is visible at a narrow width.  
+Time and usage: about 34 min (08:04:18–08:38:22 on 2026-12-05); 303,164 tokens processed (218,982 input + 40,286 output + 43,896 reasoning); 17,250,432 cache reads not counted; 178 steps.  
+
 ## 065-20261204 — 2026-12-04 (Credits sync: one roster, two generated views)
 Built from prompt: P-65 (the credits sync; private archive file `prompts/P-65_credits-sync.txt`)  
 Tool and model: **DeepSeek V4.1 Flash Free** (OpenCode); effort High  
