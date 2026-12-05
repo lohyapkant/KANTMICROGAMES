@@ -12,6 +12,16 @@ A short record of every build, newest first. Each entry gives the build ID, the 
 - **Corrected 2026-12-02:** the 054 and 055 entries first said the session exposed no token meter. The OpenCode session does keep per-message token counts; build 055 now records the measured build window. The 054 row is left as written and its reading is not reconstructed.
 
 <!-- NEW ENTRIES: paste the newest short entry on the line below this comment, above the previous newest. Never edit older entries except to add a dated correction line in the header. -->
+## 067-20261205 — 2026-12-05 (Audio as a first-class element)
+
+Built from prompt: P-67 (the owner's "UNFREEZE SHELL audio-cues" answer; private archive file `prompts/P-67_audio-cues.txt`)  
+Tool and model: **DeepSeek V4.1 Flash Free** (OpenCode); effort High  
+What changed: shell only; no game changed. One shell-owned `SOUND_CUES` registry names the six existing sounds, and `playSoundCue("NAME")` lets a game ask for one by name. A new `audio-cues` check proves the six baseline names are present, unique and backed by real functions, every requested name is registered, and a new game never calls a `cue*` helper directly; only the registry is pinned, so tuning a sound needs no unfreeze. SIMONENUTS, frozen at build 062, is the one grandfathered direct caller in `plans/audio-baseline.txt`. D9/D17, the new-game guide and the in-file boundary comment now say the same thing.  
+Games changed: none.  
+Checked: check-project.py 40/40 PASS on the mirror and again live after the one-step swap. Fault-injection.py 109 cases, 0 unexpected. Both inline scripts parse. All twelve module hashes and revisions match `plans/game-versions.txt`; `AGENTS.md` 130/130. The new `audio-cues` pin passes; the other eight pins are unchanged.  
+Not checked: the owner playtest (no game changed), Safari, a physical phone and the live Cloudflare page; the six sounds were not listened to again.  
+Time and usage: about 13 min (10:41:06–10:53:43 on 2026-12-05); 237,885 tokens processed (171,446 input + 28,137 output + 38,302 reasoning); 9,041,792 cache reads not counted; 85 steps.  
+
 ## 066-20261205 — 2026-12-05 (API-access credits and the comic caption fix)
 Built from prompt: P-66 (recorded in the session; no separate pasted file, so the owner's two scope answers are quoted in the long record)  
 Tool and model: **DeepSeek V4.1 Flash Free** (OpenCode); effort High  

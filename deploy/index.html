@@ -6,8 +6,8 @@
   Repository : https://github.com/lohyapkant/KANTMICROGAMES
   Play online: https://kantmicrogames.lohyapkant.workers.dev/
   Hosting    : Cloudflare Workers (https://workers.cloudflare.com/)
-  Current    : build 066-20261205 — API-access providers get their own kind and
-               table, and the About comic caption is no longer clipped
+  Current    : build 067-20261205 — one checked sound-cue registry; a game asks
+               for a sound by name, and the shell owns audio
   Names      : project and on-screen brand KANTMICROGAMES ·
                save keys and the console tag use the KANTMICROGAMES prefix
   Build log  : build 028-20261114, DeepSeek V4.1 Flash Free (OpenCode) — a short
@@ -1844,8 +1844,11 @@
       lives inside one IIFE must never be referenced from another.
    2. A game may use ONLY: the module contract, the PART 1 pixel
       helpers (paintPixels / paintRoundBlob / paintEyes / pixel font /
-      paintPixelText), readBest / saveBest, and the shared chrome
-      handles scoreEl / bestEl / msgEl.
+      paintPixelText), readBest / saveBest, playSoundCue with a
+      registered cue name, and the shared chrome handles scoreEl / bestEl /
+      msgEl. A game never creates an AudioContext. SIMONENUTS, frozen
+      before the cue registry, still calls four cue* helpers directly;
+      that exception is recorded in plans/audio-baseline.txt.
    3. Prefix every private name with the game's own prefix:
       PANDASNACK -> panda / PAL / PANDA_*, BOOPEEK -> peek / boo / pip /
       BOO_ / PIP_*, DUCKLINE -> duck / mama / DUCK_*, SPROUTUP -> sprout /
@@ -1915,7 +1918,7 @@
 
 const APP = {
     name: "KANTMICROGAMES",
-    fileVersion: "066-20261205",       // build number of THIS one-file app
+    fileVersion: "067-20261205",       // build number of THIS one-file app
     savePrefix: "KANTMICROGAMES."      // best scores live at prefix + GAMEID + ".best"
 };
 
@@ -2170,6 +2173,7 @@ window.addEventListener("pointerdown", onFirstUserGesture, { capture: true, pass
 window.addEventListener("keydown", onFirstUserGesture, { capture: true, passive: true });
 window.addEventListener("click", onFirstUserGesture, { capture: true, passive: true });
 
+/* Short square blip: a card, pad or action was chosen. */
 function cueBlip() {
     if (soundChoice === "OFF") return;
     const ctx = ensureAudioContext();
@@ -2198,6 +2202,7 @@ function cueBlip() {
 }
 
 let lastChirpTime = 0;
+/* Two rising triangle notes: the score just went up. */
 function cueChirp() {
     if (soundChoice === "OFF") return;
     const nowPerf = performance.now();
@@ -2245,6 +2250,7 @@ function cueChirp() {
     osc2.stop(t2 + 0.055);
 }
 
+/* Four rising notes: a new best score. */
 function cueFanfare() {
     if (soundChoice === "OFF") return;
     const ctx = ensureAudioContext();
@@ -2283,6 +2289,7 @@ function cueFanfare() {
     oscs[3].onended = cleanup;
 }
 
+/* Soft falling sine: restart or R. */
 function cueBoop() {
     if (soundChoice === "OFF") return;
     const ctx = ensureAudioContext();
@@ -2310,6 +2317,7 @@ function cueBoop() {
     osc.stop(now + 0.14);
 }
 
+/* Quick rising triangle: a dialog or the shelf opened. */
 function cuePop() {
     if (soundChoice === "OFF") return;
     const ctx = ensureAudioContext();
@@ -2337,6 +2345,7 @@ function cuePop() {
     osc.stop(now + 0.09);
 }
 
+/* Tiny square tick: settings and small buttons. */
 function cueTick() {
     if (soundChoice === "OFF") return;
     const ctx = ensureAudioContext();
@@ -2361,6 +2370,43 @@ function cueTick() {
     osc.onended = cleanup;
     osc.start(now);
     osc.stop(now + 0.025);
+}
+
+/* ---------- SOUND CUE REGISTRY (shell-owned) ---------- */
+/* Build 067: one named list of every sound the app can play. A game module
+   asks for a sound by its NAME through playSoundCue(). It never calls a
+   synthesizer function directly and never creates its own AudioContext.
+   The shell's own controls (the shelf, SETTINGS, About) still call the six
+   helpers directly; those calls sit inside pinned shell regions and do not
+   need to change.
+
+   The audio-cues check reads this table and fails if a name appears twice,
+   if a baseline name is missing, if a name points at a function that does
+   not exist, if playSoundCue asks for a name that is not here, or if a game
+   module calls a cue helper directly.
+
+   The six names are the same six sounds the app has had since build 022.
+   To add a sound, add its function, add one row here, and let the owner
+   unfreeze this region before updating its shell pin. */
+/* BEGIN:audio-cues */
+const SOUND_CUES = {
+    BLIP: cueBlip,       /* a short square blip: a card, pad or action was chosen */
+    CHIRP: cueChirp,     /* two rising triangle notes: the score just went up */
+    FANFARE: cueFanfare, /* four rising notes: a new best score */
+    BOOP: cueBoop,       /* a soft falling sine: restart or R */
+    POP: cuePop,         /* a quick rising triangle: a dialog or the shelf opened */
+    TICK: cueTick        /* a tiny square tick: settings and small buttons */
+};
+/* END:audio-cues */
+
+/* Play one registered cue by name. An unknown name does nothing here on
+   purpose: a silent typo is safer than a crash, and the audio-cues check
+   catches the typo before it can ship. */
+function playSoundCue(cueName) {
+    const registeredCue = SOUND_CUES[cueName];
+    if (typeof registeredCue === "function") {
+        registeredCue();
+    }
 }
 
 /* ==================================================================
