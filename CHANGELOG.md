@@ -12,6 +12,16 @@ A short record of every build, newest first. Each entry gives the build ID, the 
 - **Corrected 2026-12-02:** the 054 and 055 entries first said the session exposed no token meter. The OpenCode session does keep per-message token counts; build 055 now records the measured build window. The 054 row is left as written and its reading is not reconstructed.
 
 <!-- NEW ENTRIES: paste the newest short entry on the line below this comment, above the previous newest. Never edit older entries except to add a dated correction line in the header. -->
+## 070-20261206 — 2026-12-06 (CUTWORMFUN readiness audit; signed design review)
+
+Built from prompt: P-070 (the owner's readiness-audit handoff; private copy `prompts/P-070_readiness-audit.txt`); prompt author Owner, effort High (review only)  
+Tool and model: **DeepSeek V4.1 Flash Free** (OpenCode); effort High  
+What changed: records, the build stamp and the audited P-071 only; no game or shell code changed. P-071 and the CUTWORMFUN concept were checked against D1-D20 and corrected: the stage gate names the signed review and the amended concept copy, the AGENTS.md edits cover all five `twelve` occurrences and keep 130/130, the README tagline and `plans/conventions.md` count edits are named, `rules/01-PRODUCT.md` is added for the Current-build row, the owner `git add` drops the private `AGENTS.md`, and the prompt's baseline was re-cut against the post-070 tree. The design review is signed by a model and tool that are neither the intended 071 builder (GLM 5.3 Flash/Vibe CLI) nor Vibe CLI.  
+Games changed: none.  
+Checked: python3 tests/verify.py --full on the mirror and live (41 rule checks, check-project, 2 inline scripts) PASS; fault-injection.py 116 cases, 0 unexpected; all twelve module hashes unchanged; deploy/index.html differs from the STEP 0 snapshot only in the two build-stamp lines.  
+Not checked: browser checks (not run — no game or shell code changed); the owner playtest and the owner's concept-sheet tick (both remain build 071 gates).  
+Time and usage: about 18 min (09:23–09:41 on 2026-12-06); 217,606 tokens processed (157,284 input + 31,218 output + 29,104 reasoning); 7,276,032 cache reads not counted; 71 steps; the difference between the two `opencode stats --days 2 --json` readings.
+
 ## 069-20261205 — 2026-12-05 (CUTWORMFUN designed; P-071 written)
 
 Built from prompt: P-069 (the owner's design discussion, recorded verbatim in `prompts/P-069_cutwormfun-design.txt`; authored by GLM 5.3 Flash (Mistral Hosted) at max effort); the build prompt it produced is `prompts/P-071_cutwormfun-new-game.txt`  
