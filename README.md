@@ -1,10 +1,10 @@
 # KANTMICROGAMES
 
-Twelve tiny pixel-art games in one HTML file. Open it, pick a game, play a minute.
+Thirteen tiny pixel-art games in one HTML file. Open it, pick a game, play a minute.
 
 Play online: <https://kantmicrogames.lohyapkant.workers.dev/>
 
-**Current build:** `070-20261206` — twelve games, one file, a private numbered rulebook, a written set of design rules, a design sheet for every game, a capability table for short and long play, device-local saves, an offline shelf-guides panel with one short guide per game and a future multiplayer section, capability-checked concept, review, playtest and prompt forms, a signed design review for CUTWORMFUN, a checker that guards the shell, the module boundaries, the named sound cues, the shelf guides, the rulebook, the design cards and the network ban, and one roster that names the models, API-access gateways and tools.
+**Current build:** `071-20261206` — thirteen games, one file, a private numbered rulebook, a written set of design rules, a design sheet for every game, a capability table for short and long play, device-local saves, an offline shelf-guides panel with one short guide per game and a future multiplayer section, capability-checked concept, review, playtest and prompt forms, a signed design review for CUTWORMFUN, a checker that guards the shell, the module boundaries, the named sound cues, the shelf guides, the rulebook, the design cards and the network ban, and one roster that names the models, API-access gateways and tools.
 
 ## About this project
 
@@ -30,6 +30,7 @@ A short record of every build is in CHANGELOG.md; the long-form build records ar
 | CHASEKILLKANT | Chase Kant down a warm office corridor and hit him five times with thrown cutlery in sixty seconds, while dodging falling cacti and grabbing delivery boxes. |
 | HESHETHEYIT | Pick HE, SHE, THEY or IT, choose a sky with up/down, then pull a petal per tap; the last petal answers. |
 | SIMONENUTS | Sweep a mallet across an oak table and smash incoming acorns, cracking walnuts and grabbing Simone's secret love nuts while avoiding poison ones. |
+| CUTWORMFUN | Aim the reticle and strike Wormy the garden worm with a cycling trio of tools; strike during his shiver tell, and stop him before his flees reach the beach. |
 
 ## How to play
 
@@ -39,7 +40,7 @@ A short record of every build is in CHANGELOG.md; the long-form build records ar
 - The on-screen pads are always shown: directions on the left, the action on the right.
 - Sound effects are on by default; switch them off under SETTINGS on the shelf.
 - The shelf offers a pick of the day and can sort the games by name, best score, unplayed or most opened.
-- Badges reward what you try, from your first game to scoring in all twelve; see them under BADGES on the shelf.
+- Badges reward what you try, from your first game to scoring in all thirteen; see them under BADGES on the shelf.
 - The background colour changes each visit; pick your own under SETTINGS on the shelf.
 - ABOUT on the shelf shows a four-panel comic, the project reflections, a general acknowledgment, the models and tools, and the license.
 - SETTINGS can erase your scores, counts and badges on this device.

@@ -167,6 +167,7 @@ What each model used on each build. This is a record, not an opinion, and not a 
 
 | 069 | GLM 5.3 Flash (Mistral Hosted) · Vibe CLI | prompt only — designed CUTWORMFUN with the owner and wrote the P-071 build prompt; no game or shell module was built (the build stamp moved; records only); effort max | not recorded (session-spanning discussion) | not recorded as a build delta (session-spanning; start reading, owner-supplied Agent Statistics: Steps 11, session total 51,857,441 tokens, cost $0.0000; final reading at BUILD COMPLETE, owner-supplied Agent Statistics: Steps 55, session total 63,803,093 tokens — 63,562,333 prompt with 61,774,976 cached + 240,760 completion — last turn 179,929 tokens, cost $0.0000) | Vibe CLI Agent Statistics panel, read by the owner; the meter is cumulative across models, so no delta is computed |
 | 070 | DeepSeek V4.1 Flash Free · OpenCode | built the CUTWORMFUN readiness audit: signed the design review as an independent model and tool, corrected P-071 (stage-gate paths, all five AGENTS.md count words, README tagline, conventions, rules/01, the owner `git add`, a fresh baseline), and wrote the 070 records; no game or shell code changed (the build stamp moved); effort High | ~18 min (09:23–09:41 on 2026-12-06) | 217,606 tokens processed | measured: 157,284 input + 31,218 output + 29,104 reasoning; 7,276,032 cache reads not counted; 71 steps; the difference between the two `opencode stats --days 2 --json` readings (see plans/buildlog/070-20261206.md) |
+| 071 | GLM 5.3 Flash (Mistral Hosted) · Vibe CLI | built — added CUTWORMFUN, the thirteenth game, from the audited prompt P-071: the new module IIFE with its cycling tool trio and shiver tell, the registry entry, revision v1 frozen, the shell count words, the generated shelf guide under the guides waiver, and the records; effort max | not recorded precisely (session-spanning); about 2 h 18 min of build work (12:42–15:00 WIB on 2026-12-06; wall clock at the start and at the live verification; two Vibe CLI context compactions sit inside the span) | not recorded as a build delta (session-spanning; the meter is cumulative across models, so no delta is computed; start reading, owner-supplied Agent Statistics at STEP 0: Steps 4, session total 65,521,800 tokens — 65,269,058 prompt with 63,285,248 cached + 252,742 completion — last turn 202,188 tokens, cost $0.0000; one turn was lost to a Vibe CLI API error, reasoning_effort rejected, no file touched; final reading at BUILD COMPLETE, owner-supplied Agent Statistics: Steps 132, session total 82,530,759 tokens — 82,101,727 prompt with 79,795,712 cached + 429,032 completion — last turn 137,313 tokens, cost $0.0000) | Vibe CLI Agent Statistics panel, read by the owner |
 
 ### Totals that can honestly be added
 - **Credits, Qoder CLI, per-request transcript, builds 009-016:** 74.5874 credits over 1,143 billable requests.
@@ -705,6 +706,14 @@ Builds observed: `049-20261125`.
 The owner reviewed the governance audit and said: "Do a stage 1 first. Again, do NOT execute git. Then we can review and audit again."
 
 Build 049 implements Stage 1: the stale game-count sweep, the finish-date rule and the README/MODELS truth-up. The owner will review and audit again before Stage 2.
+
+## 2026-12-06 — GLM 5.3 Flash (Mistral Hosted) (Vibe CLI) — Build 071 CUTWORMFUN
+
+Source: Recorded by GLM 5.3 Flash from the owner's guardrail handoff and the session transcript.
+
+Builds observed: `071-20261206` (build: CUTWORMFUN, the thirteenth game, executed from the audited prompt P-071).
+
+The owner's notes: The build ran under the standing git-discipline rules — the model never executes git and hands back the exact owner commands, the playtest comes before the tag, and the Dropbox backup is the owner's. The stage gate consumed the signed 070 design review and the amended concept copy; the twelve frozen modules stayed byte-identical; the only waiver was `UNFREEZE SHELL guides`. Usage comes from the owner's Agent Statistics panel (the model cannot see the meter); the meter is cumulative across models, so no delta is computed.
 
 ## 2026-12-06 — DeepSeek V4.1 Flash Free (OpenCode) — Build 070 CUTWORMFUN readiness audit and signed design review
 

@@ -12,6 +12,15 @@ A short record of every build, newest first. Each entry gives the build ID, the 
 - **Corrected 2026-12-02:** the 054 and 055 entries first said the session exposed no token meter. The OpenCode session does keep per-message token counts; build 055 now records the measured build window. The 054 row is left as written and its reading is not reconstructed.
 
 <!-- NEW ENTRIES: paste the newest short entry on the line below this comment, above the previous newest. Never edit older entries except to add a dated correction line in the header. -->
+## 071-20261206 — 2026-12-06 (CUTWORMFUN, the thirteenth game)
+
+Built from prompt: P-071 (the audited copy `prompts/P-071_cutwormfun-new-game.txt`, re-cut by the build 070 audit); prompt author Owner, effort High  
+Tool and model: **GLM 5.3 Flash (Mistral Hosted)** (Vibe CLI); effort max  
+What changed: CUTWORMFUN joins the shelf as the thirteenth game — one new module IIFE (aim reticle, a cycling scissors / grab-fist / stomp-fist trio, the telegraphed shiver tell with the strike-interrupt, seven terrains, patience-bounded flees, bandage and dirt-puff pips, a mummy-and-trophy CAUGHT finale and a flat-banded beach ESCAPED finale), its registry entry and revision v1 frozen, the in-app count words, the generated shelf guide under the guides waiver, AGENTS.md count words with its change-log line, CONTROLS and README rows, the rules/01 Current-build row, and the records.  
+Games changed: none. A new game joins this build (v1); the twelve older games are byte-identical.  
+Checked: 41 rule checks, check-project.py, both inline scripts and 116 fault cases (0 unexpected) PASS before and after the swap; the whole new module passes the readable check with three zero counts; node --check clean on both inline scripts; the twelve older module hashes unchanged; the shell guides block regenerated for 13 games and repinned.  
+Not checked: the owner playtest (V9) is still open, by design, before the tag. A headless V5 pass ran (13 shelf cards, stage rects identical to the previous build at the seven viewports, stage stable at idle, 0 console errors); on-device interaction, audio and shelf overflow were left to that playtest — see tests/build-071-report.md.  
+Time and usage: not recorded as a build delta (session-spanning; the meter is cumulative across models); start reading, owner-supplied Agent Statistics at STEP 0: Steps 4, session total 65,521,800 tokens, cost $0.0000; final reading at BUILD COMPLETE, owner-supplied Agent Statistics: Steps 132, session total 82,530,759 tokens, cost $0.0000.
 ## 070-20261206 — 2026-12-06 (CUTWORMFUN readiness audit; signed design review)
 
 Built from prompt: P-070 (the owner's readiness-audit handoff; private copy `prompts/P-070_readiness-audit.txt`); prompt author Owner, effort High (review only)  
