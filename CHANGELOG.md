@@ -12,6 +12,16 @@ A short record of every build, newest first. Each entry gives the build ID, the 
 - **Corrected 2026-12-02:** the 054 and 055 entries first said the session exposed no token meter. The OpenCode session does keep per-message token counts; build 055 now records the measured build window. The 054 row is left as written and its reading is not reconstructed.
 
 <!-- NEW ENTRIES: paste the newest short entry on the line below this comment, above the previous newest. Never edit older entries except to add a dated correction line in the header. -->
+## 069-20261205 — 2026-12-05 (CUTWORMFUN designed; P-071 written)
+
+Built from prompt: P-069 (the owner's design discussion, recorded verbatim in `prompts/P-069_cutwormfun-design.txt`; authored by GLM 5.3 Flash (Mistral Hosted) at max effort); the build prompt it produced is `prompts/P-071_cutwormfun-new-game.txt`  
+Tool and model: **GLM 5.3 Flash (Mistral Hosted)** (Vibe CLI); effort max  
+What changed: records and the build stamp only; no game or shell code changed. CUTWORMFUN was designed with the owner as "Wormy's great escape" — five tool hits before seven terrain flees, a telegraphed shiver-dodge tell, a tuned trio of strike tools, seven terrains and a beach finale — and the Nemotron draft's twenty defects were fixed. P-071 was written from the prompt template for a future execution build; the signed design review is deferred to the build 070 readiness audit because this same pairing intends to build 071. Design records live in `plans/archive/pre-069/`.  
+Games changed: none.  
+Checked: python3 tests/verify.py (41 rule checks, check-project, 2 inline scripts) PASS at STEP 0 and after the swap; python3 tests/fault-injection.py 116 cases, 0 unexpected; deploy/index.html differs from the STEP 0 snapshot only in the build stamp (fileVersion and the header Current line).  
+Not checked: browser checks (not run — no game or shell code changed); the signed design review (deferred to the build 070 audit by reviewer independence).  
+Time and usage: not recorded as a build delta (session-spanning discussion); start reading, owner-supplied Agent Statistics: Steps 11, session total 51,857,441 tokens, cost $0.0000; final reading at BUILD COMPLETE, owner-supplied Agent Statistics: Steps 55, session total 63,803,093 tokens — 63,562,333 prompt with 61,774,976 cached + 240,760 completion — last turn 179,929 tokens, cost $0.0000.
+
 ## 068-20261205 — 2026-12-05 (The shelf guides)
 
 Built from prompt: P-68 (the owner's "UNFREEZE SHELL guides" message; private archive file `prompts/P-68_shelf-guides.txt`)  

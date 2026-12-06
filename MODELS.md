@@ -165,6 +165,8 @@ What each model used on each build. This is a record, not an opinion, and not a 
 | 067 | DeepSeek V4.1 Flash Free · OpenCode | built audio as a first-class element: one named `SOUND_CUES` registry, a play-by-name `playSoundCue`, a registry-only shell pin, an `audio-cues` check with five faults and one additive control, the SIMONENUTS grandfather row, and the D9/D17 boundary wording; effort High | ~13 min (10:41:06–10:53:43 on 2026-12-05) | 237,885 tokens processed | measured: 171,446 input + 28,137 output + 38,302 reasoning; 9,041,792 cache reads not counted; 85 steps; the difference between the two `opencode stats --days 2 --json` readings (see plans/buildlog/067-20261205.md) |
 | 068 | DeepSeek V4.1 Flash Free · OpenCode | built the shelf guides: one collapsed `GUIDES` panel, twelve short spoiler-free guides generated from `plans/guides/`, a `SHELF_GUIDES` block, a registry-only `guides` shell pin, a `shelf-guides` check with six faults and one regenerate control, and the rules-page update; effort High | ~17 min (11:42:51–12:00:09 on 2026-12-05) | 176,808 tokens processed | measured: 125,342 input + 32,106 output + 19,360 reasoning; 9,766,272 cache reads not counted; 83 steps; the difference between the two `opencode stats --days 2 --json` readings (see plans/buildlog/068-20261205.md) |
 
+| 069 | GLM 5.3 Flash (Mistral Hosted) · Vibe CLI | prompt only — designed CUTWORMFUN with the owner and wrote the P-071 build prompt; no game or shell module was built (the build stamp moved; records only); effort max | not recorded (session-spanning discussion) | not recorded as a build delta (session-spanning; start reading, owner-supplied Agent Statistics: Steps 11, session total 51,857,441 tokens, cost $0.0000; final reading at BUILD COMPLETE, owner-supplied Agent Statistics: Steps 55, session total 63,803,093 tokens — 63,562,333 prompt with 61,774,976 cached + 240,760 completion — last turn 179,929 tokens, cost $0.0000) | Vibe CLI Agent Statistics panel, read by the owner; the meter is cumulative across models, so no delta is computed |
+
 ### Totals that can honestly be added
 - **Credits, Qoder CLI, per-request transcript, builds 009-016:** 74.5874 credits over 1,143 billable requests.
 - **Build 017, two readings, never added:** the transcript snapshot taken at 17:49 shows 52.7558 credits over 104 requests (incomplete: the session ran on afterwards). Qoder's own exit report shows session 300.8933 credits, 398 tool calls and the plan at 300/300 credits.
@@ -702,6 +704,14 @@ Builds observed: `049-20261125`.
 The owner reviewed the governance audit and said: "Do a stage 1 first. Again, do NOT execute git. Then we can review and audit again."
 
 Build 049 implements Stage 1: the stale game-count sweep, the finish-date rule and the README/MODELS truth-up. The owner will review and audit again before Stage 2.
+
+## 2026-12-05 — GLM 5.3 Flash (Mistral Hosted) (Vibe CLI) — Build 069 CUTWORMFUN design and P-071
+
+Source: Recorded by GLM 5.3 Flash from the owner's feedback and the session transcript.
+
+Builds observed: `069-20261205` (prompt-only: design discussion, concept sheet, P-071).
+
+The owner's notes: First ledger appearance of this model and tool pairing. The session reviewed the Nemotron-drafted CUTWORMFUN prompt (twenty defects), redesigned the game with the owner into "Wormy's great escape" (five hits, seven terrain flees, a shiver tell, a tuned tool trio, seven terrains, a beach finale), and wrote the P-071 build prompt from the template. Because this same pairing intends to build 071, the signed design review is deferred to the build 070 audit under the reviewer-independence rule in rules/templates/design-review.md. Usage readings come from the owner's Agent Statistics panel and are recorded in the ledger table above.
 
 <!-- NEW ENTRIES ABOVE THIS LINE. Never edit existing entries. -->
 
