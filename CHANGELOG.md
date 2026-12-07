@@ -12,6 +12,15 @@ A short record of every build, newest first. Each entry gives the build ID, the 
 - **Corrected 2026-12-02:** the 054 and 055 entries first said the session exposed no token meter. The OpenCode session does keep per-message token counts; build 055 now records the measured build window. The 054 row is left as written and its reading is not reconstructed.
 
 <!-- NEW ENTRIES: paste the newest short entry on the line below this comment, above the previous newest. Never edit older entries except to add a dated correction line in the header. -->
+## 072-20261206 — 2026-12-06 (CUTWORMFUN v2, the art and feel pass)
+
+Built from prompt: P-072 (the owner's art-pass handoff, recorded in `prompts/P-072_cutwormfun-art-pass.txt`); prompt author Owner, effort High  
+Tool and model: **DeepSeek V4.1 Flash Free** (OpenCode); effort High  
+What changed: CUTWORMFUN only, revision v2 frozen at 072. The worm doubles to 24 x 28 stage pixels with eye tracking, blush and a five-stage bandage wrap that shows every hit. The seven terrains become visibly distinct — each gets its own sky, ground palette, horizon silhouette, texture rows, speckles and two gently moving props — and a dodge now sinks into one hole, travels underground and rises from another. A flee plays a 2.8 s input-hidden terrain card with the big terrain name, the patch number and the patches left; the seventh flee goes straight to ESCAPED. The play HUD gains an in-stage bandage health band, patch-progress pips, a beach flag, a tool badge and a next-tool line, while the shell score/best chips stay. The grab hand and punch fist are 22 x 22 flesh-toned bare hands with ink shadows. Both finales are rebuilt in a storybook tone: the trophy spotlight for CAUGHT and the titled beach postcard for ESCAPED. Reach, exposure, comfort, shiver, patience and mound positions are retuned for the bigger art. The shell adds one `motionIsReduced()` helper after the audio-cues block; decorative sway, confetti and card fades switch off when it is true. The other twelve game modules are byte-identical.  
+Games changed: CUTWORMFUN v2.  
+Checked: 41 rule checks, check-project.py, both inline scripts and 116 fault cases (0 unexpected) PASS on the mirror and again on the live tree after the one-step swap; the whole new module passes the readable check with three zero counts; node --check clean on both inline scripts; the twelve older module hashes unchanged; the v2 design sheet, game-versions row, manifest and records written.  
+Not checked: the owner playtest (still the gate before the tag); a physical phone, Safari and the live Cloudflare page; the flee card and finales were not viewed on a real device by the model.  
+Time and usage: not recorded as a build delta (session-spanning; the work began 2026-12-06 and resumed 2026-12-07 after the free-tier token limit; no meter reading was supplied by the owner).
 ## 071-20261206 — 2026-12-06 (CUTWORMFUN, the thirteenth game)
 
 Built from prompt: P-071 (the audited copy `prompts/P-071_cutwormfun-new-game.txt`, re-cut by the build 070 audit); prompt author Owner, effort High  

@@ -4,7 +4,7 @@ Thirteen tiny pixel-art games in one HTML file. Open it, pick a game, play a min
 
 Play online: <https://kantmicrogames.lohyapkant.workers.dev/>
 
-**Current build:** `071-20261206` — thirteen games, one file, a private numbered rulebook, a written set of design rules, a design sheet for every game, a capability table for short and long play, device-local saves, an offline shelf-guides panel with one short guide per game and a future multiplayer section, capability-checked concept, review, playtest and prompt forms, a signed design review for CUTWORMFUN, a checker that guards the shell, the module boundaries, the named sound cues, the shelf guides, the rulebook, the design cards and the network ban, and one roster that names the models, API-access gateways and tools.
+**Current build:** `072-20261206` — thirteen games, one file, a private numbered rulebook, a written set of design rules, a design sheet for every game, a capability table for short and long play, device-local saves, an offline shelf-guides panel with one short guide per game and a future multiplayer section, capability-checked concept, review, playtest and prompt forms, a signed design review for CUTWORMFUN, a v2 art and feel pass for CUTWORMFUN (a bigger bandaged Wormy, seven living terrains, hole-to-hole travel, the flee terrain card and storybook finales), a checker that guards the shell, the module boundaries, the named sound cues, the shelf guides, the rulebook, the design cards and the network ban, and one roster that names the models, API-access gateways and tools.
 
 ## About this project
 
