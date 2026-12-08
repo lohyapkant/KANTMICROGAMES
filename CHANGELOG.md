@@ -12,6 +12,15 @@ A short record of every build, newest first. Each entry gives the build ID, the 
 - **Corrected 2026-12-02:** the 054 and 055 entries first said the session exposed no token meter. The OpenCode session does keep per-message token counts; build 055 now records the measured build window. The 054 row is left as written and its reading is not reconstructed.
 
 <!-- NEW ENTRIES: paste the newest short entry on the line below this comment, above the previous newest. Never edit older entries except to add a dated correction line in the header. -->
+## 074-20261208 — 2026-12-08 (CUTWORMFUN v3: native 200 art, one strike, a smooth flee transition and the first real ending hold)
+
+Built from prompt: P-074 (`prompts/P-074_cutwormfun-v3-art-pass.txt`); prompt author Owner, effort High  
+Tool and model: **DeepSeek V4.1 Flash Free** (OpenCode); effort High  
+What changed: CUTWORMFUN v3 on the native 200 x 200 grid, the first game to declare `CUTWORMFUN: 200` in `GAME_ART_SIZES` and draw one canvas pixel per art pixel. The worm, face, holes and seven terrains are redrawn at 200 with one shared horizon and deterministic speckles; the HUD keeps one terrain indicator (bandage health left, seven-patch trail and beach flag right) and drops the terrain text and tool badge. The three tools now share one strike rule (reach 36, windup 0.14 s, cooldown 0.34 s) and one prominent animated cursor; only the scissors, grab-hand and punch-fist glyphs and their action animations differ. A flee plays a 1.6 s input-hidden pulsing warning and gold-edged wipe into the new terrain instead of a map card. Both storybook finales call the shell `holdEnding()` for the first real five-second hold, with gameplay input locked and ESC allowed after one second. The twelve legacy games stay byte-identical at their build 072 revisions.  
+Games changed: CUTWORMFUN v3 (074-20261208, `2438762e76bf05cd`).  
+Checked: 43 rule checks, check-project.py, both inline scripts and 118 fault cases (0 unexpected) PASS on the work copy and again on the live tree after the one-step swap; node --check clean; the legacy module hashes unchanged and CUTWORMFUN recorded at v3.  
+Not checked: the owner playtest; a physical iPhone 16 Pro Max and a computer as the final gates; the live Cloudflare page; the real feel of the transition and hold (a headless browser probe only).  
+Time and usage: not recorded as a build delta (session-spanning; no meter reading was supplied by the owner).  
 ## 073-20261207 — 2026-12-07 (the 200 x 200 stage foundation and the ending hold)
 
 Built from prompt: P-073 (`prompts/P-073_stage-foundation.txt`); prompt author Owner, effort High  

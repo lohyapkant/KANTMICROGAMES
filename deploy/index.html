@@ -6,9 +6,9 @@
   Repository : https://github.com/lohyapkant/KANTMICROGAMES
   Play online: https://kantmicrogames.lohyapkant.workers.dev/
   Hosting    : Cloudflare Workers (https://workers.cloudflare.com/)
-  Current    : build 073-20261207 — the 200 x 200 stage foundation: the
-               twelve legacy games keep their 100 x 100 art at 2x, and every
-               future game revision gets a 5-second ending hold
+  Current    : build 074-20261208 — CUTWORMFUN v3 at native 200 x 200 art:
+               one uniform strike, a smooth flee transition, a prominent
+               weapon cursor and the first real 5-second ending hold
   Names      : project and on-screen brand KANTMICROGAMES ·
                save keys and the console tag use the KANTMICROGAMES prefix
   Build log  : build 028-20261114, DeepSeek V4.1 Flash Free (OpenCode) — a short
@@ -2058,7 +2058,7 @@
 
 const APP = {
     name: "KANTMICROGAMES",
-    fileVersion: "073-20261207",       // build number of THIS one-file app
+    fileVersion: "074-20261208",       // build number of THIS one-file app
     savePrefix: "KANTMICROGAMES."      // best scores live at prefix + GAMEID + ".best"
 };
 
@@ -2799,7 +2799,7 @@ function paintPandaSnackPreview(ctx) {
    the module's own versionNumber, the build where its content last changed.
    Keep this table in step with plans/game-versions.txt; the check script,
    tests/check-project.py, compares them. */
-const GAME_REVISIONS = { PANDASNACK: { revision: 2, frozen: true }, BOOPEEK: { revision: 3, frozen: true }, DUCKLINE: { revision: 1, frozen: true }, SPROUTUP: { revision: 2, frozen: true }, SLIMEHOP: { revision: 1, frozen: true }, SNAILRACE: { revision: 1, frozen: true }, HUGPARADE: { revision: 3, frozen: true }, CATNAPCATCH: { revision: 2, frozen: true }, PENGUINSLIDE: { revision: 10, frozen: true }, CHASEKILLKANT: { revision: 5, frozen: true }, HESHETHEYIT: { revision: 3, frozen: true }, SIMONENUTS: { revision: 2, frozen: true }, CUTWORMFUN: { revision: 2, frozen: true } };
+const GAME_REVISIONS = { PANDASNACK: { revision: 2, frozen: true }, BOOPEEK: { revision: 3, frozen: true }, DUCKLINE: { revision: 1, frozen: true }, SPROUTUP: { revision: 2, frozen: true }, SLIMEHOP: { revision: 1, frozen: true }, SNAILRACE: { revision: 1, frozen: true }, HUGPARADE: { revision: 3, frozen: true }, CATNAPCATCH: { revision: 2, frozen: true }, PENGUINSLIDE: { revision: 10, frozen: true }, CHASEKILLKANT: { revision: 5, frozen: true }, HESHETHEYIT: { revision: 3, frozen: true }, SIMONENUTS: { revision: 2, frozen: true }, CUTWORMFUN: { revision: 3, frozen: true } };
 
 /* The identity line's sizes, named so the code below has no loose numbers.
    The height is only a fallback: the real height comes from the CSS. */
@@ -3284,12 +3284,12 @@ const SHELF_GUIDES = {
     "CUTWORMFUN": {
         "name": "CUTWORMFUN",
         "action": "STRIKE",
-        "controls": "W A S D or D-pad aims the reticle · SPACE or tap strikes · R skips the card or restarts · ESC shelf",
+        "controls": "W A S D or D-pad aims the cursor · SPACE or tap strikes · R skips the card or restarts · ESC shelf",
         "run": "about 35-80 seconds (a hopeless all-flee run is bounded near 100)",
         "save": "none",
         "online": "no",
         "players": 1,
-        "short": "CUTWORMFUN is a garden duel of nerve. Slide the reticle with WASD, the arrow keys or the direction pad, then press SPACE, the action pad or tap the stage to STRIKE the cheeky worm Wormy the moment he pops out of the soil. He telegraphs every escape with a telltale shiver, so patience beats panic, and each appearance brings a different garden tool with its own reach and swing. Misses and escapes cost points, clean strikes earn them, and Wormy crosses stranger ground the longer he stays free. Tip: rest the reticle near his mound and swing as the shiver starts.",
+        "short": "CUTWORMFUN is a garden duel of nerve. Slide the reticle with WASD, the arrow keys or the direction pad, then press SPACE, the action pad or tap the stage to STRIKE the cheeky worm Wormy the moment he pops out of the soil. He telegraphs every escape with a telltale shiver, so patience beats panic, and the visible weapon cursor shows whether the next swing cuts, grabs or hammers. All three tools strike alike now, so only the animation changes. Misses and escapes cost points, clean strikes earn them, and each new patch of ground trades the old one away in a smooth pulsing wipe. Tip: rest the reticle near his mound and swing as the shiver starts.",
         "full": null
     }
 };
@@ -3696,7 +3696,9 @@ const STAGE_SIZE_TOLERANCE_CSS = 0.005;  // ignore sub-pixel style churn
 const FRAME_MAX_STEP_SECONDS = 0.25;  // cap catch-up after a hidden-tab stall
 const DEFAULT_ART_SIZE = 100;   // legacy games draw on the old 100 x 100 grid
 const GAME_ART_SIZES = {
-    // A 200-art game names its id here. CUTWORMFUN v3 adds its row in build 074.
+    // A 200-art game names its id here. Build 074 moves CUTWORMFUN to the
+    // native 200 grid; the twelve legacy games stay on the 100 grid at 2x.
+    CUTWORMFUN: 200
 };
 const ENDING_HOLD_SECONDS = 5;                 // every ending holds input this long
 const ENDING_HOLD_ESCAPE_GRACE_SECONDS = 1;    // ESC may leave after this grace
@@ -18975,57 +18977,41 @@ syncSoundUI();
 
 
 /* ==================================================================
-   PART 5-M — CUTWORMFUN module (content 072-20261206)
+   PART 5-M — CUTWORMFUN module (content 074-20261208)
    PRIVATE to CUTWORMFUN. Shared: the contract, the PART 1 pixel
    helpers, readBest / saveBest, playSoundCue with a registered cue
-   name, motionIsReduced, and msgEl / scoreEl / bestEl. Paint through
-   paint(ctx) only.
+   name, motionIsReduced, holdEnding / endingHoldActive, and
+   msgEl / scoreEl / bestEl. Paint through paint(ctx) only.
    ==================================================================
    HOW THIS GAME WORKS
    - Wormy the pink garden worm pops out of a soil hole and teases you.
-     Aim the reticle with W A S D or the arrows, then STRIKE with SPACE,
+     Aim the cursor with W A S D or the arrows, then STRIKE with SPACE,
      the action pad or a stage tap.
    - One verb, STRIKE. The tool cycles by itself each time Wormy pops
-     up: scissors (short reach, fastest swing), the open grab hand
-     (middle) and the clenched punch fist (widest reach, slowest swing).
-     Each tool has its own windup and cooldown, all tuned in SETTINGS.
-   - Wormy telegraphs every dodge: when the reticle closes inside his
-     comfort radius he SHIVERS for a moment, then dives down his hole
-     and rises from another. A strike that lands during the shiver
-     interrupts the dodge and counts as a hit.
-   - A pop that ends with no strike makes Wormy do a bored hop, which
-     also burns patience. At zero patience he flees to the next patch
-     of ground. Seven terrains stand between him and the beach; the
-     seventh flee ends the run as ESCAPED (the beach postcard).
-   - A flee freezes input for a short terrain card (2.8 s) that names
-     the new patch and counts the patches left before the beach.
-   - Five hits wrap Wormy bandage by bandage, and each hit shows a new
-     white wrap on his body. The fifth hit ends the run as CAUGHT (the
-     trophy plaque). Score = hits x 100 - misses x 20 - flees x 30,
-     never below zero. The best score is saved through the shell.
-   - The how-to card opens every run; any key, the action pad or a tap
-     starts play, and R skips the card straight into the run (D10).
-   - Sound is requested from the shell by name only: POP when Wormy
-     pops up, TICK for the shiver tell, CHIRP for a hit, BOOP for a
-     miss or a dive, BLIP for a flee and the ESCAPED ending, FANFARE
-     for the CAUGHT ending.
-   - SETTINGS groups: identity and save label; score rules; aiming and
-     the reticle box; the three tools; Wormy's timing tells; the flee
-     transition; the beach finale bands; the how-to card layout; the
-     HUD; the little effects; the decorative motion. The scenery table,
-     the backdrop table and the mound spots below SETTINGS are the
-     fixed pixel layout of the seven terrains.
+     up: scissors, the open grab hand and the clenched punch fist. All
+     three now share one reach, one windup, one cooldown and one area of
+     effect; only the artwork and the swing animation differ.
+   - Wormy telegraphs every dodge: when the cursor closes inside his
+     comfort radius he SHIVERS, then dives down his hole and rises from
+     another. A strike that lands during the shiver wraps him in a
+     bandage. Five bandages catch him; seven flees reach the beach.
+   - Every flee plays a short pulsing bolt warning, then a soft wipe
+     into the next terrain. There is no map card and no terrain text
+     pile: the trail of seven pips at the top is the one indicator.
+   - Both endings hand the shell a five-second ending hold. The shell
+     swallows gameplay input and shows the countdown; ESC may leave
+     after one second.
+   - The stage is the native 200 x 200 grid. Every coordinate below is
+     already in stage pixels.
    ================================================================== */
 
 (function () {
-    "use strict";
-
     /* ---------- CUTWORMFUN settings (private) ---------- */
 
     const SETTINGS = {
         gameName: "CUTWORMFUN",
-        versionNumber: "072-20261206",
-        stageSizePixels: 100,                  // the shared square stage
+        versionNumber: "074-20261208",
+        stageSizePixels: 200,                  // the shared square stage, native art
         saveKey: "KANTMICROGAMES.CUTWORMFUN.best", // label only; the shell builds the real key
 
         /* ----- the run's win, lose and score rules ----- */
@@ -19035,33 +19021,28 @@ syncSoundUI();
         missPenaltyPoints: 20,                 // points lost when a strike hits empty ground
         fleePenaltyPoints: 30,                 // points lost each time Wormy escapes onward
 
-        /* ----- aiming (the reticle you move) ----- */
-        aimSpeedPixelsPerSecond: 64,           // reticle speed while a direction is held
-        aimMinX: 8,                            // left edge of the reticle's wander box
-        aimMaxX: 92,                           // right edge of the reticle's wander box
-        aimMinY: 16,                           // top edge, just below the pip rows
-        aimMaxY: 74,                           // bottom edge, just above the tool badge
-        aimStartX: 50,                         // where the reticle waits at the start of a run
-        aimStartY: 48,                         // where the reticle waits at the start of a run
+        /* ----- aiming (the cursor you move) ----- */
+        aimSpeedPixelsPerSecond: 128,          // cursor speed while a direction is held
+        aimMinX: 24,                           // left edge of the cursor's wander box
+        aimMaxX: 176,                          // right edge of the cursor's wander box
+        aimMinY: 46,                           // top edge, below the HUD pips
+        aimMaxY: 152,                          // bottom edge, above the stage rim
+        aimStartX: 100,                        // where the cursor waits at the start of a run
+        aimStartY: 100,                        // where the cursor waits at the start of a run
 
-        /* ----- the three strike tools (they cycle one per Wormy appearance) ----- */
-        scissorsReachPixels: 11,               // scissors: short reach, fastest swing
-        scissorsWindupSeconds: 0.10,           // scissors: raise time before the strike lands
-        scissorsCooldownSeconds: 0.25,         // scissors: settle time after the strike
-        grabReachPixels: 14,                   // grab hand: middle reach, middle swing
-        grabWindupSeconds: 0.16,               // grab hand: raise time
-        grabCooldownSeconds: 0.35,             // grab hand: settle time
-        stompReachPixels: 18,                  // punch fist: widest reach, slowest swing
-        stompWindupSeconds: 0.24,              // punch fist: raise time
-        stompCooldownSeconds: 0.45,            // punch fist: settle time
+        /* ----- the one strike rule shared by all three tools ----- */
+        strikeReachPixels: 36,                 // the area of effect, the same for every tool
+        strikeWindupSeconds: 0.14,             // raise time before every strike lands
+        strikeCooldownSeconds: 0.34,           // settle time after every strike
+        strikeSwingSeconds: 0.16,              // the artwork's follow-through, no gameplay effect
 
         /* ----- Wormy's timing (easier early, tighter on later terrains) ----- */
         exposureBaseSeconds: 2.2,              // seconds Wormy stays fully up on the first terrain
         exposurePerTerrainSeconds: 0.10,       // exposure lost per terrain already crossed
         exposureFloorSeconds: 1.1,             // exposure never gets shorter than this
-        popGraceSeconds: 0.30,                 // after popping up, Wormy ignores the reticle this long
-        comfortRadiusBasePixels: 22,           // this close to Wormy makes him shiver on the first terrain
-        comfortRadiusPerTerrainPixels: 2,      // the shiver radius grows each terrain
+        popGraceSeconds: 0.30,                 // after popping up, Wormy ignores the cursor this long
+        comfortRadiusBasePixels: 46,           // this close makes him shiver on the first terrain
+        comfortRadiusPerTerrainPixels: 4,      // the shiver radius grows each terrain
         shiverBaseSeconds: 0.28,               // the shiver tell length on the first terrain
         shiverPerTerrainSeconds: 0.02,         // the tell shortens each terrain
         shiverFloorSeconds: 0.18,              // the tell never gets shorter than this
@@ -19079,214 +19060,193 @@ syncSoundUI();
         patiencePerTerrainPenalty: 1,          // tolerance lost per terrain already crossed
         patienceFloorHops: 3,                  // tolerance never drops below this
 
-        /* ----- the flee transition (input is hidden while it plays) ----- */
-        transitionSeconds: 2.8,                // full length of the terrain card
-        transitionFadeSeconds: 0.30,           // fade in and out at each end
-        transitionDimAlpha: 0.62,              // how dark the old scene goes under the card
-        transitionCardX: 6,                    // terrain card left edge
-        transitionCardY: 26,                   // terrain card top edge
-        transitionCardWidth: 88,               // terrain card width
-        transitionCardHeight: 48,              // terrain card height
-        transitionNameY: 34,                   // big terrain name row
-        transitionNameScale: 3,                // big name scale for short names
-        transitionLongNameLength: 8,           // names longer than this use the smaller scale
-        transitionLongNameScale: 2,            // smaller name scale for long names
-        transitionPatchY: 54,                  // "PATCH n OF 7" row
-        transitionLeftY: 62,                   // "n PATCHES TO THE BEACH" row
-        transitionPipsX: 22,                   // first terrain pip column
-        transitionPipsSpaceX: 8,               // columns between terrain pips
-        transitionPipsY: 68,                   // terrain pip row
-        transitionPipWidthPixels: 5,           // terrain pip width
-        transitionPipHeightPixels: 5,          // terrain pip height
-        transitionWormX: 44,                   // diving Wormy column on the card
-        transitionWormY: 74,                   // diving Wormy row on the card
-        transitionWormScale: 2,                // diving Wormy scale on the card
+        /* ----- the smooth flee transition (input is hidden while it plays) ----- */
+        transitionSeconds: 1.60,               // warning pulse plus terrain wipe
+        boltWarningSeconds: 0.90,              // the pulsing "he is about to bolt" phase
+        terrainBlendSeconds: 0.70,             // the soft wipe into the new terrain
+        boltPulsePeriodSeconds: 0.24,          // the warning pulse beat
+        boltRingStartPixels: 14,               // first warning ring radius
+        boltRingGrowPixels: 26,                // how far the warning ring grows
+        boltTintAlpha: 0.20,                   // the warning wash over the old terrain
+        wipeEdgePixels: 3,                     // the bright seam at the wipe line
 
-        /* ----- the beach finale bands (flat rows, never a gradient) ----- */
-        skyBandHeightPixels: 30,               // flat sky row height on the ESCAPED card
-        seaBandHeightPixels: 18,               // flat sea row height under the sky
-        beachSandStartY: 48,                   // where the sand starts on the ESCAPED card
+        /* ----- HUD (bandage health at the left, the seven-patch trail at the right) ----- */
+        hudTopY: 8,                            // top row of the health and trail pips
+        healthStartX: 10,                      // first bandage segment column
+        healthSpaceX: 16,                      // columns between bandage segments
+        healthWidthPixels: 12,                 // bandage segment width
+        healthHeightPixels: 10,                // bandage segment height
+        healthStitchInsetPixels: 3,            // where the wrap stitch sits inside a segment
+        trailStartX: 104,                      // first patch pip column
+        trailSpaceX: 12,                       // columns between patch pips
+        trailWidthPixels: 8,                   // patch pip width
+        trailHeightPixels: 10,                 // patch pip height
+        trailBeachX: 190,                      // beach flag pole column
+        trailFlagPoleHeightPixels: 12,         // beach flag pole height
+        trailFlagWidthPixels: 8,               // beach flag width
+        trailFlagHeightPixels: 6,              // beach flag height
 
         /* ----- how-to card layout (four lines, 13/22/22/20 characters) ----- */
-        cardLeftX: 7,                          // card plate left edge
-        cardTopY: 10,                          // card plate top edge
-        cardWidth: 86,                         // card plate width
-        cardHeight: 80,                        // card plate height
-        cardTitleY: 24,                        // game name row
-        cardFirstLineY: 38,                    // first instruction row
-        cardLineSpaceY: 10,                    // rows between instruction lines
-        cardPromptY: 82,                       // blinking start-prompt row
-        cardNameScale: 2,                      // name text scale on the card
-        cardTextScale: 1,                      // instruction text scale on the card
+        cardLeftX: 2,                          // card plate left edge
+        cardTopY: 20,                          // card plate top edge
+        cardWidth: 196,                        // card plate width
+        cardHeight: 150,                       // card plate height
+        cardTitleY: 40,                        // game name row
+        cardFirstLineY: 66,                    // first instruction row
+        cardLineSpaceY: 18,                    // rows between instruction lines
+        cardPromptY: 150,                      // blinking start-prompt row
+        cardNameScale: 3,                      // name text scale on the card
+        cardTextScale: 2,                      // instruction text scale on the card
         cardGuardSeconds: 0.35,                // ignore the press that opened the game for this long
 
-        /* ----- HUD (bandage health, patch progress, tool badge) ----- */
-        hudTopY: 3,                            // top row of the health and progress pips
-        healthStartX: 4,                       // first bandage segment column
-        healthSpaceX: 8,                       // columns between bandage segments
-        healthWidthPixels: 7,                  // bandage segment width
-        healthHeightPixels: 5,                 // bandage segment height
-        healthStitchInsetPixels: 2,            // where the wrap stitch sits inside a segment
-        progressStartX: 58,                    // first patch pip column
-        progressSpaceX: 5,                     // columns between patch pips
-        progressWidthPixels: 4,                // patch pip width
-        progressHeightPixels: 5,               // patch pip height
-        progressFlagX: 94,                     // beach flag pole column
-        progressFlagPoleHeightPixels: 6,       // beach flag pole height
-        progressFlagWidthPixels: 4,            // beach flag width
-        progressFlagHeightPixels: 3,           // beach flag height
-        hudLabelY: 10,                         // "PATCH n/7" row
-        hudLabelScale: 1,                      // HUD label scale
-        toolBadgeX: 3,                         // tool badge left edge
-        toolBadgeY: 76,                        // tool badge top edge
-        toolBadgeSizePixels: 24,               // tool badge outer square
-        toolBadgePadPixels: 1,                 // border thickness around the tool icon
-        toolBadgeScale: 2,                     // tool icon scale inside the badge
-        toolNameX: 28,                         // tool name column
-        toolNameY: 76,                         // tool name row
-        toolNextY: 82,                         // "NEXT: ..." row
-        terrainLabelY: 90,                     // terrain name row at the bottom
-        terrainLabelScale: 1,                  // terrain name scale in the play HUD
-
         /* ----- Wormy's body, face and bandages ----- */
-        wormSpriteWidthPixels: 12,             // worm map width for centering
-        wormSpriteHeightPixels: 14,            // worm map height for centering
-        wormScale: 2,                          // the play worm is drawn at 2x
-        wormDrawOffsetY: 2,                    // how far the body sits below the mound centre
-        wormShadowWidthPixels: 16,             // soft shadow width under the worm
-        wormShadowHeightPixels: 2,             // soft shadow height
-        wormShadowYOffset: 1,                  // shadow row below the mound centre
-        wormSinkPixels: 28,                    // how far the body drops when it dives
-        wormPeekClipPixels: 16,                // clip line that hides all but the peeking head
-        wormEyeLeftX: 3,                       // left eye column in sprite pixels
-        wormEyeRightX: 7,                      // right eye column in sprite pixels
-        wormEyeY: 4,                           // eye row in sprite pixels
+        wormSpriteWidthPixels: 16,             // worm map width for centering
+        wormSpriteHeightPixels: 20,            // worm map height for centering
+        wormScale: 3,                          // the play worm is drawn at 3x
+        wormDrawOffsetY: 4,                    // how far the body sits below the mound centre
+        wormShadowWidthPixels: 36,             // soft shadow width under the worm
+        wormShadowHeightPixels: 4,             // soft shadow height
+        wormShadowYOffset: 2,                  // shadow row below the mound centre
+        wormSinkPixels: 60,                    // how far the body drops when it dives
+        wormPeekClipPixels: 34,                // clip line that hides all but the peeking head
+        wormEyeLeftX: 4,                       // left eye column in sprite pixels
+        wormEyeRightX: 10,                     // right eye column in sprite pixels
+        wormEyeY: 6,                           // eye row in sprite pixels
         wormEyeSizePixels: 2,                  // eye white size in sprite pixels
-        wormPupilRangePixels: 4,               // aim distance that moves the pupil one pixel
-        wormMouthY: 6,                         // mouth row in sprite pixels
-        wormMouthWidthPixels: 3,               // mouth width in sprite pixels
-        wormBlushLeftX: 3,                     // left blush column in sprite pixels
-        wormBlushRightX: 8,                    // right blush column in sprite pixels
-        wormBlushY: 8,                         // blush row in sprite pixels
-        wormBandStartY: 9,                     // first bandage row below the face
+        wormPupilRangePixels: 6,               // aim distance that moves the pupil one pixel
+        wormMouthY: 9,                         // mouth row in sprite pixels
+        wormMouthWidthPixels: 4,               // mouth width in sprite pixels
+        wormBlushLeftX: 2,                     // left blush column in sprite pixels
+        wormBlushRightX: 12,                   // right blush column in sprite pixels
+        wormBlushY: 11,                        // blush row in sprite pixels
+        wormBandStartY: 12,                    // first bandage row below the face
         wormBandStepY: 1,                      // rows between bandages
         wormBandHeightPixels: 1,               // bandage height
-        wormBandWidthPixels: 10,               // bandage width
-        wormBandInsetPixels: 1,                // bandage left inset
-        wormShiverBubbleX: 1,                  // "!" bubble offset from the worm centre
-        wormShiverBubbleY: 8,                  // "!" bubble offset above the body
-        wormShiverBubbleWidthPixels: 2,        // "!" bubble width
-        wormShiverBubbleHeightPixels: 5,       // "!" bubble height
-        wormShiverBubbleDotY: 2,               // "!" bubble dot gap
+        wormBandWidthPixels: 12,               // bandage width
+        wormBandInsetPixels: 2,                // bandage left inset
+        wormShiverBubbleX: 2,                  // "!" bubble offset from the worm centre
+        wormShiverBubbleY: 12,                 // "!" bubble offset above the body
+        wormShiverBubbleWidthPixels: 3,        // "!" bubble width
+        wormShiverBubbleHeightPixels: 7,       // "!" bubble height
+        wormShiverBubbleDotY: 3,               // "!" bubble dot gap
+        wormShiverJitterSpeed: 40,             // how fast the shiver shake wobbles
 
         /* ----- mounds and holes ----- */
-        moundWidthPixels: 24,                  // mound blob width
-        moundHeightPixels: 9,                  // mound blob height
-        moundRisePixels: 2,                    // how far the mound top sits above the spot
-        holeWidthPixels: 10,                   // dark hole width
-        holeHeightPixels: 4,                   // dark hole height
-        holeRisePixels: 1,                     // hole top above the spot
-        holeRimWidthPixels: 12,                // soil rim width
-        holeRimHeightPixels: 2,                // soil rim height
-        holeRimRisePixels: 2,                  // rim top above the spot
-        holeLipWidthPixels: 12,                // foreground lip width over the worm
-        holeLipHeightPixels: 2,                // foreground lip height
-        holeLipYOffset: 1,                     // lip row below the mound centre
+        moundWidthPixels: 46,                  // mound blob width
+        moundHeightPixels: 16,                 // mound blob height
+        moundRisePixels: 4,                    // how far the mound top sits above the spot
+        holeWidthPixels: 20,                   // dark hole width
+        holeHeightPixels: 8,                   // dark hole height
+        holeRisePixels: 2,                     // hole top above the spot
+        holeRimWidthPixels: 24,                // soil rim width
+        holeRimHeightPixels: 4,                // soil rim height
+        holeRimRisePixels: 4,                  // rim top above the spot
+        holeLipWidthPixels: 24,                // foreground lip width over the worm
+        holeLipHeightPixels: 4,                // foreground lip height
+        holeLipYOffset: 2,                     // lip row below the mound centre
 
-        /* ----- reticle and tool glyph ----- */
-        reticleSizePixels: 13,                 // reticle bracket box size
-        reticleArmPixels: 4,                   // bracket arm length
-        reticleStitchPixels: 3,                // bracket arm thickness
-        toolIconLiftPixels: 10,                // how high the tool glyph rides above the reticle
-        toolGlyphScale: 1,                     // tool glyph scale at the reticle
+        /* ----- the cursor (prominent, animated, always showing the weapon) ----- */
+        cursorHalfPixels: 21,                  // half the bracket box
+        cursorArmPixels: 10,                   // bracket arm length
+        cursorThickPixels: 3,                  // bracket arm thickness
+        cursorPlateRadiusPixels: 15,           // dark disc behind the weapon
+        cursorPlateAlpha: 0.52,                // how much the disc dims the ground
+        cursorPulsePixels: 1,                  // the breathing in-and-out amount
+        cursorPulsePeriodSeconds: 0.90,        // the cursor's breathing period
+        toolGlyphScale: 2,                     // tool artwork scale inside the cursor
+        toolBobPixels: 1,                      // the tool's idle bob
+        toolWindupLiftPixels: 6,               // how far the tool pulls back while raising
+        toolSwingDropPixels: 10,               // how far the tool follows through on a swing
+        strikeRingRadiusPixels: 36,            // the visible area of effect (same for all tools)
+        strikeRingAlpha: 0.35,                 // impact ring alpha
 
         /* ----- gate shadow bars on the under-the-gate terrain ----- */
-        gateBarOneX: 28,                       // left gate bar column
-        gateBarTwoX: 68,                       // right gate bar column
-        gateBarWidthPixels: 5,                 // gate bar thickness
-        gateBarHeightPixels: 8,                // how far the bars reach down
-
-        /* ----- Wormy's shiver jitter ----- */
-        shiverJitterSpeed: 40,                 // how fast the shiver shake wobbles
+        gateBarOneX: 56,                       // left gate bar column
+        gateBarTwoX: 136,                      // right gate bar column
+        gateBarWidthPixels: 10,                // gate bar thickness
+        gateBarHeightPixels: 16,               // how far the bars reach down
 
         /* ----- the CAUGHT finale layout ----- */
-        caughtSpotX: 10,                       // spotlight left edge
-        caughtSpotY: 22,                       // spotlight top edge
-        caughtSpotWidthPixels: 80,             // spotlight width
-        caughtSpotHeightPixels: 58,            // spotlight height
-        caughtSpotInnerX: 16,                  // inner spotlight left edge
-        caughtSpotInnerY: 28,                  // inner spotlight top edge
-        caughtSpotInnerWidthPixels: 68,        // inner spotlight width
-        caughtSpotInnerHeightPixels: 46,       // inner spotlight height
-        caughtPlateX: 22,                      // trophy plinth left edge
-        caughtPlateY: 56,                      // trophy plinth top edge
-        caughtPlateWidthPixels: 56,            // trophy plinth width
-        caughtPlateHeightPixels: 10,           // trophy plinth height
-        caughtWormX: 30,                       // mummified Wormy column
-        caughtWormY: 24,                       // mummified Wormy row
-        caughtTrophyX: 70,                     // trophy column
-        caughtTrophyY: 32,                     // trophy row
-        caughtWormScale: 2,                    // mummified Wormy scale
-        caughtTrophyScale: 2,                  // trophy scale
-        finaleTitleY: 8,                       // CAUGHT! headline row
-        caughtTitleScale: 3,                   // CAUGHT! headline scale
-        caughtScoreY: 70,                      // score row on the caught card
-        caughtBestY: 76,                       // best row on the caught card
-        caughtBreakdownY: 82,                  // hits and misses row
-        caughtFleesY: 88,                      // flees row
-        caughtPromptY: 94,                     // blink prompt row on the caught card
+        caughtSpotX: 20,                       // spotlight left edge
+        caughtSpotY: 40,                       // spotlight top edge
+        caughtSpotWidthPixels: 160,            // spotlight width
+        caughtSpotHeightPixels: 116,           // spotlight height
+        caughtSpotInnerX: 32,                  // inner spotlight left edge
+        caughtSpotInnerY: 52,                  // inner spotlight top edge
+        caughtSpotInnerWidthPixels: 136,       // inner spotlight width
+        caughtSpotInnerHeightPixels: 92,       // inner spotlight height
+        caughtPlateX: 48,                      // trophy plinth left edge
+        caughtPlateY: 100,                     // trophy plinth top edge
+        caughtPlateWidthPixels: 104,           // trophy plinth width
+        caughtPlateHeightPixels: 16,           // trophy plinth height
+        caughtWormX: 64,                       // mummified Wormy column
+        caughtWormY: 44,                       // mummified Wormy row
+        caughtTrophyX: 132,                    // trophy column
+        caughtTrophyY: 58,                     // trophy row
+        caughtWormScale: 3,                    // mummified Wormy scale
+        caughtTrophyScale: 5,                  // trophy scale
+        finaleTitleY: 12,                      // CAUGHT! headline row
+        caughtTitleScale: 4,                   // CAUGHT! headline scale
+        caughtScoreY: 128,                     // score row on the caught card
+        caughtBestY: 140,                      // best row on the caught card
+        caughtBreakdownY: 152,                 // hits and misses row
+        caughtFleesY: 164,                     // flees row
+        caughtPromptY: 178,                    // blink prompt row on the caught card
 
         /* ----- the ESCAPED beach layout (flat bands, never a gradient) ----- */
-        escapedWormX: 20,                      // Wormy's spot on the sand
-        escapedWormY: 50,                      // Wormy's row on the sand
-        escapedWormScale: 2,                   // Wormy's scale on the postcard
-        escapedSuitcaseX: 46,                  // suitcase column
-        escapedSuitcaseY: 66,                  // suitcase row
-        escapedSuitcaseScale: 2,               // suitcase scale
-        escapedPalmX: 78,                      // beach palm column
-        escapedPalmY: 48,                      // beach palm row
-        escapedPalmScale: 2,                   // beach palm scale
-        escapedSunX: 84,                       // sun column
-        escapedSunY: 4,                        // sun row
-        escapedSunScale: 3,                    // sun scale
-        escapedCloudOneX: 6,                   // first cloud column
-        escapedCloudOneY: 6,                   // first cloud row
-        escapedCloudTwoX: 42,                  // second cloud column
-        escapedCloudTwoY: 18,                  // second cloud row
-        escapedCloudScale: 2,                  // cloud scale
-        escapedTitleY: 4,                      // ESCAPED! headline row
-        escapedTitleScale: 2,                  // ESCAPED! headline scale
-        escapedPanelX: 4,                      // paper info panel left edge
-        escapedPanelY: 78,                     // paper info panel top edge
-        escapedPanelWidthPixels: 92,           // paper info panel width
-        escapedPanelHeightPixels: 22,          // paper info panel height
-        escapedScoreX: 28,                     // score column on the panel
-        escapedScoreY: 80,                     // score row on the panel
-        escapedBestY: 86,                      // best row on the panel
-        escapedStatX: 72,                      // hits and flees column on the panel
-        escapedHitsY: 80,                      // hits row on the panel
-        escapedFleesY: 86,                     // flees row on the panel
-        escapedPromptY: 93,                    // blink prompt row on the panel
+        escapedWormX: 26,                      // Wormy's spot on the sand
+        escapedWormY: 100,                     // Wormy's row on the sand
+        escapedWormScale: 3,                   // Wormy's scale on the postcard
+        escapedSuitcaseX: 92,                  // suitcase column
+        escapedSuitcaseY: 132,                 // suitcase row
+        escapedSuitcaseScale: 3,               // suitcase scale
+        escapedPalmX: 156,                     // beach palm column
+        escapedPalmY: 96,                      // beach palm row
+        escapedPalmScale: 4,                   // beach palm scale
+        escapedSunX: 160,                      // sun column
+        escapedSunY: 8,                        // sun row
+        escapedSunScale: 4,                    // sun scale
+        escapedCloudOneX: 12,                  // first cloud column
+        escapedCloudOneY: 12,                  // first cloud row
+        escapedCloudTwoX: 84,                  // second cloud column
+        escapedCloudTwoY: 36,                  // second cloud row
+        escapedCloudScale: 3,                  // cloud scale
+        escapedTitleY: 6,                      // ESCAPED! headline row
+        escapedTitleScale: 3,                  // ESCAPED! headline scale
+        escapedPanelX: 8,                      // paper info panel left edge
+        escapedPanelY: 150,                    // paper info panel top edge
+        escapedPanelWidthPixels: 184,          // paper info panel width
+        escapedPanelHeightPixels: 40,          // paper info panel height
+        escapedScoreX: 56,                     // score column on the panel
+        escapedScoreY: 154,                    // score row on the panel
+        escapedBestY: 166,                     // best row on the panel
+        escapedStatX: 144,                     // hits and flees column on the panel
+        escapedHitsY: 154,                     // hits row on the panel
+        escapedFleesY: 166,                    // flees row on the panel
+        escapedPromptY: 180,                   // blink prompt row on the panel
         escapedWaveOneX: 0,                    // first wave dash column
-        escapedWaveTwoX: 30,                   // second wave dash column
-        escapedWaveThreeX: 64,                 // third wave dash column
-        escapedWaveOneY: 34,                   // first wave row
-        escapedWaveTwoY: 40,                   // second wave row
-        escapedWaveThreeY: 44,                 // third wave row
-        escapedWaveWidthPixels: 22,            // first wave dash length
-        escapedWaveTwoWidthPixels: 26,         // second wave dash length
-        escapedWaveThreeWidthPixels: 20,       // third wave dash length
+        escapedWaveTwoX: 60,                   // second wave dash column
+        escapedWaveThreeX: 128,                // third wave dash column
+        escapedWaveOneY: 68,                   // first wave row
+        escapedWaveTwoY: 80,                   // second wave row
+        escapedWaveThreeY: 88,                 // third wave row
+        escapedWaveWidthPixels: 44,            // first wave dash length
+        escapedWaveTwoWidthPixels: 52,         // second wave dash length
+        escapedWaveThreeWidthPixels: 40,       // third wave dash length
+        skyBandHeightPixels: 60,               // flat sky row height on the ESCAPED card
+        seaBandHeightPixels: 36,               // flat sea row height under the sky
+        beachSandStartY: 96,                   // where the sand starts on the ESCAPED card
 
         /* ----- the shelf card preview layout (200 x 96) ----- */
         previewRowSpacePixels: 12,             // rows between the soil seam lines
         previewMoundX: 88,                     // preview mound column
         previewMoundY: 76,                     // preview mound row
-        previewMoundWidthPixels: 24,           // preview mound width
-        previewMoundHeightPixels: 7,           // preview mound height
-        previewWormX: 88,                      // preview Wormy column
-        previewWormY: 50,                      // preview Wormy row
-        previewToolX: 118,                     // preview tool column
-        previewToolY: 34,                      // preview tool row
+        previewMoundWidthPixels: 46,           // preview mound width
+        previewMoundHeightPixels: 14,          // preview mound height
+        previewWormX: 64,                      // preview Wormy column
+        previewWormY: 46,                      // preview Wormy row
+        previewToolX: 124,                     // preview tool column
+        previewToolY: 30,                      // preview tool row
         previewSeedlingOneX: 30,               // first seedling column
         previewSeedlingOneY: 52,               // first seedling row
         previewSeedlingTwoX: 160,              // second seedling column
@@ -19305,12 +19265,13 @@ syncSoundUI();
         blinkHoldSeconds: 0.15,                // how long a blink stays closed
         promptBlinkSeconds: 0.80,              // card prompt blink rate
         motionSwayPeriodSeconds: 0.70,         // gentle scenery sway period
-        motionSwayPixels: 1,                   // gentle scenery sway distance
+        motionSwayPixels: 2,                   // gentle scenery sway distance
         motionDriftPeriodSeconds: 2.60,        // butterfly and leaf drift period
-        motionDriftPixels: 3,                  // butterfly and leaf drift distance
+        motionDriftPixels: 6,                  // butterfly and leaf drift distance
         motionOrbitPeriodSeconds: 3.20,        // bee and fly orbit period
-        motionOrbitPixels: 2,                  // bee and fly orbit distance
-        propScale: 2,                          // scenery stamp scale in play
+        motionOrbitPixels: 4,                  // bee and fly orbit distance
+        propScale: 3,                          // scenery stamp scale in play
+        terrainHorizonY: 36,                   // where every terrain meets its sky
         fullAlpha: 1                           // the normal canvas alpha
     };
 
@@ -19345,15 +19306,16 @@ syncSoundUI();
     const WORM_COLORS = {
         P: PALETTE.wormPink,
         B: PALETTE.wormBelly,
+        D: PALETTE.wormDeep,
         K: PALETTE.ink,
-        D: PALETTE.danger
+        W: PALETTE.paper
     };
 
     const MUMMY_COLORS = {
         P: PALETTE.wormPink,
         W: PALETTE.paper,
         K: PALETTE.ink,
-        D: PALETTE.danger
+        D: PALETTE.wormDeep
     };
 
     const TROPHY_COLORS = {
@@ -19382,97 +19344,117 @@ syncSoundUI();
         W: PALETTE.ink
     };
 
-    /* Wormy's long body, drawn at 2x. The face is painted on top so the
-       eyes can look at the reticle and the mouth can change with mood. */
+    /* Wormy's long body on the 200 grid: a softer outline, a pink back
+       and a lighter belly. The face is painted on top so the eyes can
+       look at the cursor and the mouth can change with mood. */
     const CUT_WORM_BODY = [
-        "....PPPP....",
-        "...PPPPPP...",
-        "..PPPPPPPP..",
-        "..PPPPPPPP..",
-        "..PPPPPPPP..",
-        "..PPPPPPPP..",
-        "..PPPPPPPP..",
-        "...PPPPPP...",
-        "...PPPPPP...",
-        "..PPPPPPPP..",
-        "..PPPPPPPP..",
-        ".PPPPPPPPPP.",
-        ".PPPPPPPPPP.",
-        "..PPPPPPPP.."
+        ".....DDDDDD.....",
+        "...DDPPPPPPDD...",
+        "..DPPPPPPPPPPD..",
+        ".DPPPPPPPPPPPPD.",
+        ".DPPPPPPPPPPPPD.",
+        ".DPPPPPPPPPPPPD.",
+        ".DPPPPPPPPPPPPD.",
+        ".DPPPPPPPPPPPPD.",
+        ".DPPPPPPPPPPPPD.",
+        "..DPPPPPPPPPPD..",
+        "..DPPPPPPPPPPD..",
+        "..DPBBBBBBBBPD..",
+        "..DPBBBBBBBBPD..",
+        "..DPBBBBBBBBPD..",
+        "..DPBBBBBBBBPD..",
+        ".DPPBBBBBBBBPPD.",
+        ".DPPBBBBBBBBPPD.",
+        ".DPPBBBBBBBBPPD.",
+        "..DPPPPPPPPPPD..",
+        "...DDDDDDDDDD..."
     ];
 
     /* The CAUGHT finale: Wormy wrapped from head to tail. */
     const CUT_WORM_MUMMY = [
-        "..WWWWWWWW..",
-        ".WWWWWWWWWW.",
-        "WWWWWWWWWWWW",
-        "WWPPPPPPPPWW",
-        "WWPPPPPPPPWW",
-        "WWWWWWWWWWWW",
-        "WWPPPPPPPPWW",
-        "WWPPPPPPPPWW",
-        "WWWWWWWWWWWW",
-        "WWPPPPPPPPWW",
-        "WWPPPPPPPPWW",
-        ".WWWWWWWWWW.",
-        "..WWWWWWWW..",
-        "...WWWWWW...",
-        "....WWWW....",
-        ".....WW....."
+        ".....WWWWWW.....",
+        "...WWWWWWWWWW...",
+        "..WWWWWWWWWWWW..",
+        ".WWWWWWWWWWWWWW.",
+        ".WWWWWWWWWWWWWW.",
+        ".WWWPPPPPPPPWWW.",
+        ".WWWPPPPPPPPWWW.",
+        ".WWWPPPPPPPPWWW.",
+        ".WWWPPPPPPPPWWW.",
+        ".WWWWWWWWWWWWWW.",
+        ".WWWWWWWWWWWWWW.",
+        ".WWWPPPPPPPPWWW.",
+        ".WWWPPPPPPPPWWW.",
+        ".WWWPPPPPPPPWWW.",
+        "..WWWWWWWWWWWW..",
+        "..WWWWWWWWWWWW..",
+        ".WWWWWWWWWWWWWW.",
+        ".WWWWWWWWWWWWWW.",
+        "..WWWWWWWWWWWW..",
+        "...WWWWWWWWWW..."
     ];
 
     /* The little gold trophy beside the caught Wormy. */
     const CUT_TROPHY = [
-        "GGGGGGG",
-        "GWWWWWG",
-        "GWWWWWG",
-        ".GWWWG.",
-        "..GWG..",
-        "..GWG..",
-        ".GGGGG."
+        "GGGGGGGGG",
+        "GWWWWWWWG",
+        "GWWWWWWWG",
+        ".GWWWWWG.",
+        "..GWWWG..",
+        "...GWG...",
+        "...GWG...",
+        "..GGGGG..",
+        ".GGGGGGG."
     ];
 
-    /* Tool icons drawn at the reticle and in the HUD badge. */
+    /* Tool artwork for the cursor and the shelf preview. All three are
+       drawn at the same size; only the picture differs. */
     const CUT_SCISSORS = [
-        "SS.......SS",
-        ".SS.....SS.",
-        "..SS...SS..",
-        "...SS.SS...",
-        "....SSS....",
-        "....GGG....",
-        "...G...G...",
-        "..G.....G..",
-        ".G.......G.",
-        "G.........G",
-        "..........."
+        "SS.........SS",
+        ".SS.......SS.",
+        "..SS.....SS..",
+        "...SS...SS...",
+        "....SS.SS....",
+        ".....SSS.....",
+        "....GGGGG....",
+        "...G..G..G...",
+        "..G...G...G..",
+        ".G....G....G.",
+        "G.....G.....G",
+        "......G......",
+        "............."
     ];
 
     const CUT_GRAB_HAND = [
-        "..FFF.FFF..",
-        ".FFFF.FFFF.",
-        ".FFFF.FFFF.",
-        ".FFFF.FFFF.",
-        "FFFFFFFFFFF",
-        "FFFFFFFFFFF",
-        "FFFFFFFFFFF",
-        ".FFFFFFFFF.",
-        ".FFFFFFFFF.",
-        "..HHHHHHH..",
-        "...HHHHH..."
+        "..FFF...FFF..",
+        ".FFFF...FFFF.",
+        ".FFFF...FFFF.",
+        ".FFFF...FFFF.",
+        "FFFFFFFFFFFFF",
+        "FFFFFFFFFFFFF",
+        "FFFFFFFFFFFFF",
+        "FFFFFFFFFFFFF",
+        ".FFFFFFFFFFF.",
+        ".FFFFFFFFFFF.",
+        "..HHHHHHHHH..",
+        "...HHHHHHH...",
+        "............."
     ];
 
     const CUT_PUNCH_FIST = [
-        "..F.F.F.F..",
-        ".FFFFFFFFF.",
-        "FFFFFFFFFFF",
-        "FFFFFFFFFFF",
-        "FFFFFFFFFFF",
-        "FFFFFFFFFFF",
-        ".FFFFFFFFF.",
-        ".FFFFFFFFF.",
-        "..HHHHHHH..",
-        "...HHHHH...",
-        ".........G."
+        "..F.F.F.F.F..",
+        ".FFFFFFFFFFF.",
+        "FFFFFFFFFFFFF",
+        "FFFFFFFFFFFFF",
+        "FFFFFFFFFFFFF",
+        "FFFFFFFFFFFFF",
+        "FFFFFFFFFFFFF",
+        ".FFFFFFFFFFF.",
+        ".FFFFFFFFFFF.",
+        "..HHHHHHHHH..",
+        "...HHHHHHH...",
+        ".............",
+        "............."
     ];
 
     /* Scenery stamps: the little plants and props on each terrain. */
@@ -19510,131 +19492,117 @@ syncSoundUI();
     /* ---------- the seven terrains and their fixed scenery ---------- */
 
     /* Each terrain: display name, sky, ground light/mid/dark, accent,
-       texture rows, speckles, paving joints, fixed props, two motion
-       props and a backdrop silhouette. The beach is finale art only
-       and never becomes a play terrain. */
+       texture rows, paving joints, fixed props, two motion props and a
+       backdrop silhouette. The beach is finale art only and never
+       becomes a play terrain. */
     const TERRAIN_TABLE = [
         {
             name: "GARDEN",
             sky: "#A8D8EA", light: "#8A5A3B", mid: "#6B4A32", dark: "#4A3323", accent: "#7CB35A",
-            horizonY: 18,
-            textureRows: [24, 38, 52, 66, 80],
-            speckles: [[14, 30], [28, 44], [46, 58], [62, 72], [78, 36], [88, 64], [36, 86], [70, 22]],
+            textureRows: [48, 76, 104, 132, 160, 184],
             joints: [],
-            props: [["seedling", 10, 26], ["grass", 30, 40], ["seedling", 84, 30], ["grass", 68, 60], ["seedling", 18, 72], ["grass", 86, 84]],
-            motion: [["grass", 30, 40, 1, 0, 0.7], ["seedling", 84, 30, 0, 1, 0.9]],
+            props: [["seedling", 18, 52], ["grass", 62, 78], ["seedling", 168, 60], ["grass", 136, 120], ["seedling", 34, 148], ["grass", 176, 172]],
+            motion: [["grass", 62, 78, 2, 0, 0.7], ["seedling", 168, 60, 0, 2, 0.9]],
             backdrop: "fence"
         },
         {
             name: "LAWN",
             sky: "#BDE3F2", light: "#8FCB6A", mid: "#6FAF4E", dark: "#4F8A38", accent: "#F2D06B",
-            horizonY: 18,
-            textureRows: [26, 42, 58, 74, 88],
-            speckles: [[12, 34], [24, 50], [38, 66], [54, 30], [66, 78], [82, 44], [90, 70]],
+            textureRows: [52, 84, 116, 148, 176],
             joints: [],
-            props: [["grass", 16, 28], ["daisy", 44, 38], ["grass", 80, 30], ["daisy", 26, 70], ["grass", 64, 84], ["grass", 88, 62]],
-            motion: [["butterfly", 60, 24, 2, 1, 2.6], ["grass", 16, 28, 1, 0, 0.7]],
+            props: [["grass", 30, 56], ["daisy", 88, 76], ["grass", 160, 60], ["daisy", 52, 140], ["grass", 128, 168], ["grass", 176, 124]],
+            motion: [["butterfly", 120, 48, 4, 2, 2.6], ["grass", 30, 56, 2, 0, 0.7]],
             backdrop: "hedge"
         },
         {
             name: "FLOWERBED",
             sky: "#F7D6E0", light: "#8A5A6A", mid: "#6E4454", dark: "#4E2E3C", accent: "#E86A8A",
-            horizonY: 18,
-            textureRows: [24, 40, 56, 72, 86],
-            speckles: [[10, 32], [26, 46], [42, 60], [58, 34], [74, 50], [86, 68], [34, 80]],
+            textureRows: [48, 80, 112, 144, 172],
             joints: [],
-            props: [["flower", 14, 26], ["petal", 52, 22], ["flower", 86, 34], ["flower", 30, 62], ["petal", 72, 80]],
-            motion: [["bee", 56, 28, 2, 1, 3.2], ["flower", 86, 34, 1, 0, 0.9]],
+            props: [["flower", 26, 52], ["petal", 104, 44], ["flower", 172, 68], ["flower", 60, 124], ["petal", 144, 160]],
+            motion: [["bee", 112, 56, 4, 2, 3.2], ["flower", 172, 68, 2, 0, 0.9]],
             backdrop: "flowers"
         },
         {
             name: "COMPOST",
             sky: "#C9B79C", light: "#6A4A36", mid: "#4E3628", dark: "#33241A", accent: "#9AA35A",
-            horizonY: 18,
-            textureRows: [22, 36, 50, 64, 78, 90],
-            speckles: [[12, 28], [30, 42], [48, 56], [66, 70], [82, 34], [38, 84], [74, 24]],
+            textureRows: [44, 72, 100, 128, 156, 184],
             joints: [],
-            props: [["peel", 12, 30], ["pebble", 40, 26], ["peel", 78, 44], ["pebble", 30, 76], ["peel", 66, 84]],
-            motion: [["steam", 40, 26, 0, 2, 2.6], ["fly", 66, 50, 2, 1, 1.2]],
+            props: [["peel", 22, 60], ["pebble", 80, 52], ["peel", 156, 88], ["pebble", 60, 152], ["peel", 132, 168]],
+            motion: [["steam", 80, 52, 0, 4, 2.6], ["fly", 132, 100, 4, 2, 1.2]],
             backdrop: "bin"
         },
         {
             name: "SANDBOX",
             sky: "#FFE3A3", light: "#E8D29A", mid: "#D9C58F", dark: "#B8A66F", accent: "#4A90B8",
-            horizonY: 18,
-            textureRows: [24, 40, 56, 72, 88],
-            speckles: [[14, 32], [34, 46], [54, 60], [74, 34], [88, 52], [26, 68], [68, 86]],
+            textureRows: [48, 80, 112, 144, 176],
             joints: [],
-            props: [["pebble", 18, 30], ["pebble", 58, 24], ["bucket", 84, 52], ["pebble", 26, 66], ["pebble", 70, 86]],
-            motion: [["pebble", 18, 30, 1, 0, 0.8], ["pebble", 58, 24, 0, 1, 1.1]],
+            props: [["pebble", 36, 60], ["pebble", 116, 48], ["bucket", 168, 104], ["pebble", 52, 132], ["pebble", 140, 172]],
+            motion: [["pebble", 36, 60, 2, 0, 0.8], ["pebble", 116, 48, 0, 2, 1.1]],
             backdrop: "castle"
         },
         {
             name: "GRAVEL",
             sky: "#D8DDE3", light: "#B8B2AA", mid: "#9A938C", dark: "#6E6862", accent: "#7CB35A",
-            horizonY: 18,
-            textureRows: [22, 34, 46, 58, 70, 82, 92],
-            speckles: [[10, 26], [22, 40], [38, 54], [52, 68], [68, 28], [82, 44], [90, 76], [30, 88], [60, 90]],
+            textureRows: [44, 68, 92, 116, 140, 164, 184],
             joints: [],
-            props: [["pebble", 14, 28], ["pebble", 46, 34], ["weed", 82, 26], ["pebble", 34, 60], ["pebble", 74, 72], ["pebble", 90, 88]],
-            motion: [["pebble", 46, 34, 1, 0, 0.6], ["weed", 82, 26, 1, 0, 1.3]],
+            props: [["pebble", 28, 56], ["pebble", 92, 68], ["weed", 168, 52], ["pebble", 68, 120], ["pebble", 148, 144], ["pebble", 180, 176]],
+            motion: [["pebble", 92, 68, 2, 0, 0.6], ["weed", 168, 52, 2, 0, 1.3]],
             backdrop: "wall"
         },
         {
             name: "THE GATE",
             sky: "#C9C3B8", light: "#C9C3B8", mid: "#B8B2A8", dark: "#7E786C", accent: "#5A554C",
-            horizonY: 18,
-            textureRows: [26, 42, 58, 74, 90],
-            speckles: [[16, 30], [32, 46], [50, 62], [68, 34], [84, 54], [24, 78], [76, 84]],
-            joints: [20, 40, 60, 80],
-            props: [["pebble", 20, 40], ["pebble", 56, 30], ["pebble", 86, 58], ["leaf", 36, 82]],
-            motion: [["leaf", 36, 82, 3, 1, 2.2], ["pebble", 56, 30, 1, 0, 0.9]],
+            textureRows: [52, 84, 116, 148, 180],
+            joints: [40, 80, 120, 160],
+            props: [["pebble", 40, 80], ["pebble", 112, 60], ["pebble", 172, 116], ["leaf", 72, 164]],
+            motion: [["leaf", 72, 164, 6, 2, 2.2], ["pebble", 112, 60, 2, 0, 0.9]],
             backdrop: "gate"
         }
     ];
 
     /* The five soil holes Wormy can pop from, shared by every terrain. */
     const MOUND_SPOTS = [
-        [20, 48], [64, 46], [40, 58], [80, 64], [50, 72]
+        [44, 92], [128, 88], [76, 112], [158, 120], [100, 140]
     ];
 
     /* Backdrop silhouettes: [x, y, width, height, terrain colour key]. */
     const BACKDROP_TABLE = {
         fence: [
-            [8, 10, 2, 8, "light"], [28, 10, 2, 8, "light"], [48, 10, 2, 8, "light"],
-            [68, 10, 2, 8, "light"], [88, 10, 2, 8, "light"],
-            [4, 12, 92, 2, "dark"], [4, 16, 92, 1, "light"]
+            [16, 20, 4, 16, "light"], [56, 20, 4, 16, "light"], [96, 20, 4, 16, "light"],
+            [136, 20, 4, 16, "light"], [176, 20, 4, 16, "light"],
+            [8, 24, 184, 4, "dark"], [8, 32, 184, 2, "light"]
         ],
         hedge: [
-            [0, 12, 100, 6, "dark"], [0, 10, 30, 6, "mid"], [30, 9, 40, 7, "mid"],
-            [70, 11, 30, 5, "mid"]
+            [0, 24, 200, 12, "dark"], [0, 20, 60, 12, "mid"], [60, 18, 80, 14, "mid"],
+            [140, 22, 60, 10, "mid"]
         ],
         flowers: [
-            [10, 10, 2, 2, "accent"], [30, 12, 2, 2, "accent"], [50, 9, 2, 2, "accent"],
-            [70, 12, 2, 2, "accent"], [90, 10, 2, 2, "accent"]
+            [20, 20, 4, 4, "accent"], [60, 24, 4, 4, "accent"], [100, 18, 4, 4, "accent"],
+            [140, 24, 4, 4, "accent"], [180, 20, 4, 4, "accent"]
         ],
         bin: [
-            [72, 6, 14, 12, "dark"], [70, 4, 18, 3, "mid"], [74, 9, 2, 6, "light"]
+            [144, 12, 28, 24, "dark"], [140, 8, 36, 6, "mid"], [148, 18, 4, 12, "light"]
         ],
         castle: [
-            [20, 10, 8, 8, "light"], [26, 6, 8, 12, "mid"], [34, 12, 6, 6, "light"],
-            [24, 4, 2, 4, "accent"]
+            [40, 20, 16, 16, "light"], [52, 12, 16, 24, "mid"], [68, 24, 12, 12, "light"],
+            [48, 8, 4, 8, "accent"]
         ],
         wall: [
-            [0, 12, 100, 6, "dark"], [0, 10, 20, 4, "mid"], [20, 11, 30, 5, "mid"],
-            [50, 10, 20, 4, "mid"], [70, 11, 30, 5, "mid"]
+            [0, 24, 200, 12, "dark"], [0, 20, 40, 8, "mid"], [40, 22, 60, 10, "mid"],
+            [100, 20, 40, 8, "mid"], [140, 22, 60, 10, "mid"]
         ],
         gate: [
-            [24, 0, 4, 18, "dark"], [72, 0, 4, 18, "dark"], [0, 2, 100, 3, "dark"]
+            [48, 0, 8, 36, "dark"], [144, 0, 8, 36, "dark"], [0, 4, 200, 6, "dark"]
         ]
     };
 
     /* Confetti spots on the CAUGHT card: [x, y, palette key]. */
     const CONFETTI_SPOTS = [
-        [12, 20, "gold"], [20, 14, "paper"], [30, 26, "wormPink"], [44, 18, "gold"],
-        [56, 24, "paper"], [68, 16, "wormPink"], [80, 22, "gold"], [90, 30, "paper"],
-        [10, 38, "paper"], [88, 40, "wormPink"], [18, 50, "gold"], [82, 54, "paper"],
-        [14, 62, "wormPink"], [86, 64, "gold"], [24, 30, "paper"], [76, 36, "gold"]
+        [24, 40, "gold"], [40, 28, "paper"], [60, 52, "wormPink"], [88, 36, "gold"],
+        [112, 48, "paper"], [136, 32, "wormPink"], [160, 44, "gold"], [180, 60, "paper"],
+        [20, 76, "paper"], [176, 80, "wormPink"], [36, 100, "gold"], [164, 108, "paper"],
+        [28, 124, "wormPink"], [172, 128, "gold"], [48, 60, "paper"], [152, 72, "gold"]
     ];
 
     /* ---------- CUTWORMFUN private state ---------- */
@@ -19642,7 +19610,7 @@ syncSoundUI();
     const STATE = {
         CARD: "card",             // the how-to card before a run
         PLAY: "play",             // the chase itself
-        TRANSITION: "transition", // the input-hidden terrain card after a flee
+        TRANSITION: "transition", // the input-hidden pulse and terrain wipe
         CAUGHT: "caught",         // the win finale: Wormy wrapped in bandages
         ESCAPED: "escaped"        // the lose finale: Wormy on the beach
     };
@@ -19659,7 +19627,7 @@ syncSoundUI();
         HURT: "hurt"        // hit flash before dropping down
     };
 
-    /* The three tools, in cycle order; SETTINGS holds every number. */
+    /* The three tools, in cycle order. They differ only in artwork. */
     const TOOL_TABLE = [
         { key: "scissors", map: CUT_SCISSORS, label: "SCISSORS" },
         { key: "grab", map: CUT_GRAB_HAND, label: "GRAB-HAND" },
@@ -19671,7 +19639,6 @@ syncSoundUI();
     let state = STATE.CARD;        // which screen the module paints
     let stateTime = 0;             // seconds the current screen has been shown
     let playTime = 0;              // seconds of the current run, for the blinks
-    let transitionTimer = 0;       // countdown inside the flee transition
     let score = 0;                 // live score, floored at zero
     let best = 0;                  // best score, read and saved through the shell
     let hitCount = 0;              // bandages wrapped this run
@@ -19680,25 +19647,28 @@ syncSoundUI();
     let terrainIndex = 0;          // which row of TERRAIN_TABLE is under play
     let patienceHops = 0;          // nuisances Wormy still tolerates this terrain
     let toolIndex = 0;             // which tool the cycle offers on this pop
-    let windupTimer = 0;           // counts down the current tool's windup
-    let cooldownTimer = 0;         // counts down the current tool's cooldown
-    let aimX = 50;                 // reticle position
-    let aimY = 48;
+    let windupTimer = 0;           // counts down the shared strike windup
+    let cooldownTimer = 0;         // counts down the shared strike cooldown
+    let swingTimer = 0;            // counts down the artwork's follow-through
+    let aimX = 100;                // cursor position
+    let aimY = 100;
     let motionReduced = false;     // the player asked the page to move less
     const heldDirections = { up: false, down: false, left: false, right: false };
 
     let wormState = WORM_STATE.HIDDEN;
     let wormTimer = 0;             // countdown inside the current worm state
-    let wormX = 40;                // Wormy's draw position (a mound centre)
-    let wormY = 56;
-    let wormFromX = 40;            // dive start position
-    let wormFromY = 56;
-    let wormToX = 40;              // dive target mound
-    let wormToY = 56;
+    let wormX = 44;                // Wormy's draw position (a mound centre)
+    let wormY = 92;
+    let wormFromX = 44;            // dive start position
+    let wormFromY = 92;
+    let wormToX = 44;              // dive target mound
+    let wormToY = 92;
     let lastMoundIndex = -1;       // the mound Wormy just left
     let exposureSeconds = 2.2;     // exposure left in the current UP state
     let shiverSeconds = 0.28;      // tell length when the shiver began
     let patienceSpent = 0;         // nuisances burned this terrain so far
+    let boltSpotX = 44;            // where the bolt warning pulses
+    let boltSpotY = 92;
 
     let puffList = [];             // live dust puffs
     let sparkList = [];            // live hit sparks
@@ -19728,6 +19698,7 @@ syncSoundUI();
         toolIndex = 0;
         windupTimer = 0;
         cooldownTimer = 0;
+        swingTimer = 0;
         aimX = SETTINGS.aimStartX;
         aimY = SETTINGS.aimStartY;
         puffList = [];
@@ -19738,11 +19709,10 @@ syncSoundUI();
         wormY = MOUND_SPOTS[0][1];
         lastMoundIndex = 0;
         patienceSpent = 0;
-        transitionTimer = 0;
-        rollTerrainPatience();
         playTime = 0;
         state = STATE.PLAY;
         stateTime = 0;
+        rollTerrainPatience();
         setTauntMessage("strike wormy five times before he reaches the beach");
         syncChrome(true);
     }
@@ -19756,7 +19726,8 @@ syncSoundUI();
         patienceSpent = 0;
     }
 
-    // End the run, save a new best through the shell, and show the finale.
+    // End the run, save a new best through the shell, hold the ending, and
+    // let the shell's badge count the five seconds down.
     function finishRun(won) {
         if (score > best) {
             best = score;
@@ -19767,6 +19738,7 @@ syncSoundUI();
         playSoundCue(won ? "FANFARE" : "BLIP");
         setTauntMessage(won ? "CAUGHT! wormy is wrapped up tight" : "ESCAPED! wormy reached the beach");
         syncChrome(true);
+        holdEnding();
     }
 
     /* ---------- CUTWORMFUN worm behaviour (private) ---------- */
@@ -19776,24 +19748,13 @@ syncSoundUI();
         return TOOL_TABLE[toolIndex];
     }
 
-    // Reach, windup and cooldown of the current tool, from SETTINGS.
-    function toolTiming(tool) {
-        if (tool.key === "scissors") {
-            return { reach: SETTINGS.scissorsReachPixels, windup: SETTINGS.scissorsWindupSeconds, cooldown: SETTINGS.scissorsCooldownSeconds };
-        }
-        if (tool.key === "grab") {
-            return { reach: SETTINGS.grabReachPixels, windup: SETTINGS.grabWindupSeconds, cooldown: SETTINGS.grabCooldownSeconds };
-        }
-        return { reach: SETTINGS.stompReachPixels, windup: SETTINGS.stompWindupSeconds, cooldown: SETTINGS.stompCooldownSeconds };
-    }
-
     // How long Wormy stays fully up on this terrain.
     function exposureForTerrain() {
         const shortened = SETTINGS.exposureBaseSeconds - terrainIndex * SETTINGS.exposurePerTerrainSeconds;
         return Math.max(SETTINGS.exposureFloorSeconds, shortened);
     }
 
-    // How close the reticle may come before Wormy shivers on this terrain.
+    // How close the cursor may come before Wormy shivers on this terrain.
     function comfortRadiusForTerrain() {
         return SETTINGS.comfortRadiusBasePixels + terrainIndex * SETTINGS.comfortRadiusPerTerrainPixels;
     }
@@ -19804,7 +19765,7 @@ syncSoundUI();
         return Math.max(SETTINGS.shiverFloorSeconds, shortened);
     }
 
-    // Straight-line distance between the reticle and Wormy.
+    // Straight-line distance between the cursor and Wormy.
     function reticleWormDistance() {
         const deltaX = aimX - wormX;
         const deltaY = aimY - wormY;
@@ -19829,6 +19790,8 @@ syncSoundUI();
     }
 
     // Burn one patience and flee to the next terrain, or lose at the beach.
+    // The old scene stays on screen for the pulsing bolt warning, then the
+    // new terrain wipes in; there is no map card.
     function fleeToNextTerrain() {
         fleeCount += 1;
         score = Math.max(0, score - SETTINGS.fleePenaltyPoints);
@@ -19838,17 +19801,17 @@ syncSoundUI();
             finishRun(false);
             return;
         }
+        boltSpotX = wormX;
+        boltSpotY = wormY;
         terrainIndex += 1;
         rollTerrainPatience();
         toolIndex = (toolIndex + 1) % TOOL_TABLE.length;
         wormState = WORM_STATE.HIDDEN;
         puffList = [];
         sparkList = [];
-        transitionTimer = SETTINGS.transitionSeconds;
         state = STATE.TRANSITION;
         stateTime = 0;
-        const terrainName = TERRAIN_TABLE[terrainIndex].name;
-        setTauntMessage("patch " + (terrainIndex + 1) + " of " + SETTINGS.fleesToLoseWorm + " - " + terrainName.toLowerCase());
+        setTauntMessage("wormy bolts - the " + TERRAIN_TABLE[terrainIndex].name.toLowerCase() + " is next");
         syncChrome(true);
     }
 
@@ -19872,7 +19835,7 @@ syncSoundUI();
                 wormState = WORM_STATE.PEEK;
                 wormTimer = SETTINGS.peekDurationSeconds;
                 playSoundCue("POP");
-                setTauntMessage("wormy pops up! tool: " + currentTool().label.toLowerCase());
+                setTauntMessage("wormy pops up - " + currentTool().label.toLowerCase() + " ready");
             }
             return;
         }
@@ -19964,22 +19927,22 @@ syncSoundUI();
         }
     }
 
-    // Count down the flee transition, then hand the new patch back to play.
+    // Count the smooth terrain change down, then hand the new patch to play.
     function stepTransition(dt) {
-        transitionTimer -= dt;
-        if (transitionTimer <= 0) {
-            transitionTimer = 0;
-            state = STATE.PLAY;
-            stateTime = 0;
-            sendWormHiding();
-            setTauntMessage("patch " + (terrainIndex + 1) + " of " + SETTINGS.fleesToLoseWorm + " - strike when he shivers");
-            syncChrome(true);
+        if (stateTime < SETTINGS.transitionSeconds) {
+            return;
         }
+        state = STATE.PLAY;
+        stateTime = 0;
+        sendWormHiding();
+        setTauntMessage("patch " + (terrainIndex + 1) + " of " + SETTINGS.fleesToLoseWorm + " - strike when he shivers");
+        syncChrome(true);
     }
 
     /* ---------- CUTWORMFUN striking (private) ---------- */
 
     // Register a strike attempt: raise the current tool, then resolve it.
+    // Every tool uses the same reach, windup and cooldown.
     function beginStrike() {
         if (state !== STATE.PLAY) {
             return;
@@ -19987,15 +19950,16 @@ syncSoundUI();
         if (windupTimer > 0 || cooldownTimer > 0) {
             return;
         }
-        windupTimer = toolTiming(currentTool()).windup;
+        windupTimer = SETTINGS.strikeWindupSeconds;
     }
 
     // Decide whether the raised tool caught Wormy or hit empty ground.
+    // The circular reach is identical for scissors, grab hand and fist.
     function resolveStrike() {
-        const timing = toolTiming(currentTool());
-        cooldownTimer = timing.cooldown;
+        cooldownTimer = SETTINGS.strikeCooldownSeconds;
+        swingTimer = SETTINGS.strikeSwingSeconds;
         const wormStrikeable = wormState === WORM_STATE.UP || wormState === WORM_STATE.SHIVER;
-        if (wormStrikeable && reticleWormDistance() <= timing.reach) {
+        if (wormStrikeable && reticleWormDistance() <= SETTINGS.strikeReachPixels) {
             hitCount += 1;
             score += SETTINGS.hitScorePoints;
             wormState = WORM_STATE.HURT;
@@ -20062,7 +20026,7 @@ syncSoundUI();
 
     /* ---------- CUTWORMFUN world step (private) ---------- */
 
-    // Move the reticle inside its wander box while a direction is held.
+    // Move the cursor inside its wander box while a direction is held.
     function stepReticle(dt) {
         const moveX = (heldDirections.right ? 1 : 0) - (heldDirections.left ? 1 : 0);
         const moveY = (heldDirections.down ? 1 : 0) - (heldDirections.up ? 1 : 0);
@@ -20091,11 +20055,11 @@ syncSoundUI();
                 resolveStrike();
             }
         }
+        if (swingTimer > 0) {
+            swingTimer = Math.max(0, swingTimer - dt);
+        }
         if (cooldownTimer > 0) {
-            cooldownTimer -= dt;
-            if (cooldownTimer <= 0) {
-                cooldownTimer = 0;
-            }
+            cooldownTimer = Math.max(0, cooldownTimer - dt);
         }
         stepWorm(dt);
         stepEffects(dt);
@@ -20103,36 +20067,46 @@ syncSoundUI();
 
     /* ---------- CUTWORMFUN painting helpers (private) ---------- */
 
-    // Draw the ground, its texture, backdrop, scenery and five holes.
-    function paintTerrain(ctx) {
-        const terrain = TERRAIN_TABLE[terrainIndex];
+    // Scatter a deterministic set of gravel dots so each terrain has its
+    // own texture without carrying a long hand-written coordinate list.
+    function paintSpeckles(ctx, terrain, index) {
+        for (let speckIndex = 0; speckIndex < 20; speckIndex++) {
+            const speckX = 8 + ((speckIndex * 47 + index * 23) % 184);
+            const speckY = 42 + ((speckIndex * 61 + index * 31) % 148);
+            ctx.fillStyle = terrain.accent;
+            ctx.fillRect(speckX, speckY, 3, 2);
+            ctx.fillStyle = terrain.dark;
+            ctx.fillRect(speckX + 1, speckY, 2, 1);
+        }
+    }
+
+    // Draw one terrain by index: sky, ground, backdrop, texture, scenery
+    // and the five holes. The transition paints two of these in one frame.
+    function paintTerrain(ctx, index) {
+        const terrain = TERRAIN_TABLE[index];
         ctx.fillStyle = terrain.sky;
-        ctx.fillRect(0, 0, SETTINGS.stageSizePixels, terrain.horizonY);
+        ctx.fillRect(0, 0, SETTINGS.stageSizePixels, SETTINGS.terrainHorizonY);
         ctx.fillStyle = terrain.mid;
-        ctx.fillRect(0, terrain.horizonY, SETTINGS.stageSizePixels, SETTINGS.stageSizePixels - terrain.horizonY);
+        ctx.fillRect(0, SETTINGS.terrainHorizonY, SETTINGS.stageSizePixels,
+            SETTINGS.stageSizePixels - SETTINGS.terrainHorizonY);
         ctx.fillStyle = terrain.light;
-        ctx.fillRect(0, terrain.horizonY, SETTINGS.stageSizePixels, 2);
-        paintBackdrop(ctx);
+        ctx.fillRect(0, SETTINGS.terrainHorizonY, SETTINGS.stageSizePixels, 4);
+        paintBackdrop(ctx, index);
         for (let rowIndex = 0; rowIndex < terrain.textureRows.length; rowIndex++) {
             ctx.fillStyle = terrain.dark;
-            ctx.fillRect(0, terrain.textureRows[rowIndex], SETTINGS.stageSizePixels, 1);
+            ctx.fillRect(0, terrain.textureRows[rowIndex], SETTINGS.stageSizePixels, 2);
         }
         for (let jointIndex = 0; jointIndex < terrain.joints.length; jointIndex++) {
             ctx.fillStyle = terrain.dark;
-            ctx.fillRect(terrain.joints[jointIndex], terrain.horizonY, 1, SETTINGS.stageSizePixels - terrain.horizonY);
+            ctx.fillRect(terrain.joints[jointIndex], SETTINGS.terrainHorizonY, 2,
+                SETTINGS.stageSizePixels - SETTINGS.terrainHorizonY);
         }
-        for (let speckIndex = 0; speckIndex < terrain.speckles.length; speckIndex++) {
-            const speck = terrain.speckles[speckIndex];
-            ctx.fillStyle = terrain.accent;
-            ctx.fillRect(speck[0], speck[1], 2, 1);
-            ctx.fillStyle = terrain.dark;
-            ctx.fillRect(speck[0] + 1, speck[1], 1, 1);
-        }
+        paintSpeckles(ctx, terrain, index);
         for (let propIndex = 0; propIndex < terrain.props.length; propIndex++) {
             const prop = terrain.props[propIndex];
             paintPixels(ctx, SCENERY_MAPS[prop[0]], SCENERY_COLORS, prop[1], prop[2], false, SETTINGS.propScale);
         }
-        paintTerrainMotion(ctx);
+        paintTerrainMotion(ctx, index);
         for (let moundIndex = 0; moundIndex < MOUND_SPOTS.length; moundIndex++) {
             const spot = MOUND_SPOTS[moundIndex];
             paintRoundBlob(ctx, spot[0] - SETTINGS.moundWidthPixels / 2, spot[1] - SETTINGS.moundRisePixels,
@@ -20145,8 +20119,8 @@ syncSoundUI();
     }
 
     // Draw the horizon silhouette that tells the terrains apart at a glance.
-    function paintBackdrop(ctx) {
-        const terrain = TERRAIN_TABLE[terrainIndex];
+    function paintBackdrop(ctx, index) {
+        const terrain = TERRAIN_TABLE[index];
         const entries = BACKDROP_TABLE[terrain.backdrop];
         for (let entryIndex = 0; entryIndex < entries.length; entryIndex++) {
             const entry = entries[entryIndex];
@@ -20155,12 +20129,12 @@ syncSoundUI();
         }
     }
 
-    // Sway the two live scenery props on the current terrain.
-    function paintTerrainMotion(ctx) {
+    // Sway the two live scenery props on the given terrain.
+    function paintTerrainMotion(ctx, index) {
         if (motionReduced) {
             return;
         }
-        const terrain = TERRAIN_TABLE[terrainIndex];
+        const terrain = TERRAIN_TABLE[index];
         for (let motionIndex = 0; motionIndex < terrain.motion.length; motionIndex++) {
             const motion = terrain.motion[motionIndex];
             const phase = playTime * 2 * Math.PI / motion[5] + motionIndex;
@@ -20177,9 +20151,9 @@ syncSoundUI();
             return;
         }
         ctx.fillStyle = TERRAIN_TABLE[terrainIndex].dark;
-        ctx.fillRect(0, 2, SETTINGS.stageSizePixels, 2);
-        ctx.fillRect(SETTINGS.gateBarOneX, 2, SETTINGS.gateBarWidthPixels, SETTINGS.gateBarHeightPixels);
-        ctx.fillRect(SETTINGS.gateBarTwoX, 2, SETTINGS.gateBarWidthPixels, SETTINGS.gateBarHeightPixels);
+        ctx.fillRect(0, 4, SETTINGS.stageSizePixels, 4);
+        ctx.fillRect(SETTINGS.gateBarOneX, 4, SETTINGS.gateBarWidthPixels, SETTINGS.gateBarHeightPixels);
+        ctx.fillRect(SETTINGS.gateBarTwoX, 4, SETTINGS.gateBarWidthPixels, SETTINGS.gateBarHeightPixels);
     }
 
     // Draw Wormy's long body, his bandages and the face his state calls for.
@@ -20192,7 +20166,7 @@ syncSoundUI();
         let drawX = Math.round(wormX - wormWidth / 2);
         let drawY = Math.round(wormY - wormHeight + SETTINGS.wormDrawOffsetY);
         if (wormState === WORM_STATE.SHIVER && !motionReduced) {
-            drawX += (wormTimer * SETTINGS.shiverJitterSpeed) % 2 < 1 ? -1 : 1;
+            drawX += (wormTimer * SETTINGS.wormShiverJitterSpeed) % 2 < 1 ? -1 : 1;
         }
         if (wormState === WORM_STATE.SINK) {
             const sinkProgress = 1 - Math.max(0, wormTimer) / SETTINGS.sinkSeconds;
@@ -20255,7 +20229,7 @@ syncSoundUI();
         }
     }
 
-    // Draw the eyes, pupils and mouth; the pupils can follow the reticle.
+    // Draw the eyes, pupils and mouth; the pupils can follow the cursor.
     function paintWormFace(ctx, drawX, drawY, faceState, blink, trackReticle) {
         const scale = SETTINGS.wormScale;
         const leftEyeX = drawX + SETTINGS.wormEyeLeftX * scale;
@@ -20333,69 +20307,114 @@ syncSoundUI();
         ctx.fillStyle = terrain.mid;
         ctx.fillRect(wormX - SETTINGS.holeLipWidthPixels / 2,
             wormY + SETTINGS.holeLipHeightPixels - SETTINGS.holeLipYOffset,
-            SETTINGS.holeLipWidthPixels, 1);
+            SETTINGS.holeLipWidthPixels, 2);
     }
 
     // Draw the dust puffs and the gold hit sparks.
     function paintEffects(ctx) {
         for (let puffIndex = 0; puffIndex < puffList.length; puffIndex++) {
             const puff = puffList[puffIndex];
-            const puffRadius = 1 + Math.round((puff.age / SETTINGS.puffLifeSeconds) * 3);
+            const puffRadius = 2 + Math.round((puff.age / SETTINGS.puffLifeSeconds) * 6);
             ctx.fillStyle = TERRAIN_TABLE[terrainIndex].light;
-            ctx.fillRect(Math.round(puff.x) - puffRadius, Math.round(puff.y), puffRadius * 2, 1);
-            ctx.fillRect(Math.round(puff.x), Math.round(puff.y) - puffRadius, 1, puffRadius * 2);
+            ctx.fillRect(Math.round(puff.x) - puffRadius, Math.round(puff.y), puffRadius * 2, 2);
+            ctx.fillRect(Math.round(puff.x), Math.round(puff.y) - puffRadius, 2, puffRadius * 2);
         }
         for (let sparkIndex = 0; sparkIndex < sparkList.length; sparkIndex++) {
             const spark = sparkList[sparkIndex];
-            const sparkRadius = 2 + Math.round((spark.age / SETTINGS.sparkLifeSeconds) * 2);
+            const sparkRadius = 4 + Math.round((spark.age / SETTINGS.sparkLifeSeconds) * 4);
             ctx.fillStyle = PALETTE.gold;
-            ctx.fillRect(Math.round(spark.x) - sparkRadius, Math.round(spark.y), sparkRadius * 2, 1);
-            ctx.fillRect(Math.round(spark.x), Math.round(spark.y) - sparkRadius, 1, sparkRadius * 2);
-            ctx.fillRect(Math.round(spark.x) - 1, Math.round(spark.y) - 1, 3, 3);
+            ctx.fillRect(Math.round(spark.x) - sparkRadius, Math.round(spark.y), sparkRadius * 2, 2);
+            ctx.fillRect(Math.round(spark.x), Math.round(spark.y) - sparkRadius, 2, sparkRadius * 2);
+            ctx.fillRect(Math.round(spark.x) - 2, Math.round(spark.y) - 2, 5, 5);
         }
     }
 
-    // Draw the reticle brackets and the current tool's little glyph above them.
-    function paintReticle(ctx) {
-        const half = (SETTINGS.reticleSizePixels - 1) / 2;
-        const leftX = Math.round(aimX - half);
-        const topY = Math.round(aimY - half);
-        ctx.fillStyle = PALETTE.gold;
-        ctx.fillRect(leftX, topY, SETTINGS.reticleArmPixels, 1);
-        ctx.fillRect(leftX, topY, 1, SETTINGS.reticleArmPixels);
-        ctx.fillRect(leftX + SETTINGS.reticleSizePixels - SETTINGS.reticleArmPixels, topY,
-            SETTINGS.reticleArmPixels, 1);
-        ctx.fillRect(leftX + SETTINGS.reticleSizePixels - 1, topY, 1, SETTINGS.reticleArmPixels);
-        ctx.fillRect(leftX, topY + SETTINGS.reticleSizePixels - 1, SETTINGS.reticleArmPixels, 1);
-        ctx.fillRect(leftX, topY + SETTINGS.reticleSizePixels - SETTINGS.reticleArmPixels,
-            1, SETTINGS.reticleArmPixels);
-        ctx.fillRect(leftX + SETTINGS.reticleSizePixels - SETTINGS.reticleArmPixels,
-            topY + SETTINGS.reticleSizePixels - 1, SETTINGS.reticleArmPixels, 1);
-        ctx.fillRect(leftX + SETTINGS.reticleSizePixels - 1,
-            topY + SETTINGS.reticleSizePixels - SETTINGS.reticleArmPixels,
-            1, SETTINGS.reticleArmPixels);
-        if (cooldownTimer > 0 && windupTimer <= 0) {
-            return;
-        }
-        const tool = currentTool();
-        const timing = toolTiming(tool);
-        let iconOffsetY = -SETTINGS.toolIconLiftPixels;
-        let iconOffsetX = 0;
-        if (windupTimer > 0) {
-            const raiseProgress = 1 - windupTimer / timing.windup;
-            iconOffsetY = -SETTINGS.toolIconLiftPixels + Math.round(raiseProgress * SETTINGS.reticleStitchPixels);
-            iconOffsetX = Math.round(raiseProgress) % 2 === 0 ? 0 : 1;
-        }
-        paintToolIcon(ctx, tool.map, leftX + 1 + iconOffsetX, topY + iconOffsetY, SETTINGS.toolGlyphScale);
-    }
-
-    // Draw a tool map with a one-pixel ink shadow so it reads on any ground.
+    // Draw the same-size tool artwork at one place with an ink drop shadow.
     function paintToolIcon(ctx, map, x, y, scale) {
-        paintPixels(ctx, map, TOOL_SHADOW_COLORS, x + 1, y + 1, false, scale);
+        paintPixels(ctx, map, TOOL_SHADOW_COLORS, x + 2, y + 2, false, scale);
         paintPixels(ctx, map, TOOL_COLORS, x, y, false, scale);
     }
 
-    // Draw the bandage health, the patch progress and the tool badge.
+    // Draw one cursor corner as two arms anchored to the given corner.
+    function paintCursorCorner(ctx, x, y, dirX, dirY, arm, thick, color) {
+        ctx.fillStyle = color;
+        ctx.fillRect(dirX > 0 ? x : x - arm + thick, y, arm, thick);
+        ctx.fillRect(x, dirY > 0 ? y : y - arm + thick, thick, arm);
+    }
+
+    // Draw the four corners of the cursor box with an optional shadow offset.
+    function paintCursorCorners(ctx, left, top, size, arm, thick, color, offsetX, offsetY) {
+        const right = left + size - thick + offsetX;
+        const bottom = top + size - thick + offsetY;
+        const cornerLeft = left + offsetX;
+        const cornerTop = top + offsetY;
+        paintCursorCorner(ctx, cornerLeft, cornerTop, 1, 1, arm, thick, color);
+        paintCursorCorner(ctx, right, cornerTop, -1, 1, arm, thick, color);
+        paintCursorCorner(ctx, cornerLeft, bottom, 1, -1, arm, thick, color);
+        paintCursorCorner(ctx, right, bottom, -1, -1, arm, thick, color);
+    }
+
+    // Draw a dark pixel disc behind the weapon so it reads on any terrain.
+    function paintCursorPlate(ctx, centreX, centreY, radius) {
+        ctx.globalAlpha = SETTINGS.cursorPlateAlpha;
+        ctx.fillStyle = PALETTE.ink;
+        for (let rowOffset = -radius; rowOffset <= radius; rowOffset++) {
+            const halfWidth = Math.floor(Math.sqrt(radius * radius - rowOffset * rowOffset));
+            ctx.fillRect(centreX - halfWidth, centreY + rowOffset, halfWidth * 2 + 1, 1);
+        }
+        ctx.globalAlpha = SETTINGS.fullAlpha;
+    }
+
+    // Draw the prominent cursor: a dark plate, a breathing bracket box and
+    // the current weapon in the middle. Windup lifts it; the swing drops it.
+    function paintCursor(ctx) {
+        const pulse = motionReduced ? 0
+            : Math.round(Math.sin(playTime * 2 * Math.PI / SETTINGS.cursorPulsePeriodSeconds) * SETTINGS.cursorPulsePixels);
+        const half = SETTINGS.cursorHalfPixels + pulse;
+        const size = half * 2;
+        const left = Math.round(aimX - half);
+        const top = Math.round(aimY - half);
+        paintCursorPlate(ctx, Math.round(aimX), Math.round(aimY), SETTINGS.cursorPlateRadiusPixels);
+        paintCursorCorners(ctx, left, top, size, SETTINGS.cursorArmPixels,
+            SETTINGS.cursorThickPixels, PALETTE.ink, 1, 1);
+        paintCursorCorners(ctx, left, top, size, SETTINGS.cursorArmPixels,
+            SETTINGS.cursorThickPixels, PALETTE.gold, 0, 0);
+        let lift = 0;
+        let drop = 0;
+        if (windupTimer > 0) {
+            const raiseProgress = 1 - windupTimer / SETTINGS.strikeWindupSeconds;
+            lift = Math.round(raiseProgress * SETTINGS.toolWindupLiftPixels);
+        }
+        if (swingTimer > 0) {
+            const swingProgress = 1 - swingTimer / SETTINGS.strikeSwingSeconds;
+            drop = Math.round(Math.sin(swingProgress * Math.PI) * SETTINGS.toolSwingDropPixels);
+        }
+        const bob = motionReduced ? 0
+            : Math.round(Math.sin(playTime * 2 * Math.PI / SETTINGS.cursorPulsePeriodSeconds) * SETTINGS.toolBobPixels);
+        const tool = currentTool();
+        const glyphSize = 13 * SETTINGS.toolGlyphScale;
+        paintToolIcon(ctx, tool.map, Math.round(aimX - glyphSize / 2), Math.round(aimY - glyphSize / 2) + bob - lift + drop,
+            SETTINGS.toolGlyphScale);
+        if (windupTimer > 0 || swingTimer > 0) {
+            paintStrikeRing(ctx);
+        }
+    }
+
+    // Draw the shared area of effect as a pixel-dashed ring.
+    function paintStrikeRing(ctx) {
+        ctx.globalAlpha = SETTINGS.strikeRingAlpha;
+        for (let dashIndex = 0; dashIndex < 24; dashIndex++) {
+            const angle = dashIndex * Math.PI * 2 / 24;
+            const ringX = Math.round(aimX + Math.cos(angle) * SETTINGS.strikeRingRadiusPixels);
+            const ringY = Math.round(aimY + Math.sin(angle) * SETTINGS.strikeRingRadiusPixels);
+            ctx.fillStyle = dashIndex % 2 === 0 ? PALETTE.gold : PALETTE.paper;
+            ctx.fillRect(ringX - 1, ringY - 1, 3, 3);
+        }
+        ctx.globalAlpha = SETTINGS.fullAlpha;
+    }
+
+    // Draw the bandage health at the left and the seven-patch trail at the
+    // right. The trail is the game's only terrain indicator.
     function paintHud(ctx) {
         for (let pipIndex = 0; pipIndex < SETTINGS.hitsToCatchWorm; pipIndex++) {
             const pipX = SETTINGS.healthStartX + pipIndex * SETTINGS.healthSpaceX;
@@ -20404,82 +20423,59 @@ syncSoundUI();
                 ctx.fillRect(pipX, SETTINGS.hudTopY, SETTINGS.healthWidthPixels, SETTINGS.healthHeightPixels);
                 ctx.fillStyle = PALETTE.wormDeep;
                 ctx.fillRect(pipX + SETTINGS.healthStitchInsetPixels, SETTINGS.hudTopY,
-                    1, SETTINGS.healthHeightPixels);
+                    2, SETTINGS.healthHeightPixels);
                 ctx.fillStyle = PALETTE.ink;
-                ctx.fillRect(pipX, SETTINGS.hudTopY, 1, 1);
-                ctx.fillRect(pipX + SETTINGS.healthWidthPixels - 1, SETTINGS.hudTopY, 1, 1);
+                ctx.fillRect(pipX, SETTINGS.hudTopY, 2, 2);
+                ctx.fillRect(pipX + SETTINGS.healthWidthPixels - 2, SETTINGS.hudTopY, 2, 2);
             } else {
                 ctx.fillStyle = PALETTE.ink;
                 ctx.fillRect(pipX, SETTINGS.hudTopY, SETTINGS.healthWidthPixels, SETTINGS.healthHeightPixels);
                 ctx.fillStyle = PALETTE.inkSoft;
-                ctx.fillRect(pipX + 1, SETTINGS.hudTopY + 1,
-                    SETTINGS.healthWidthPixels - 2, SETTINGS.healthHeightPixels - 2);
+                ctx.fillRect(pipX + 2, SETTINGS.hudTopY + 2,
+                    SETTINGS.healthWidthPixels - 4, SETTINGS.healthHeightPixels - 4);
             }
         }
         for (let pipIndex = 0; pipIndex < SETTINGS.fleesToLoseWorm; pipIndex++) {
-            const pipX = SETTINGS.progressStartX + pipIndex * SETTINGS.progressSpaceX;
+            const pipX = SETTINGS.trailStartX + pipIndex * SETTINGS.trailSpaceX;
             if (pipIndex < terrainIndex) {
                 ctx.fillStyle = PALETTE.ink;
-                ctx.fillRect(pipX, SETTINGS.hudTopY, SETTINGS.progressWidthPixels, SETTINGS.progressHeightPixels);
+                ctx.fillRect(pipX, SETTINGS.hudTopY, SETTINGS.trailWidthPixels, SETTINGS.trailHeightPixels);
                 ctx.fillStyle = PALETTE.paper;
-                ctx.fillRect(pipX + 1, SETTINGS.hudTopY + 1, 1, 1);
-                ctx.fillRect(pipX + SETTINGS.progressWidthPixels - 2, SETTINGS.hudTopY + 1, 1, 1);
-                ctx.fillRect(pipX + 1, SETTINGS.hudTopY + SETTINGS.progressHeightPixels - 2, 1, 1);
-                ctx.fillRect(pipX + SETTINGS.progressWidthPixels - 2,
-                    SETTINGS.hudTopY + SETTINGS.progressHeightPixels - 2, 1, 1);
+                ctx.fillRect(pipX + 2, SETTINGS.hudTopY + 2, 2, 2);
+                ctx.fillRect(pipX + SETTINGS.trailWidthPixels - 4, SETTINGS.hudTopY + 2, 2, 2);
+                ctx.fillRect(pipX + 2, SETTINGS.hudTopY + SETTINGS.trailHeightPixels - 4, 2, 2);
+                ctx.fillRect(pipX + SETTINGS.trailWidthPixels - 4,
+                    SETTINGS.hudTopY + SETTINGS.trailHeightPixels - 4, 2, 2);
             } else if (pipIndex === terrainIndex) {
                 ctx.fillStyle = PALETTE.gold;
-                ctx.fillRect(pipX, SETTINGS.hudTopY, SETTINGS.progressWidthPixels, SETTINGS.progressHeightPixels);
+                ctx.fillRect(pipX, SETTINGS.hudTopY, SETTINGS.trailWidthPixels, SETTINGS.trailHeightPixels);
                 ctx.fillStyle = PALETTE.ink;
-                ctx.fillRect(pipX, SETTINGS.hudTopY, 1, 1);
-                ctx.fillRect(pipX + SETTINGS.progressWidthPixels - 1, SETTINGS.hudTopY, 1, 1);
+                ctx.fillRect(pipX, SETTINGS.hudTopY, 2, 2);
+                ctx.fillRect(pipX + SETTINGS.trailWidthPixels - 2, SETTINGS.hudTopY, 2, 2);
             } else {
                 ctx.fillStyle = PALETTE.paper;
-                ctx.fillRect(pipX, SETTINGS.hudTopY, SETTINGS.progressWidthPixels, SETTINGS.progressHeightPixels);
+                ctx.fillRect(pipX, SETTINGS.hudTopY, SETTINGS.trailWidthPixels, SETTINGS.trailHeightPixels);
                 ctx.fillStyle = PALETTE.ink;
-                ctx.fillRect(pipX, SETTINGS.hudTopY, 1, SETTINGS.progressHeightPixels);
-                ctx.fillRect(pipX + SETTINGS.progressWidthPixels - 1, SETTINGS.hudTopY,
-                    1, SETTINGS.progressHeightPixels);
+                ctx.fillRect(pipX, SETTINGS.hudTopY, 2, SETTINGS.trailHeightPixels);
+                ctx.fillRect(pipX + SETTINGS.trailWidthPixels - 2, SETTINGS.hudTopY,
+                    2, SETTINGS.trailHeightPixels);
             }
         }
         ctx.fillStyle = PALETTE.ink;
-        ctx.fillRect(SETTINGS.progressFlagX, SETTINGS.hudTopY, 1, SETTINGS.progressFlagPoleHeightPixels);
+        ctx.fillRect(SETTINGS.trailBeachX, SETTINGS.hudTopY, 2, SETTINGS.trailFlagPoleHeightPixels);
         ctx.fillStyle = PALETTE.gold;
-        ctx.fillRect(SETTINGS.progressFlagX + 1, SETTINGS.hudTopY,
-            SETTINGS.progressFlagWidthPixels, SETTINGS.progressFlagHeightPixels);
-        paintPixelText(ctx, "PATCH " + (terrainIndex + 1) + "/" + SETTINGS.fleesToLoseWorm,
-            SETTINGS.stageSizePixels / 2, SETTINGS.hudLabelY, PALETTE.paper, PALETTE.ink, SETTINGS.hudLabelScale);
-        paintToolBadge(ctx);
-        paintPixelText(ctx, TERRAIN_TABLE[terrainIndex].name,
-            SETTINGS.stageSizePixels / 2, SETTINGS.terrainLabelY, PALETTE.paper, PALETTE.ink, SETTINGS.terrainLabelScale);
-    }
-
-    // Draw the current tool badge and the next tool's name.
-    function paintToolBadge(ctx) {
-        const tool = currentTool();
-        const nextTool = TOOL_TABLE[(toolIndex + 1) % TOOL_TABLE.length];
-        ctx.fillStyle = PALETTE.ink;
-        ctx.fillRect(SETTINGS.toolBadgeX - SETTINGS.toolBadgePadPixels,
-            SETTINGS.toolBadgeY - SETTINGS.toolBadgePadPixels,
-            SETTINGS.toolBadgeSizePixels + SETTINGS.toolBadgePadPixels * 2,
-            SETTINGS.toolBadgeSizePixels + SETTINGS.toolBadgePadPixels * 2);
-        ctx.fillStyle = PALETTE.paper;
-        ctx.fillRect(SETTINGS.toolBadgeX, SETTINGS.toolBadgeY,
-            SETTINGS.toolBadgeSizePixels, SETTINGS.toolBadgeSizePixels);
-        paintToolIcon(ctx, tool.map, SETTINGS.toolBadgeX, SETTINGS.toolBadgeY, SETTINGS.toolBadgeScale);
-        paintPixelText(ctx, tool.label, SETTINGS.toolNameX, SETTINGS.toolNameY, PALETTE.paper, PALETTE.ink, 1);
-        paintPixelText(ctx, "NEXT: " + nextTool.label, SETTINGS.toolNameX, SETTINGS.toolNextY,
-            PALETTE.wormBelly, PALETTE.ink, 1);
+        ctx.fillRect(SETTINGS.trailBeachX + 2, SETTINGS.hudTopY,
+            SETTINGS.trailFlagWidthPixels, SETTINGS.trailFlagHeightPixels);
     }
 
     // Paint the whole chase scene in its depth order.
     function paintPlayScene(ctx) {
-        paintTerrain(ctx);
+        paintTerrain(ctx, terrainIndex);
         paintGateShadow(ctx);
         paintWorm(ctx);
         paintHoleLip(ctx);
         paintEffects(ctx);
-        paintReticle(ctx);
+        paintCursor(ctx);
         paintHud(ctx);
     }
 
@@ -20487,14 +20483,18 @@ syncSoundUI();
 
     // Paint the in-canvas how-to card: name, four lines, blinking prompt.
     function paintHowToCard(ctx) {
-        paintPlayScene(ctx);
+        paintTerrain(ctx, 0);
+        ctx.globalAlpha = 0.22;
         ctx.fillStyle = PALETTE.ink;
-        ctx.fillRect(SETTINGS.cardLeftX - 1, SETTINGS.cardTopY - 1,
-            SETTINGS.cardWidth + 2, SETTINGS.cardHeight + 2);
+        ctx.fillRect(0, 0, SETTINGS.stageSizePixels, SETTINGS.stageSizePixels);
+        ctx.globalAlpha = SETTINGS.fullAlpha;
+        ctx.fillStyle = PALETTE.ink;
+        ctx.fillRect(SETTINGS.cardLeftX - 2, SETTINGS.cardTopY - 2,
+            SETTINGS.cardWidth + 4, SETTINGS.cardHeight + 4);
         paintRoundBlob(ctx, SETTINGS.cardLeftX, SETTINGS.cardTopY,
             SETTINGS.cardWidth, SETTINGS.cardHeight, PALETTE.paper);
-        paintRoundBlob(ctx, SETTINGS.cardLeftX + 1, SETTINGS.cardTopY + 1,
-            SETTINGS.cardWidth - 2, SETTINGS.cardHeight - 2, PALETTE.ink);
+        paintRoundBlob(ctx, SETTINGS.cardLeftX + 2, SETTINGS.cardTopY + 2,
+            SETTINGS.cardWidth - 4, SETTINGS.cardHeight - 4, PALETTE.ink);
         const textCentreX = SETTINGS.cardLeftX + SETTINGS.cardWidth / 2;
         paintPixelText(ctx, SETTINGS.gameName, textCentreX, SETTINGS.cardTitleY,
             PALETTE.gold, null, SETTINGS.cardNameScale);
@@ -20513,57 +20513,71 @@ syncSoundUI();
 
     /* ---------- CUTWORMFUN flee transition (private) ---------- */
 
-    // Paint the input-hidden terrain card that plays after every flee.
+    // Paint the pulsing bolt warning over the old terrain, then wipe the
+    // new terrain down from the top. There is no map card and no text.
     function paintTransition(ctx) {
-        paintTerrain(ctx);
-        ctx.globalAlpha = SETTINGS.transitionDimAlpha;
-        ctx.fillStyle = PALETTE.ink;
+        const oldIndex = Math.max(0, terrainIndex - 1);
+        paintTerrain(ctx, oldIndex);
+        const pulse = 0.5 + 0.5 *
+            Math.sin(stateTime * 2 * Math.PI / SETTINGS.boltPulsePeriodSeconds);
+        ctx.globalAlpha = SETTINGS.boltTintAlpha * pulse;
+        ctx.fillStyle = PALETTE.danger;
         ctx.fillRect(0, 0, SETTINGS.stageSizePixels, SETTINGS.stageSizePixels);
         ctx.globalAlpha = SETTINGS.fullAlpha;
-        let cardAlpha = SETTINGS.fullAlpha;
-        if (!motionReduced) {
-            if (stateTime < SETTINGS.transitionFadeSeconds) {
-                cardAlpha = stateTime / SETTINGS.transitionFadeSeconds;
-            }
-            if (transitionTimer < SETTINGS.transitionFadeSeconds) {
-                cardAlpha = transitionTimer / SETTINGS.transitionFadeSeconds;
+        const ringBeat = (stateTime % SETTINGS.boltPulsePeriodSeconds) / SETTINGS.boltPulsePeriodSeconds;
+        const baseRadius = SETTINGS.boltRingStartPixels +
+            Math.round(ringBeat * SETTINGS.boltRingGrowPixels);
+        for (let ringIndex = 0; ringIndex < 3; ringIndex++) {
+            const ringRadius = baseRadius + ringIndex * 6;
+            for (let dashIndex = 0; dashIndex < 40; dashIndex++) {
+                const angle = dashIndex * Math.PI * 2 / 40;
+                ctx.fillStyle = ringIndex === 1 ? PALETTE.gold : PALETTE.danger;
+                ctx.fillRect(
+                    Math.round(boltSpotX + Math.cos(angle) * ringRadius) - 1,
+                    Math.round(boltSpotY + Math.sin(angle) * ringRadius) - 1, 3, 3);
             }
         }
-        ctx.globalAlpha = cardAlpha;
+        const bubbleCentreX = Math.round(boltSpotX);
+        const bubbleTopY = Math.round(boltSpotY - 52 - pulse * 4);
         ctx.fillStyle = PALETTE.ink;
-        ctx.fillRect(SETTINGS.transitionCardX - 1, SETTINGS.transitionCardY - 1,
-            SETTINGS.transitionCardWidth + 2, SETTINGS.transitionCardHeight + 2);
-        paintRoundBlob(ctx, SETTINGS.transitionCardX, SETTINGS.transitionCardY,
-            SETTINGS.transitionCardWidth, SETTINGS.transitionCardHeight, PALETTE.paper);
-        paintRoundBlob(ctx, SETTINGS.transitionCardX + 1, SETTINGS.transitionCardY + 1,
-            SETTINGS.transitionCardWidth - 2, SETTINGS.transitionCardHeight - 2, PALETTE.ink);
-        const terrain = TERRAIN_TABLE[terrainIndex];
-        const nameScale = terrain.name.length > SETTINGS.transitionLongNameLength
-            ? SETTINGS.transitionLongNameScale : SETTINGS.transitionNameScale;
-        paintPixelText(ctx, terrain.name, SETTINGS.stageSizePixels / 2, SETTINGS.transitionNameY,
-            PALETTE.gold, PALETTE.ink, nameScale);
-        paintPixelText(ctx, "PATCH " + (terrainIndex + 1) + " OF " + SETTINGS.fleesToLoseWorm,
-            SETTINGS.stageSizePixels / 2, SETTINGS.transitionPatchY, PALETTE.paper, null, 1);
-        paintPixelText(ctx, (SETTINGS.fleesToLoseWorm - terrainIndex) + " PATCHES TO THE BEACH",
-            SETTINGS.stageSizePixels / 2, SETTINGS.transitionLeftY, PALETTE.wormBelly, null, 1);
-        for (let pipIndex = 0; pipIndex < SETTINGS.fleesToLoseWorm; pipIndex++) {
-            const pipX = SETTINGS.transitionPipsX + pipIndex * SETTINGS.transitionPipsSpaceX;
-            if (pipIndex < terrainIndex) {
-                ctx.fillStyle = PALETTE.paper;
-            } else if (pipIndex === terrainIndex) {
-                ctx.fillStyle = PALETTE.gold;
-            } else {
-                ctx.fillStyle = PALETTE.inkSoft;
-            }
-            ctx.fillRect(pipX, SETTINGS.transitionPipsY,
-                SETTINGS.transitionPipWidthPixels, SETTINGS.transitionPipHeightPixels);
+        ctx.fillRect(bubbleCentreX - 8, bubbleTopY - 2, 16, 24);
+        ctx.fillStyle = PALETTE.paper;
+        ctx.fillRect(bubbleCentreX - 6, bubbleTopY, 12, 20);
+        ctx.fillStyle = PALETTE.danger;
+        ctx.fillRect(bubbleCentreX - 2, bubbleTopY + 3, 4, 9);
+        ctx.fillRect(bubbleCentreX - 2, bubbleTopY + 14, 4, 4);
+        const blendProgress = Math.max(0, Math.min(1,
+            (stateTime - SETTINGS.boltWarningSeconds) / SETTINGS.terrainBlendSeconds));
+        if (blendProgress > 0) {
+            const wipeY = Math.round(blendProgress * SETTINGS.stageSizePixels);
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(0, 0, SETTINGS.stageSizePixels, wipeY);
+            ctx.clip();
+            paintTerrain(ctx, terrainIndex);
+            ctx.restore();
+            ctx.fillStyle = PALETTE.gold;
+            ctx.fillRect(0, Math.max(0, wipeY - SETTINGS.wipeEdgePixels),
+                SETTINGS.stageSizePixels, SETTINGS.wipeEdgePixels);
         }
-        paintPixels(ctx, CUT_WORM_BODY, WORM_COLORS,
-            SETTINGS.transitionWormX, SETTINGS.transitionWormY, false, SETTINGS.transitionWormScale);
-        ctx.globalAlpha = SETTINGS.fullAlpha;
+        paintHud(ctx);
     }
 
     /* ---------- CUTWORMFUN finales (private) ---------- */
+
+    // Draw the mummified Wormy's closed eyes and happy mouth at a scale.
+    function paintMummyFace(ctx, drawX, drawY, scale) {
+        ctx.fillStyle = PALETTE.ink;
+        ctx.fillRect(drawX + SETTINGS.wormEyeLeftX * scale, drawY + SETTINGS.wormEyeY * scale,
+            SETTINGS.wormEyeSizePixels * scale, scale);
+        ctx.fillRect(drawX + SETTINGS.wormEyeRightX * scale, drawY + SETTINGS.wormEyeY * scale,
+            SETTINGS.wormEyeSizePixels * scale, scale);
+        const mouthX = drawX + (SETTINGS.wormSpriteWidthPixels * scale - SETTINGS.wormMouthWidthPixels * scale) / 2;
+        const mouthY = drawY + SETTINGS.wormMouthY * scale;
+        ctx.fillRect(mouthX, mouthY, SETTINGS.wormMouthWidthPixels * scale, scale);
+        ctx.fillRect(mouthX - scale, mouthY - scale, scale, scale);
+        ctx.fillRect(mouthX + SETTINGS.wormMouthWidthPixels * scale, mouthY - scale, scale, scale);
+    }
 
     // Paint the CAUGHT finale: the mummified Wormy, trophy, plinth and confetti.
     function paintCaughtFinale(ctx) {
@@ -20577,22 +20591,24 @@ syncSoundUI();
             SETTINGS.caughtPlateWidthPixels, SETTINGS.caughtPlateHeightPixels, PALETTE.wood);
         paintPixels(ctx, CUT_WORM_MUMMY, MUMMY_COLORS,
             SETTINGS.caughtWormX, SETTINGS.caughtWormY, false, SETTINGS.caughtWormScale);
+        paintMummyFace(ctx, SETTINGS.caughtWormX, SETTINGS.caughtWormY, SETTINGS.caughtWormScale);
         paintPixels(ctx, CUT_TROPHY, TROPHY_COLORS,
             SETTINGS.caughtTrophyX, SETTINGS.caughtTrophyY, false, SETTINGS.caughtTrophyScale);
         paintConfetti(ctx);
         paintPixelText(ctx, "CAUGHT!", SETTINGS.stageSizePixels / 2, SETTINGS.finaleTitleY,
             PALETTE.gold, PALETTE.ink, SETTINGS.caughtTitleScale);
         paintPixelText(ctx, "SCORE " + score, SETTINGS.stageSizePixels / 2, SETTINGS.caughtScoreY,
-            PALETTE.paper, null, 1);
+            PALETTE.paper, null, 2);
         paintPixelText(ctx, "BEST " + best, SETTINGS.stageSizePixels / 2, SETTINGS.caughtBestY,
-            PALETTE.wormBelly, null, 1);
+            PALETTE.wormBelly, null, 2);
         paintPixelText(ctx, "HITS " + hitCount + "  MISSES " + missCount,
-            SETTINGS.stageSizePixels / 2, SETTINGS.caughtBreakdownY, PALETTE.paper, null, 1);
+            SETTINGS.stageSizePixels / 2, SETTINGS.caughtBreakdownY, PALETTE.paper, null, 2);
         paintPixelText(ctx, "FLEES " + fleeCount, SETTINGS.stageSizePixels / 2, SETTINGS.caughtFleesY,
-            PALETTE.wormBelly, null, 1);
-        if ((stateTime % SETTINGS.promptBlinkSeconds) < SETTINGS.promptBlinkSeconds / 2) {
+            PALETTE.wormBelly, null, 2);
+        if (!endingHoldActive() &&
+                (stateTime % SETTINGS.promptBlinkSeconds) < SETTINGS.promptBlinkSeconds / 2) {
             paintPixelText(ctx, "PRESS R TO PLAY AGAIN", SETTINGS.stageSizePixels / 2,
-                SETTINGS.caughtPromptY, PALETTE.wormBelly, null, 1);
+                SETTINGS.caughtPromptY, PALETTE.wormBelly, null, 2);
         }
     }
 
@@ -20600,9 +20616,9 @@ syncSoundUI();
     function paintConfetti(ctx) {
         for (let confettiIndex = 0; confettiIndex < CONFETTI_SPOTS.length; confettiIndex++) {
             const spot = CONFETTI_SPOTS[confettiIndex];
-            const bob = motionReduced ? 0 : Math.round(Math.sin(stateTime * 2 + confettiIndex) * 2);
+            const bob = motionReduced ? 0 : Math.round(Math.sin(stateTime * 2 + confettiIndex) * 3);
             ctx.fillStyle = PALETTE[spot[2]];
-            ctx.fillRect(spot[0], spot[1] + bob, 1, 2);
+            ctx.fillRect(spot[0], spot[1] + bob, 2, 4);
         }
     }
 
@@ -20618,14 +20634,14 @@ syncSoundUI();
             SETTINGS.escapedCloudTwoX, SETTINGS.escapedCloudTwoY, false, SETTINGS.escapedCloudScale);
         ctx.fillStyle = PALETTE.sea;
         ctx.fillRect(0, SETTINGS.skyBandHeightPixels, SETTINGS.stageSizePixels, SETTINGS.seaBandHeightPixels);
-        const waveShift = motionReduced ? 0 : Math.round(Math.sin(stateTime * 2) * 2);
+        const waveShift = motionReduced ? 0 : Math.round(Math.sin(stateTime * 2) * 4);
         ctx.fillStyle = PALETTE.seaDeep;
         ctx.fillRect(SETTINGS.escapedWaveOneX + waveShift, SETTINGS.escapedWaveOneY,
-            SETTINGS.escapedWaveWidthPixels, 1);
+            SETTINGS.escapedWaveWidthPixels, 2);
         ctx.fillRect(SETTINGS.escapedWaveTwoX - waveShift, SETTINGS.escapedWaveTwoY,
-            SETTINGS.escapedWaveTwoWidthPixels, 1);
+            SETTINGS.escapedWaveTwoWidthPixels, 2);
         ctx.fillRect(SETTINGS.escapedWaveThreeX + waveShift, SETTINGS.escapedWaveThreeY,
-            SETTINGS.escapedWaveThreeWidthPixels, 1);
+            SETTINGS.escapedWaveThreeWidthPixels, 2);
         ctx.fillStyle = PALETTE.sand;
         ctx.fillRect(0, SETTINGS.beachSandStartY, SETTINGS.stageSizePixels,
             SETTINGS.stageSizePixels - SETTINGS.beachSandStartY);
@@ -20641,10 +20657,10 @@ syncSoundUI();
     // Draw the postcard border and the big ESCAPED! headline.
     function paintEscapedFrame(ctx) {
         ctx.fillStyle = PALETTE.paper;
-        ctx.fillRect(0, 0, SETTINGS.stageSizePixels, 1);
-        ctx.fillRect(0, SETTINGS.stageSizePixels - 1, SETTINGS.stageSizePixels, 1);
-        ctx.fillRect(0, 0, 1, SETTINGS.stageSizePixels);
-        ctx.fillRect(SETTINGS.stageSizePixels - 1, 0, 1, SETTINGS.stageSizePixels);
+        ctx.fillRect(0, 0, SETTINGS.stageSizePixels, 2);
+        ctx.fillRect(0, SETTINGS.stageSizePixels - 2, SETTINGS.stageSizePixels, 2);
+        ctx.fillRect(0, 0, 2, SETTINGS.stageSizePixels);
+        ctx.fillRect(SETTINGS.stageSizePixels - 2, 0, 2, SETTINGS.stageSizePixels);
         paintPixelText(ctx, "ESCAPED!", SETTINGS.stageSizePixels / 2, SETTINGS.escapedTitleY,
             PALETTE.gold, PALETTE.ink, SETTINGS.escapedTitleScale);
     }
@@ -20656,18 +20672,19 @@ syncSoundUI();
             SETTINGS.escapedPanelWidthPixels, SETTINGS.escapedPanelHeightPixels);
         ctx.fillStyle = PALETTE.ink;
         ctx.fillRect(SETTINGS.escapedPanelX, SETTINGS.escapedPanelY,
-            SETTINGS.escapedPanelWidthPixels, 1);
+            SETTINGS.escapedPanelWidthPixels, 2);
         paintPixelText(ctx, "SCORE " + score, SETTINGS.escapedScoreX, SETTINGS.escapedScoreY,
-            PALETTE.ink, null, 1);
+            PALETTE.ink, null, 2);
         paintPixelText(ctx, "BEST " + best, SETTINGS.escapedScoreX, SETTINGS.escapedBestY,
-            PALETTE.ink, null, 1);
+            PALETTE.ink, null, 2);
         paintPixelText(ctx, "HITS " + hitCount, SETTINGS.escapedStatX, SETTINGS.escapedHitsY,
-            PALETTE.ink, null, 1);
+            PALETTE.ink, null, 2);
         paintPixelText(ctx, "FLEES " + fleeCount, SETTINGS.escapedStatX, SETTINGS.escapedFleesY,
-            PALETTE.ink, null, 1);
-        if ((stateTime % SETTINGS.promptBlinkSeconds) < SETTINGS.promptBlinkSeconds / 2) {
+            PALETTE.ink, null, 2);
+        if (!endingHoldActive() &&
+                (stateTime % SETTINGS.promptBlinkSeconds) < SETTINGS.promptBlinkSeconds / 2) {
             paintPixelText(ctx, "PRESS R TO PLAY AGAIN", SETTINGS.stageSizePixels / 2,
-                SETTINGS.escapedPromptY, PALETTE.ink, null, 1);
+                SETTINGS.escapedPromptY, PALETTE.ink, null, 2);
         }
     }
 
@@ -20722,6 +20739,25 @@ syncSoundUI();
 
     /* ---------- CUTWORMFUN shelf card preview (private) ---------- */
 
+    // Draw the preview Wormy at a chosen scale, with simple face pixels.
+    function paintPreviewWorm(ctx, drawX, drawY, scale) {
+        paintPixels(ctx, CUT_WORM_BODY, WORM_COLORS, drawX, drawY, false, scale);
+        ctx.fillStyle = PALETTE.ink;
+        ctx.fillRect(drawX + SETTINGS.wormBlushLeftX * scale,
+            drawY + SETTINGS.wormBlushY * scale, scale, scale);
+        ctx.fillRect(drawX + SETTINGS.wormBlushRightX * scale,
+            drawY + SETTINGS.wormBlushY * scale, scale, scale);
+        const eyeY = drawY + SETTINGS.wormEyeY * scale;
+        ctx.fillStyle = PALETTE.paper;
+        ctx.fillRect(drawX + SETTINGS.wormEyeLeftX * scale, eyeY,
+            SETTINGS.wormEyeSizePixels * scale, SETTINGS.wormEyeSizePixels * scale);
+        ctx.fillRect(drawX + SETTINGS.wormEyeRightX * scale, eyeY,
+            SETTINGS.wormEyeSizePixels * scale, SETTINGS.wormEyeSizePixels * scale);
+        ctx.fillStyle = PALETTE.ink;
+        ctx.fillRect(drawX + SETTINGS.wormEyeLeftX * scale + scale, eyeY + scale, scale, scale);
+        ctx.fillRect(drawX + SETTINGS.wormEyeRightX * scale + scale, eyeY + scale, scale, scale);
+    }
+
     // Paint the 200 x 96 shelf card: Wormy in his hole under the grab hand.
     function paintPreview(ctx) {
         ctx.fillStyle = "#6B4A32";
@@ -20738,19 +20774,14 @@ syncSoundUI();
             SETTINGS.previewGrassOneX, SETTINGS.previewGrassOneY, false, SETTINGS.propScale);
         paintPixels(ctx, SCENERY_MAPS.grass, SCENERY_COLORS,
             SETTINGS.previewGrassTwoX, SETTINGS.previewGrassTwoY, false, SETTINGS.propScale);
-        paintRoundBlob(ctx, SETTINGS.previewMoundX, SETTINGS.previewMoundY,
+        paintRoundBlob(ctx, SETTINGS.previewMoundX - SETTINGS.previewMoundWidthPixels / 2, SETTINGS.previewMoundY,
             SETTINGS.previewMoundWidthPixels, SETTINGS.previewMoundHeightPixels, "#6B4A32");
         paintRoundBlob(ctx, SETTINGS.previewMoundX - SETTINGS.holeWidthPixels / 2,
             SETTINGS.previewMoundY - SETTINGS.holeRisePixels,
             SETTINGS.holeWidthPixels, SETTINGS.holeHeightPixels, PALETTE.ink);
-        paintPixels(ctx, CUT_WORM_BODY, WORM_COLORS,
-            SETTINGS.previewWormX, SETTINGS.previewWormY, false, SETTINGS.wormScale);
-        paintBlush(ctx, SETTINGS.previewWormX, SETTINGS.previewWormY);
-        paintBandages(ctx, SETTINGS.previewWormX, SETTINGS.previewWormY, 2);
-        paintWormFace(ctx, SETTINGS.previewWormX, SETTINGS.previewWormY,
-            WORM_STATE.UP, false, false);
-        paintToolIcon(ctx, CUT_GRAB_HAND, SETTINGS.previewToolX, SETTINGS.previewToolY, SETTINGS.toolBadgeScale);
-        paintPixelText(ctx, SETTINGS.gameName, 100, 8, PALETTE.gold, null, 1);
+        paintPreviewWorm(ctx, SETTINGS.previewWormX, SETTINGS.previewWormY, 2);
+        paintToolIcon(ctx, CUT_GRAB_HAND, SETTINGS.previewToolX, SETTINGS.previewToolY, SETTINGS.toolGlyphScale);
+        paintPixelText(ctx, SETTINGS.gameName, 100, 6, PALETTE.gold, null, 1);
     }
 
     /* ---------- CUTWORMFUN chrome sync ---------- */
@@ -20794,7 +20825,7 @@ syncSoundUI();
         terrainIndex = 0;
         windupTimer = 0;
         cooldownTimer = 0;
-        transitionTimer = 0;
+        swingTimer = 0;
         puffList = [];
         sparkList = [];
         aimX = SETTINGS.aimStartX;
@@ -20822,7 +20853,7 @@ syncSoundUI();
         if (!(direction in heldDirections)) {
             return;
         }
-        if (state === STATE.TRANSITION) {
+        if (state === STATE.TRANSITION || state === STATE.CAUGHT || state === STATE.ESCAPED) {
             heldDirections[direction] = false;
             return;
         }
@@ -20896,7 +20927,7 @@ syncSoundUI();
         tagline: "Strike Wormy before he reaches the beach!",
         concept: "Wormy the garden worm pops from a hole, shivers, dives and rises somewhere new. Strike him five times with the cycling scissors, grab hand and punch fist before seven flees carry him across every patch of ground to the beach.",
         actionLabel: "STRIKE",
-        hint: "W A S D or D-pad aims the reticle · SPACE or tap strikes · R skips the card or restarts · ESC shelf",
+        hint: "W A S D or D-pad aims the cursor · SPACE or tap strikes · R skips the card or restarts · ESC shelf",
         previewPaint: paintPreview,
         start, stop, restart, update, paint, onDir, onAction, onStageTap, onAnyKey
     });
