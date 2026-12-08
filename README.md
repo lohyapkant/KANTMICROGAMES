@@ -4,7 +4,7 @@ Thirteen tiny pixel-art games in one HTML file. Open it, pick a game, play a min
 
 Play online: <https://kantmicrogames.lohyapkant.workers.dev/>
 
-**Current build:** `072-20261206` — thirteen games, one file, a private numbered rulebook, a written set of design rules, a design sheet for every game, a capability table for short and long play, device-local saves, an offline shelf-guides panel with one short guide per game and a future multiplayer section, capability-checked concept, review, playtest and prompt forms, a signed design review for CUTWORMFUN, a v2 art and feel pass for CUTWORMFUN (a bigger bandaged Wormy, seven living terrains, hole-to-hole travel, the flee terrain card and storybook finales), a checker that guards the shell, the module boundaries, the named sound cues, the shelf guides, the rulebook, the design cards and the network ban, and one roster that names the models, API-access gateways and tools.
+**Current build:** `073-20261207` — thirteen games, one file, a private numbered rulebook, a written set of design rules, a design sheet for every game, a capability table for short and long play, device-local saves, an offline shelf-guides panel with one short guide per game and a future multiplayer section, capability-checked concept, review, playtest and prompt forms, a signed design review for CUTWORMFUN, the 200 x 200 stage foundation (the legacy games keep their 100 x 100 art at 2x, and every future game revision gets a 5-second ending hold), a checker that guards the shell, the module boundaries, the named sound cues, the shelf guides, the rulebook, the design cards and the network ban, and one roster that names the models, API-access gateways and tools.
 
 ## About this project
 
@@ -90,7 +90,7 @@ One person's dated snapshots from a handful of builds. Not a ranking. Time and u
 
 1. One file — the shelf and every game live inside one `index.html`.
 2. Offline — it works with the internet off: no web fonts, CDNs or downloads.
-3. Tiny stage — a 100 × 100 pixel canvas, scaled up in whole numbers.
+3. Tiny stage — a shared 200 × 200 pixel canvas, scaled up in whole device pixels. Legacy games draw 100 × 100 art at 2x; new games draw 200 × 200 art.
 4. Pixel art — everything in the stage is drawn as pixels; emoji stay outside it.
 5. Simple controls — `W A S D`, arrows and one action button on every device.
 6. One concept — one screen, one verb, one rule short enough to say in a sentence.

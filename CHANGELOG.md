@@ -12,6 +12,15 @@ A short record of every build, newest first. Each entry gives the build ID, the 
 - **Corrected 2026-12-02:** the 054 and 055 entries first said the session exposed no token meter. The OpenCode session does keep per-message token counts; build 055 now records the measured build window. The 054 row is left as written and its reading is not reconstructed.
 
 <!-- NEW ENTRIES: paste the newest short entry on the line below this comment, above the previous newest. Never edit older entries except to add a dated correction line in the header. -->
+## 073-20261207 — 2026-12-07 (the 200 x 200 stage foundation and the ending hold)
+
+Built from prompt: P-073 (`prompts/P-073_stage-foundation.txt`); prompt author Owner, effort High  
+Tool and model: **DeepSeek V4.1 Flash Free** (OpenCode); effort High  
+What changed: shell only; no game module changed. The shared stage canvas is now 200 x 200. `GAME_ART_SIZES` and `artSizeFor` declare each game's art grid: the twelve legacy games keep their 100 x 100 art, painted at 2x through one save/scale/restore path and pixel-identical to 072, while a new or revised game can draw 200 x 200 one to one. `STAGE_MIN_CSS` is 240 and the 600 CSS px cap stays. The shell owns a 5-second ending hold: `holdEnding()` locks gameplay input, shows a visible countdown badge, swallows direction, action, tap, any-key and `R`, and lets ESC leave after a 1-second grace; it resets on open, close and restart. No shipped game calls it in 073; CUTWORMFUN v3 makes the first real call in 074. The checker gains `stage-sizes` and `ending-hold`, the design pins and shell pins move, and the rules, guide, conventions, plan and records state the new stage and hold.  
+Games changed: none. All thirteen modules are byte-identical and stay frozen at their build 072 revisions.  
+Checked: 43 rule checks, check-project.py, both inline scripts and 118 fault cases (0 unexpected) PASS on the mirror and again on the live tree after the one-step swap; readable and node --check clean on the edited shell ranges; all thirteen module hashes unchanged.  
+Not checked: the ending hold's gameplay behaviour (code inspection only in 073; the first real use is 074); the owner playtest; a physical iPhone 16 Pro Max and a computer as the final gates; the live Cloudflare page.  
+Time and usage: not recorded as a build delta (session-spanning; no meter reading was supplied by the owner).  
 ## 072-20261206 — 2026-12-06 (CUTWORMFUN v2, the art and feel pass)
 
 Built from prompt: P-072 (the owner's art-pass handoff, recorded in `prompts/P-072_cutwormfun-art-pass.txt`); prompt author Owner, effort High  

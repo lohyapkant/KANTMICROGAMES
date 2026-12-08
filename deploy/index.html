@@ -6,9 +6,9 @@
   Repository : https://github.com/lohyapkant/KANTMICROGAMES
   Play online: https://kantmicrogames.lohyapkant.workers.dev/
   Hosting    : Cloudflare Workers (https://workers.cloudflare.com/)
-  Current    : build 072-20261206 — CUTWORMFUN v2 art and feel pass: a
-               bigger Wormy, visible bandages, seven living terrains, hole
-               travel, the flee terrain card and storybook finales
+  Current    : build 073-20261207 — the 200 x 200 stage foundation: the
+               twelve legacy games keep their 100 x 100 art at 2x, and every
+               future game revision gets a 5-second ending hold
   Names      : project and on-screen brand KANTMICROGAMES ·
                save keys and the console tag use the KANTMICROGAMES prefix
   Build log  : build 028-20261114, DeepSeek V4.1 Flash Free (OpenCode) — a short
@@ -1197,10 +1197,11 @@
         /* =============== game screen =============== */
 
         /* App shell: the game screen fills the viewport and never scrolls.
-           fitStage() measures #stageBlock's real box and scales the 100x100
-           canvas to fit. Whole-number scales (2-6) are used whenever the box
-           allows at least 200 px; below that threshold a fractional CSS scale
-           (still pixelated, D3) keeps the page scroll-free instead. */
+           fitStage() measures #stageBlock's real box and scales the 200x200
+           canvas to fit. Whole-device-pixel scales are used whenever the
+           largest one gives at least 240 CSS px; below that threshold a
+           fractional CSS scale (still pixelated, D3) keeps the page
+           scroll-free. */
         #gameScreen {
             width: 100%;
             max-width: 1100px;
@@ -1445,6 +1446,29 @@
         }
 
         #pauseOverlay span { font-size: 0.75rem; font-weight: 700; color: var(--ink-soft); letter-spacing: 0.3px; }
+
+        /* The ending hold badge floats over the last frame so the player can
+           see why input is quiet. It never takes a tap. */
+        #endingHold {
+            position: absolute;
+            left: 50%;
+            bottom: 20px;
+            transform: translateX(-50%);
+            z-index: 6;
+            padding: 6px 10px;
+            border-radius: 999px;
+            border: 2px solid var(--outline);
+            background: rgba(255, 253, 248, 0.94);
+            color: var(--ink);
+            font-size: 0.72rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            line-height: 1;
+            white-space: nowrap;
+            pointer-events: none;
+        }
+
+        #endingHold[hidden] { display: none; }
 
         /* ---- direction cluster: one sliding touch surface ---- */
         #dirCluster {
@@ -1894,9 +1918,10 @@
         <main id="arena">
             <section id="stageBlock">
                 <div id="bezel">
-                    <canvas id="stage" width="100" height="100"
+                    <canvas id="stage" width="200" height="200"
                             aria-label="The tiny game stage"></canvas>
                     <div id="pauseOverlay" hidden><strong>PAUSED</strong><span>tap or press a key</span></div>
+                    <div id="endingHold" role="status" aria-live="polite" hidden></div>
                 </div>
                 <p id="msg" role="status" aria-live="polite"></p>
             </section>
@@ -2033,7 +2058,7 @@
 
 const APP = {
     name: "KANTMICROGAMES",
-    fileVersion: "072-20261206",       // build number of THIS one-file app
+    fileVersion: "073-20261207",       // build number of THIS one-file app
     savePrefix: "KANTMICROGAMES."      // best scores live at prefix + GAMEID + ".best"
 };
 
@@ -3645,6 +3670,7 @@ const stageCtx = stageCanvas.getContext("2d");
 const bezelEl = document.getElementById("bezel");
 const gameTopEl = document.querySelector(".gameTop");
 const pauseOverlayEl = document.getElementById("pauseOverlay");
+const endingHoldEl = document.getElementById("endingHold");
 const dirClusterEl = document.getElementById("dirCluster");
 const scoreEl = document.getElementById("scoreVal");
 const bestEl = document.getElementById("bestVal");
@@ -3661,9 +3687,21 @@ const gameIdentityEl = document.getElementById("gameIdentity");
 const controlsRowEl = document.getElementById("controlsRow");
 const actionClusterEl = document.getElementById("actionCluster");
 
-const STAGE_SIZE = 100;
-const STAGE_MIN_WHOLE = 2;      // D3: below 200 px the scale becomes fractional
-const STAGE_CAP_CSS = 600;      // device-pixel cap: floor(600 x dpr / 100)
+const STAGE_CANVAS_SIZE = 200;  // the shared canvas is always 200 x 200
+const STAGE_MIN_CSS = 240;      // below this CSS size, fill the room instead
+const STAGE_CAP_CSS = 600;      // largest CSS size the stage may use
+const MIN_MEASURABLE_ROOM_CSS = 40;   // ignore a layout box too small to measure
+const MIN_STAGE_SCALE = 0.4;          // old small-screen fractional floor
+const STAGE_SIZE_TOLERANCE_CSS = 0.005;  // ignore sub-pixel style churn
+const FRAME_MAX_STEP_SECONDS = 0.25;  // cap catch-up after a hidden-tab stall
+const DEFAULT_ART_SIZE = 100;   // legacy games draw on the old 100 x 100 grid
+const GAME_ART_SIZES = {
+    // A 200-art game names its id here. CUTWORMFUN v3 adds its row in build 074.
+};
+const ENDING_HOLD_SECONDS = 5;                 // every ending holds input this long
+const ENDING_HOLD_ESCAPE_GRACE_SECONDS = 1;    // ESC may leave after this grace
+const ENDING_HOLD_TICK_MS = 100;               // badge countdown refresh rate
+const MILLISECONDS_PER_SECOND = 1000;
 const PORT_ROW_GAP = 10;        // #arena row gap in portrait
 const LAND_COL_GAP = 24;        // #arena column gap in landscape
 const MESSAGE_LINE_H = 24;      // reserved line + gap when #msg has text
@@ -3674,6 +3712,66 @@ let lastScreenSwap = 0;
 /* Cards ignore clicks fired in the short window after a screen swap, so the
    tap that closes a game cannot also open the card that appears underneath. */
 function screenSettled() { return performance.now() - lastScreenSwap > SCREEN_SETTLE_MS; }
+
+/* The ending hold keeps gameplay input quiet after a run ends, so the player
+   sees the ending, score and message before anything can skip them. */
+const ENDING_HOLD = { endsAt: 0, startedAt: 0, timer: 0 };
+
+// Return the art grid a game draws on; legacy games keep the 100 grid at 2x.
+function artSizeFor(gameId) {
+    const declaredSize = GAME_ART_SIZES[gameId];
+    return declaredSize === 200 ? 200 : DEFAULT_ART_SIZE;
+}
+
+// True while an ending is still holding input.
+function endingHoldActive() {
+    return ENDING_HOLD.endsAt > performance.now();
+}
+
+// True once the short ESC grace has passed; gameplay does not use this.
+function endingHoldCanEscape() {
+    if (!endingHoldActive()) return false;
+    const heldMilliseconds = performance.now() - ENDING_HOLD.startedAt;
+    return heldMilliseconds >= ENDING_HOLD_ESCAPE_GRACE_SECONDS * MILLISECONDS_PER_SECOND;
+}
+
+// Stop the hold timer and hide the ending badge.
+function stopEndingHold() {
+    if (ENDING_HOLD.timer) {
+        window.clearInterval(ENDING_HOLD.timer);
+        ENDING_HOLD.timer = 0;
+    }
+    ENDING_HOLD.endsAt = 0;
+    ENDING_HOLD.startedAt = 0;
+    endingHoldEl.hidden = true;
+    endingHoldEl.textContent = "";
+}
+
+// Show the whole seconds left, then hide the badge when the hold finishes.
+function updateEndingHoldBadge() {
+    const millisecondsLeft = ENDING_HOLD.endsAt - performance.now();
+    if (millisecondsLeft <= 0) {
+        stopEndingHold();
+        return;
+    }
+    const secondsLeft = Math.max(1, Math.ceil(millisecondsLeft / MILLISECONDS_PER_SECOND));
+    endingHoldEl.textContent = "ENDING " + secondsLeft;
+}
+
+// Start the mandatory pause at an ending; calling it again while active does
+// nothing, and a request shorter than five seconds is raised to five.
+function holdEnding(seconds) {
+    if (endingHoldActive()) return;
+    const requestedSeconds = Number(seconds) || 0;
+    const durationSeconds = Math.max(ENDING_HOLD_SECONDS, requestedSeconds);
+    releaseAllDirs(ACTIVE.module);
+    const now = performance.now();
+    ENDING_HOLD.startedAt = now;
+    ENDING_HOLD.endsAt = now + durationSeconds * MILLISECONDS_PER_SECOND;
+    endingHoldEl.hidden = false;
+    updateEndingHoldBadge();
+    ENDING_HOLD.timer = window.setInterval(updateEndingHoldBadge, ENDING_HOLD_TICK_MS);
+}
 
 /* ---------- settings dialog (build 021, shelf only) ---------- */
 
@@ -5394,6 +5492,7 @@ function openGame(gameId) {
     const module2 = GAMES.find(function (game) { return game.id === gameId; });
     if (!module2) return;
     if (ACTIVE.module && ACTIVE.module.id === gameId) return;   // idempotent
+    stopEndingHold();
     saveOpens(gameId, readOpens(gameId) + 1);                   // one per open
     recordOpenDay();                                            // build 024: badge data
     recordPickHit(gameId);
@@ -5432,6 +5531,7 @@ function openGame(gameId) {
 
 function openShelf() {
     if (ACTIVE.module) cuePop();
+    stopEndingHold();
     releaseAllDirs(ACTIVE.module);
     if (ACTIVE.module) ACTIVE.module.stop();
     ACTIVE.module = null;
@@ -5476,35 +5576,37 @@ window.addEventListener("hashchange", routeFromHash);
    #stageBlock for exactly that reason: together they made the stage flip
    between two sizes on every frame at some heights.
 
-   D3 "crisp+" (build 017, cap fixed in build 019): the scale is chosen in
-   DEVICE pixels, so every art pixel covers a whole number of device pixels
-   on any screen density:
-     devicePxPerArtPx = min(floor(roomCssPx x devicePixelRatio / 100),
-                            floor(600 x devicePixelRatio / 100))
-     canvasCssPx      = devicePxPerArtPx x 100 / devicePixelRatio
+   D3 "crisp+" (build 017, cap fixed in build 019, 200 canvas in build 073):
+   the scale is chosen in DEVICE pixels, so every art pixel covers a whole
+   number of device pixels on any screen density:
+     devicePxPerCanvasPx = min(floor(roomCssPx x devicePixelRatio / 200),
+                               floor(600 x devicePixelRatio / 200))
+     canvasCssPx        = devicePxPerCanvasPx x 200 / devicePixelRatio
    The 600 CSS px ceiling is applied in whole device pixels, so 125%, 175%
-   and 225% display scales stay whole too. At DPR 1 this is the old
-   whole-number scale. Under 2x the old fractional fallback keeps the page
-   scroll-free. */
+   and 225% display scales stay whole too. If the largest whole scale would
+   make the stage smaller than 240 CSS px, the stage fills the room instead,
+   which keeps old, narrow phones scroll-free. */
 
 function stageScaleFromBox(boxW, boxH) {
-    if (boxW < 40 || boxH < 40) return 0;
+    if (boxW < MIN_MEASURABLE_ROOM_CSS || boxH < MIN_MEASURABLE_ROOM_CSS) return 0;
     const dpr = window.devicePixelRatio || 1;
     const room = Math.min(boxW, boxH);
     const devicePx = Math.min(
-        Math.floor(room * dpr / STAGE_SIZE),
-        Math.floor(STAGE_CAP_CSS * dpr / STAGE_SIZE)
+        Math.floor(room * dpr / STAGE_CANVAS_SIZE),
+        Math.floor(STAGE_CAP_CSS * dpr / STAGE_CANVAS_SIZE)
     );
-    const cssScale = devicePx / dpr;               // css px per art pixel
-    if (cssScale >= STAGE_MIN_WHOLE) return cssScale;
-    return Math.max(0.4, room / STAGE_SIZE);
+    const cssScale = devicePx / dpr;               // css px per canvas pixel
+    const stageCss = cssScale * STAGE_CANVAS_SIZE;
+    if (stageCss >= STAGE_MIN_CSS) return cssScale;
+    return Math.max(MIN_STAGE_SCALE, room / STAGE_CANVAS_SIZE);
 }
 
+// Pick the largest stage that fits the measured room, then write its CSS size.
 function fitStage() {
     if (gameScreenEl.hidden) return;
     const viewW = gameScreenEl.clientWidth;
     const viewH = gameScreenEl.clientHeight;
-    if (viewW < 40 || viewH < 40) return;
+    if (viewW < MIN_MEASURABLE_ROOM_CSS || viewH < MIN_MEASURABLE_ROOM_CSS) return;
 
     const topStyle = window.getComputedStyle(gameTopEl);
     const topH = gameTopEl.offsetHeight + (parseFloat(topStyle.marginBottom) || 0);
@@ -5541,14 +5643,14 @@ function fitStage() {
     else layout = window.innerWidth >= window.innerHeight ? "land" : "port";
     if (bodyEl.dataset.layout !== layout) bodyEl.dataset.layout = layout;
 
-    const scale = Math.max(0.4, layout === "land" ? landscapeScale : portraitScale);
-    const cssSize = STAGE_SIZE * scale;
+    const scale = Math.max(MIN_STAGE_SCALE, layout === "land" ? landscapeScale : portraitScale);
+    const cssSize = STAGE_CANVAS_SIZE * scale;
     /* Never write a size that is already current: a no-op style write still
        dirties layout and can wake observers. */
     const currentW = parseFloat(stageCanvas.style.width);
     const currentH = parseFloat(stageCanvas.style.height);
-    if (!(Math.abs(currentW - cssSize) < 0.005)) stageCanvas.style.width = cssSize + "px";
-    if (!(Math.abs(currentH - cssSize) < 0.005)) stageCanvas.style.height = cssSize + "px";
+    if (!(Math.abs(currentW - cssSize) < STAGE_SIZE_TOLERANCE_CSS)) stageCanvas.style.width = cssSize + "px";
+    if (!(Math.abs(currentH - cssSize) < STAGE_SIZE_TOLERANCE_CSS)) stageCanvas.style.height = cssSize + "px";
 
     /* Build 028: after the new size is written, decide whether the identity
        line fits below the controls. Nothing here changes the size above. */
@@ -5556,6 +5658,7 @@ function fitStage() {
 }
 
 let fitScheduled = false;
+// Coalesce resize events into one fit on the next animation frame.
 function scheduleFit() {
     if (fitScheduled) return;
     fitScheduled = true;
@@ -5574,15 +5677,31 @@ if (window.visualViewport) window.visualViewport.addEventListener("resize", sche
 
 const FRAME = { lastTime: performance.now() };
 
+// Clear the shared 200 canvas, then draw the open game on its own art grid:
+// a legacy 100-art game covers 2x2 canvas pixels per art pixel, while a
+// 200-art game draws one to one.
+function paintActiveGame() {
+    stageCtx.clearRect(0, 0, stageCanvas.width, stageCanvas.height);
+    const artSize = artSizeFor(ACTIVE.module.id);
+    const artScale = STAGE_CANVAS_SIZE / artSize;
+    stageCtx.save();
+    if (artScale !== 1) stageCtx.scale(artScale, artScale);
+    try {
+        ACTIVE.module.paint(stageCtx);
+    } finally {
+        stageCtx.restore();
+    }
+}
+
+// The shared loop: tick and repaint only the open game.
 function frame(now) {
-    let dt = (now - FRAME.lastTime) / 1000;
+    let dt = (now - FRAME.lastTime) / MILLISECONDS_PER_SECOND;
     FRAME.lastTime = now;
-    if (dt > 0.25) dt = 0.25;
+    if (dt > FRAME_MAX_STEP_SECONDS) dt = FRAME_MAX_STEP_SECONDS;
     if (ACTIVE.module && !ACTIVE.paused) {
         try {
             ACTIVE.module.update(dt);
-            stageCtx.clearRect(0, 0, stageCanvas.width, stageCanvas.height);
-            ACTIVE.module.paint(stageCtx);
+            paintActiveGame();
         } catch (error) {
             /* A broken game must never kill the shared loop, the shelf or the
                other games. Report once per open, keep the app alive. */
@@ -5690,21 +5809,32 @@ window.addEventListener("keydown", function (event) {
        modified key. (Ctrl+S, Cmd+D, Alt+Left and friends must reach the OS.) */
     if (event.ctrlKey || event.metaKey || event.altKey) return;
 
+    const code = event.code;
+    /* During the ending hold every gameplay key is swallowed, not queued.
+       ESC may leave only after the one-second grace. */
+    if (endingHoldActive()) {
+        if (code === "Escape") {
+            if (endingHoldCanEscape()) openShelf();
+            return;
+        }
+        if (code === "Space" || code.indexOf("Arrow") === 0) event.preventDefault();
+        return;
+    }
+
     if (ACTIVE.paused) {
-        if (event.code === "Escape") { openShelf(); return; }
-        if (event.code === "Space" || event.code.indexOf("Arrow") === 0) event.preventDefault();
+        if (code === "Escape") { openShelf(); return; }
+        if (code === "Space" || code.indexOf("Arrow") === 0) event.preventDefault();
         resumeFromUserInput();     // swallowed: no dash/poke from the resume key
         return;
     }
 
-    const code = event.code;
     if (code === "Space" || code.indexOf("Arrow") === 0) event.preventDefault();
     if (event.repeat) return;
     const dir = DIR_KEYS[code];
     if (dir) { ACTIVE.module.onDir(dir, true); pressPadVisual(dir, true); return; }
     if (code === "Space") { cueBlip(); ACTIVE.module.onAction(); return; }
     if (code === "Escape") { openShelf(); return; }
-    if (code === "KeyR") { cueBoop(); markRunBoundary(); ACTIVE.module.restart(); scheduleFit(); return; }
+    if (code === "KeyR") { cueBoop(); markRunBoundary(); stopEndingHold(); ACTIVE.module.restart(); scheduleFit(); return; }
     if (isNonAnyKey(code)) return;
     if (typeof ACTIVE.module.onAnyKey === "function") ACTIVE.module.onAnyKey();
 });
@@ -5808,6 +5938,7 @@ function setPointerDir(pointerId, dir) {
 dirClusterEl.addEventListener("pointerdown", function (event) {
     event.preventDefault();
     if (event.pointerType === "mouse" && event.button !== 0) return;
+    if (endingHoldActive()) return;
     if (ACTIVE.paused) { resumeFromUserInput(); return; }
     const dir = dirAtPoint(event.clientX, event.clientY);
     if (!dir) return;
@@ -5832,6 +5963,7 @@ dirClusterEl.addEventListener("contextmenu", function (event) { event.preventDef
     const down = function (event) {
         event.preventDefault();
         if (event.pointerType === "mouse" && event.button !== 0) return;
+        if (endingHoldActive()) return;
         dashBtnEl.classList.add("press");
         if (dashBtnEl.setPointerCapture) {
             try { dashBtnEl.setPointerCapture(event.pointerId); } catch (error) { /* fine */ }
@@ -5854,6 +5986,7 @@ let stagePress = null;
 stageCanvas.addEventListener("pointerdown", function (event) {
     event.preventDefault();
     if (event.pointerType === "mouse" && event.button !== 0) return;
+    if (endingHoldActive()) return;
     stagePress = { id: event.pointerId, x: event.clientX, y: event.clientY, at: performance.now() };
     if (stageCanvas.setPointerCapture) {
         try { stageCanvas.setPointerCapture(event.pointerId); } catch (error) { /* fine */ }
@@ -5865,6 +5998,7 @@ stageCanvas.addEventListener("pointerup", function (event) {
     const quick = performance.now() - stagePress.at < 700;
     stagePress = null;
     if (moved > 12 || !quick) return;
+    if (endingHoldActive()) return;   // a tap that began before the hold is swallowed too
     if (ACTIVE.paused) { resumeFromUserInput(); return; }
     cueBlip();
     if (ACTIVE.module) ACTIVE.module.onStageTap();
@@ -5888,13 +6022,16 @@ pauseOverlayEl.addEventListener("pointerdown", function (event) {
    cards use: the tap that opens or closes a game cannot fire them. */
 shelfBtnEl.addEventListener("click", function () {
     if (!screenSettled()) return;
+    if (endingHoldActive() && !endingHoldCanEscape()) return;
     openShelf();
 });
 restartBtnEl.addEventListener("click", function () {
     if (!screenSettled() || !ACTIVE.module) return;
+    if (endingHoldActive()) return;
     resumeFromUserInput();
     cueBoop();
     markRunBoundary();
+    stopEndingHold();
     ACTIVE.module.restart();
     scheduleFit();
 });
