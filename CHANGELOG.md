@@ -13,6 +13,15 @@ A short record of every build, newest first. Each entry gives the build ID, the 
 - **Corrected 2026-12-02:** the 054 and 055 entries first said the session exposed no token meter. The OpenCode session does keep per-message token counts; build 055 now records the measured build window. The 054 row is left as written and its reading is not reconstructed.
 
 <!-- NEW ENTRIES: paste the newest short entry on the line below this comment, above the previous newest. Never edit older entries except to add a dated correction line in the header. -->
+## 076-20261210 — 2026-12-10 (CUTWORMFUN v5: the chase loop, fixed wide holes and revised art)
+
+Built from prompt: P-076 (`prompts/P-076_cutwormfun-v5-chase-loop.txt`); prompt author Owner, effort High  
+Tool and model: **DeepSeek V4.1 Flash Free** (OpenCode); effort High  
+What changed: CUTWORMFUN v5 only, from the owner's 075 playtest. The chase now runs seven fields, seven hits and seven mistakes: a hit clears the field and plays `GOT HIM! / HE BOLTS TO THE / NEXT FIELD!` before the wipe, while a whiff or a timed-out ring costs one heart and dives him to a far hole in the same field. Each appearance allows one swing. The shiver tell is gone and a shrinking gold dive ring is the timing cue; Wormy's face still follows the cursor cosmetically. Every field now has five fixed, hand-placed, widely spread holes with no jitter, and a dive must land at least 75 pixels from the old hole and as far from the cursor as possible, with the route, bump and destination ring pointing at the exact hole he rises from. The HUD shows seven hearts as the mistakes left, the field name and the journey from `7 FIELDS TO THE BEACH` to `1 FIELD TO THE BEACH`. The scissors are redrawn as mirrored straight blades with a slight opening, steel bevel, gold loops and a rivet; both hands are bare pale peach with no cuff. WORMY ESCAPED! flashes gold and cream over a slimmer bubbling drink with a liquid surface, ice, citrus and a straw; WORMY CAUGHT! reads ALIVE AND PATCHED over a left-facing side-profile Wormy resting on the trophy mount, with the IV bag, bubbles, tube, stand and animated EKG kept. The card, HTML message line, design sheet, shelf guide and records all move to v5; the twelve legacy modules stay byte-identical.  
+Games changed: CUTWORMFUN v5 (076-20261210, `9376f5eefda52274`).  
+Checked: 43 rule checks, check-project.py, both inline scripts and 118 fault cases (0 unexpected) PASS on the refreshed mirror and again on the live tree after the one-step swap; node --check clean; the legacy module hashes unchanged and CUTWORMFUN recorded at v5.  
+Not checked: the owner playtest; a physical iPhone 16 Pro Max and a computer as the final gates; the live Cloudflare page; the real feel of the chase, ring and finales (headless browser probes only).  
+Time and usage: not recorded as a build delta (session-spanning; no meter reading was supplied by the owner).  
 ## 075-20261209 — 2026-12-09 (CUTWORMFUN v4: hearts, field words, a friendlier Wormy and two animated finales)
 
 Built from prompt: P-075 (`prompts/P-075_cutwormfun-v4-art-pass.txt`); prompt author Owner, effort High  

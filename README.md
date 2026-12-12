@@ -4,7 +4,7 @@ Thirteen tiny pixel-art games in one HTML file. Open it, pick a game, play a min
 
 Play online: <https://kantmicrogames.lohyapkant.workers.dev/>
 
-**Current build:** `075-20261209` — thirteen games, one file, a private numbered rulebook, a written set of design rules, a design sheet for every game, a capability table for short and long play, device-local saves, an offline shelf-guides panel with one short guide per game and a future multiplayer section, capability-checked concept, review, playtest and prompt forms, a signed design review for CUTWORMFUN, the 200 x 200 stage with CUTWORMFUN v4 (a dark HUD band with five hearts, the current field name and the journey in plain words, clamped pupils and cursor-read expressions, per-field holes and a readable dodge, clearer open-hand/scissors/fist tools, a concise escape warning, a recovery CAUGHT! scene and an animated beach ESCAPED!; every legacy game keeps its 100 x 100 art at 2x), a checker that guards the shell, the module boundaries, the named sound cues, the shelf guides, the rulebook, the design cards and the network ban, and one roster that names the models, API-access gateways and tools.
+**Current build:** `076-20261210` — thirteen games, one file, a private numbered rulebook, a written set of design rules, a design sheet for every game, a capability table for short and long play, device-local saves, an offline shelf-guides panel with one short guide per game and a future multiplayer section, capability-checked concept, review, playtest and prompt forms, a signed design review for CUTWORMFUN, the 200 x 200 stage with CUTWORMFUN v5 (seven fields, seven hits and seven mistakes, one swing per appearance, a shrinking gold dive ring, fixed widely spread holes, an honest far-hole chase, seven hearts and the journey words, mirrored straight-blade scissors with gold loops, bare pale peach hands, a flashing beach escape and a left-facing side-profile trophy catch; every legacy game keeps its 100 x 100 art at 2x), a checker that guards the shell, the module boundaries, the named sound cues, the shelf guides, the rulebook, the design cards and the network ban, and one roster that names the models, API-access gateways and tools.
 
 ## About this project
 
@@ -30,7 +30,7 @@ A short record of every build is in CHANGELOG.md; the long-form build records ar
 | CHASEKILLKANT | Chase Kant down a warm office corridor and hit him five times with thrown cutlery in sixty seconds, while dodging falling cacti and grabbing delivery boxes. |
 | HESHETHEYIT | Pick HE, SHE, THEY or IT, choose a sky with up/down, then pull a petal per tap; the last petal answers. |
 | SIMONENUTS | Sweep a mallet across an oak table and smash incoming acorns, cracking walnuts and grabbing Simone's secret love nuts while avoiding poison ones. |
-| CUTWORMFUN | Aim the reticle and strike Wormy the garden worm with a cycling trio of tools; strike during his shiver tell, and stop him before his flees reach the beach. |
+| CUTWORMFUN | Aim the reticle and STRIKE Wormy before the gold dive ring closes; a hit sends him to the next field, and seven hits catch him before seven slips let him escape. |
 
 ## How to play
 
