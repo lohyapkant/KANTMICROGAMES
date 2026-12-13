@@ -6,11 +6,11 @@
   Repository : https://github.com/lohyapkant/KANTMICROGAMES
   Play online: https://kantmicrogames.lohyapkant.workers.dev/
   Hosting    : Cloudflare Workers (https://workers.cloudflare.com/)
-  Current    : build 076-20261210 — CUTWORMFUN v5 on the native 200 x 200
-               grid: seven fields, seven hits and seven mistakes, one swing
-               per appearance, a shrinking gold dive ring, fixed wide holes,
-               an honest far-hole chase, seven hearts, and revised tools,
-               escape art and trophy-mount finale
+  Current    : build 077-20261213 — CUTWORMFUN v6 on the native 200 x 200
+               grid: the runaway chase, one field per round, a peek and duck
+               at fixed holes, a round clock, a 1-to-7 field cycle, seven hits
+               and seven slips, a shared ending banner and stats card, and a
+               front-facing caught Wormy on the trophy rack
   Names      : project and on-screen brand KANTMICROGAMES ·
                save keys and the console tag use the KANTMICROGAMES prefix
   Build log  : build 028-20261114, DeepSeek V4.1 Flash Free (OpenCode) — a short
@@ -2060,7 +2060,7 @@
 
 const APP = {
     name: "KANTMICROGAMES",
-    fileVersion: "076-20261210",       // build number of THIS one-file app
+    fileVersion: "077-20261213",       // build number of THIS one-file app
     savePrefix: "KANTMICROGAMES."      // best scores live at prefix + GAMEID + ".best"
 };
 
@@ -2801,7 +2801,7 @@ function paintPandaSnackPreview(ctx) {
    the module's own versionNumber, the build where its content last changed.
    Keep this table in step with plans/game-versions.txt; the check script,
    tests/check-project.py, compares them. */
-const GAME_REVISIONS = { PANDASNACK: { revision: 2, frozen: true }, BOOPEEK: { revision: 3, frozen: true }, DUCKLINE: { revision: 1, frozen: true }, SPROUTUP: { revision: 2, frozen: true }, SLIMEHOP: { revision: 1, frozen: true }, SNAILRACE: { revision: 1, frozen: true }, HUGPARADE: { revision: 3, frozen: true }, CATNAPCATCH: { revision: 2, frozen: true }, PENGUINSLIDE: { revision: 10, frozen: true }, CHASEKILLKANT: { revision: 5, frozen: true }, HESHETHEYIT: { revision: 3, frozen: true }, SIMONENUTS: { revision: 2, frozen: true }, CUTWORMFUN: { revision: 5, frozen: true } };
+const GAME_REVISIONS = { PANDASNACK: { revision: 2, frozen: true }, BOOPEEK: { revision: 3, frozen: true }, DUCKLINE: { revision: 1, frozen: true }, SPROUTUP: { revision: 2, frozen: true }, SLIMEHOP: { revision: 1, frozen: true }, SNAILRACE: { revision: 1, frozen: true }, HUGPARADE: { revision: 3, frozen: true }, CATNAPCATCH: { revision: 2, frozen: true }, PENGUINSLIDE: { revision: 10, frozen: true }, CHASEKILLKANT: { revision: 5, frozen: true }, HESHETHEYIT: { revision: 3, frozen: true }, SIMONENUTS: { revision: 2, frozen: true }, CUTWORMFUN: { revision: 6, frozen: true } };
 
 /* The identity line's sizes, named so the code below has no loose numbers.
    The height is only a fallback: the real height comes from the CSS. */
@@ -3286,12 +3286,12 @@ const SHELF_GUIDES = {
     "CUTWORMFUN": {
         "name": "CUTWORMFUN",
         "action": "STRIKE",
-        "controls": "W A S D or D-pad moves · SPACE or tap strikes · 7 hits catch him · ESC shelf",
-        "run": "about 30-75 seconds (a hopeless all-timeout run is bounded near 45)",
+        "controls": "W A S D or D-pad moves · SPACE or tap strikes · 7 hits catch him, 7 slips free him · ESC shelf",
+        "run": "about 25-60 seconds (a hopeless all-timeout run is bounded near 30)",
         "save": "none",
         "online": "no",
         "players": 1,
-        "short": "CUTWORMFUN is a seven-field garden chase. Move the reticle with WASD, the arrows or the direction pad, then press SPACE, the action pad or tap the stage to STRIKE Wormy when he rises. A gold ring shrinks around him: swing before it closes. Seven hearts at the top left count the mistakes you can still afford. A hit sends him bolting to the next field; a whiff or a timed-out ring costs one heart and he dives to a far hole in the same field. Scissors, grab hand and punch fist strike alike, so only the art changes. Seven hits catch him; seven mistakes let him escape. Tip: watch the gold ring, not his face.",
+        "short": "CUTWORMFUN is a seven-field garden chase. Move the reticle with WASD, the arrows or the direction pad, then press SPACE, the action pad or tap the stage to STRIKE Wormy. He peeks from a hole, holds for one swing, then crouches and dives to another hole while the round's gold ring closes. Seven hearts count the slips you can afford. Hit him before the ring shuts: every hit bolts him to the next field, and the fields cycle through all seven. An empty swing or an expired round is a slip, and seven slips free him onto the beach. Seven hits catch him. Scissors, grab hand and punch fist all strike alike. Tip: lead him, then swing as he settles.",
         "full": null
     }
 };
@@ -18979,30 +18979,34 @@ syncSoundUI();
 
 
 /* ==================================================================
-   PART 5-M — CUTWORMFUN module (content 076-20261210)
+   PART 5-M — CUTWORMFUN module (content 077-20261213)
    PRIVATE to CUTWORMFUN. Shared: the contract, the PART 1 pixel
    helpers, readBest / saveBest, playSoundCue with a registered cue
    name, motionIsReduced, holdEnding / endingHoldActive, and
    msgEl / scoreEl / bestEl. Paint through paint(ctx) only.
    ==================================================================
    HOW THIS GAME WORKS
-   - Wormy the pink garden worm pops out of a soil hole and teases you.
+   - Wormy the pink garden worm is running away through seven fields.
      Move the cursor with W A S D, the arrows or the D-pad, then STRIKE
      with SPACE, the action pad or a stage tap.
    - One verb, STRIKE. The tool cycles by itself on every new field:
      open scissors, the open grab hand and the clenched punch fist. All
      three share one reach, one windup, one cooldown and one area of
      effect; only the artwork and the swing animation differ.
-   - A gold ring closes around Wormy while he is up. That ring is the
-     whole timing cue: strike before it runs out. There is no shiver.
-   - A clean hit clears the field and he bolts to the next one. An
-     empty swing or a ring that runs out costs one heart, and he dives
-     to a far hole in the same field. Each appearance allows one swing.
-   - Seven clean hits catch him; seven mistakes let him escape. The HUD
-     band at the top shows seven hearts, the current field name and the
-     journey in plain words.
-   - Every field after a hit plays a short GOT HIM! bolt plate and a soft
-     wipe into the next terrain. There is no map card.
+   - One field is one round. Wormy peeks, holds for one swing, crouches
+     for a short tell, then ducks and dives to a far hole in the same
+     field. The round's gold ring follows his hole and is the clock:
+     strike before it shuts.
+   - A hit ends the round and bolts him to the next field. A timeout
+     also ends the round and moves him on. A whiff costs a slip but the
+     round stays alive and he dodges to a far hole. Each surfacing
+     allows exactly one swing.
+   - Seven hits catch him; seven slips (whiffs plus timeouts) free him.
+     The HUD shows seven hearts, the field name, and the slips left to
+     the beach. The field cycle runs 1 to 7 and back to 1.
+   - Every round ends with the bolt plate and a soft wipe into the next
+     terrain: GOT HIM! or HE GOT AWAY!, then NEXT FIELD! or, on the
+     wrap, HE DOUBLES BACK / TO THE GARDEN!. There is no map card.
    - Both endings hand the shell a five-second ending hold. The shell
      swallows gameplay input and shows the countdown; ESC may leave
      after one second.
@@ -19015,16 +19019,19 @@ syncSoundUI();
 
     const SETTINGS = {
         gameName: "CUTWORMFUN",
-        versionNumber: "076-20261210",
+        versionNumber: "077-20261213",
         stageSizePixels: 200,                  // the shared square stage, native art
         saveKey: "KANTMICROGAMES.CUTWORMFUN.best", // label only; the shell builds the real key
 
         /* ----- the run's win, lose and score rules ----- */
         hitsToCatchWorm: 7,                    // clean strikes needed to catch Wormy and win
-        mistakesToLoseWorm: 7,                 // empty swings plus timed-out rings before he escapes
+        slipsToEscapeWorm: 7,                  // empty swings plus timed-out rounds before he escapes
         hitScorePoints: 100,                   // points for one strike that lands
         missPenaltyPoints: 20,                 // points lost when a strike hits empty ground
-        fleePenaltyPoints: 30,                 // points lost when the dive ring runs out
+        fleePenaltyPoints: 30,                 // points lost when a round ring runs out
+        missGraceSeconds: 1.45,                // a miss leaves a real chance at the next surfacing
+        missFlashSeconds: 0.90,                // how long the small MISS!/HE DODGED! note stays up
+        travelDistanceEpsilon: 0.01,           // tie window when choosing the farthest dive hole
 
         /* ----- aiming (the cursor you move) ----- */
         aimSpeedPixelsPerSecond: 128,          // cursor speed while a direction is held
@@ -19042,11 +19049,14 @@ syncSoundUI();
         strikeSwingSeconds: 0.16,              // the artwork's follow-through, no gameplay effect
 
         /* ----- Wormy's timing (the gold ring is the only cue) ----- */
-        diveRingBaseSeconds: 3.00,             // ring life on the first field
-        diveRingPerTerrainSeconds: 0.14,       // ring life lost on each later field
-        diveRingFloorSeconds: 2.00,            // ring life never gets shorter than this
+        diveRingBaseSeconds: 2.80,             // round ring life on the first field
+        diveRingPerTerrainSeconds: 0.14,       // round ring life lost on each later field
+        diveRingFloorSeconds: 2.00,            // round ring life never gets shorter than this
         wormStrikeOffsetY: -30,                // strikes are measured at the body centre
         peekDurationSeconds: 0.35,             // nose-out peek before the full pop
+        firstPeekBonusSeconds: 0.18,           // the first peek of a field is a little longer
+        surfaceHoldSeconds: 1.15,              // how long Wormy stays up for one swing
+        duckTellSeconds: 0.28,                 // final crouch tell before he ducks away
         popHiddenSeconds: 0.45,                // short settle before the first peek
         hurtDurationSeconds: 0.30,             // hit flash before the field changes
         sinkSeconds: 0.18,                     // Wormy drops into his hole
@@ -19189,18 +19199,19 @@ syncSoundUI();
         caughtWormY: 80,                       // resting Wormy row
         caughtWormScale: 3,                    // resting Wormy scale
         caughtIvPoleX: 24,                     // metal IV stand column
-        caughtIvPoleTopY: 14,                  // pole starts above the stage
+        caughtIvPoleTopY: 38,                  // pole starts just under the banner
         caughtIvPoleBottomY: 104,              // pole ends below the bag
         caughtIvBagX: 8,                       // IV bag left edge
-        caughtIvBagY: 32,                      // IV bag top edge
+        caughtIvBagY: 40,                      // IV bag top edge
         caughtIvBagWidthPixels: 34,            // IV bag width
         caughtIvBagHeightPixels: 46,           // IV bag height
-        caughtIvFluidY: 54,                    // where the fluid starts in the bag
+        caughtIvFluidY: 62,                    // where the fluid starts in the bag
         caughtIvBubbleCount: 4,                // bubbles rising in the bag
         caughtIvTubeStartX: 40,                // tube leaves the bag here
-        caughtIvTubeStartY: 78,                // tube leaves the bag here
-        caughtIvTubeEndX: 62,                  // tube reaches Wormy here
-        caughtIvTubeEndY: 96,                  // tube reaches Wormy here
+        caughtIvTubeStartY: 86,                // tube leaves the bag here
+        caughtIvTubeCornerY: 112,              // tube drops under the head before it turns
+        caughtIvTubeEndX: 94,                  // tube reaches the resting body here
+        caughtIvTubeEndY: 112,                 // tube reaches the resting body here
         caughtEkgX: 136,                       // monitor left edge
         caughtEkgY: 38,                        // monitor top edge
         caughtEkgWidthPixels: 50,              // monitor width
@@ -19213,26 +19224,44 @@ syncSoundUI();
         caughtPlaqueY: 120,                    // brass nameplate top edge
         caughtPlaqueWidthPixels: 52,           // brass nameplate width
         caughtPlaqueHeightPixels: 9,           // brass nameplate height
-        finaleTitleY: 1,                       // WORMY CAUGHT! headline row
-        caughtTitleScale: 3,                   // WORMY CAUGHT! headline scale
-        caughtSubtitleY: 18,                   // "ALIVE AND PATCHED" row
-        caughtSubtitleScale: 2,                // subtitle scale
-        caughtPanelX: 16,                      // stats panel left edge
-        caughtPanelY: 134,                     // stats panel top edge
-        caughtPanelWidthPixels: 168,           // stats panel width
-        caughtPanelHeightPixels: 58,           // stats panel height
-        caughtScoreY: 138,                     // score row on the caught card
-        caughtBestY: 150,                      // best row on the caught card
-        caughtBreakdownY: 162,                 // hits and misses row
-        caughtFleesY: 174,                     // flees row
-        caughtPromptY: 186,                    // blink prompt row on the caught card
+        caughtRestingHeadX: 50,                // front-facing head left edge
+        caughtRestingHeadY: 74,                // front-facing head top edge
+        caughtRestingHeadWidthPixels: 38,      // front-facing head width
+        caughtRestingHeadHeightPixels: 36,     // front-facing head height
+        caughtRestingEyeOffsetY: 12,           // eye row inside the head
+        caughtRestingEyeSizePixels: 8,         // eye white width and height
+        caughtRestingPupilSizePixels: 3,       // pupil width
+        caughtRestingMouthOffsetY: 25,         // flat mouth row inside the head
+        caughtRestingMouthWidthPixels: 10,     // flat mouth width
+        caughtRestingBlushOffsetY: 20,         // blush row inside the head
+        caughtRestingBlinkPeriodSeconds: 4.0,  // slow blink between glances
+        caughtRestingBlinkHoldSeconds: 0.16,   // blink hold time
+
+        /* ----- the shared ending banner and stats card ----- */
+        endingBannerX: 12,                     // shared ending banner left edge
+        endingBannerY: 2,                      // shared ending banner top edge
+        endingBannerWidthPixels: 176,          // shared ending banner width
+        endingBannerHeightPixels: 34,          // shared ending banner height
+        endingTitleY: 5,                       // shared ending title row
+        endingTitleScale: 2,                   // shared ending title scale
+        endingSubtitleY: 21,                   // shared ending subtitle row
+        endingSubtitleScale: 2,                // shared ending subtitle scale
+        endingCardX: 16,                       // shared stats card left edge
+        endingCardY: 138,                      // shared stats card top edge
+        endingCardWidthPixels: 168,            // shared stats card width
+        endingCardHeightPixels: 60,            // shared stats card height
+        endingScoreY: 142,                     // score row on the shared card
+        endingBestY: 153,                      // best row on the shared card
+        endingBreakdownY: 164,                 // hits and misses row
+        endingFleesY: 175,                     // flees row
+        endingPromptY: 184,                    // blink prompt row on the shared card
 
         /* ----- the ESCAPED beach layout (moving sky, big drink) ----- */
-        escapedWormX: 22,                      // Wormy's spot on the sand
-        escapedWormY: 80,                      // Wormy's row on the sand
-        escapedWormScale: 3,                   // Wormy's scale on the postcard
+        escapedWormX: 24,                      // Wormy's spot on the sand
+        escapedWormY: 88,                      // Wormy's row on the sand
+        escapedWormScale: 2,                   // Wormy's scale on the postcard
         escapedDrinkX: 138,                    // slim tropical drink column
-        escapedDrinkY: 82,                     // slim tropical drink row
+        escapedDrinkY: 74,                     // slim tropical drink row
         escapedDrinkScale: 3,                  // slim tropical drink scale
         escapedDrinkBubbleCount: 6,            // bubbles rising in the juice
         escapedDrinkBubbleMinMapX: 4,          // left edge of the bubble column
@@ -19240,33 +19269,20 @@ syncSoundUI();
         escapedDrinkBubbleTopMapY: 8,          // bubbles pop at the liquid surface
         escapedDrinkBubbleBottomMapY: 15,      // bubbles start near the glass base
         escapedDrinkBubblePeriodSeconds: 2.20, // one bubble's full rise
-        escapedSunX: 166,                      // sun column
-        escapedSunY: 8,                        // sun row
+        escapedSunX: 172,                      // sun column, clear of the banner
+        escapedSunY: 42,                       // sun row, below the shared banner
         escapedSunScale: 3,                    // sun scale
         escapedSunRayInnerPixels: 12,          // sun ray inner radius
         escapedSunRayOuterPixels: 19,          // sun ray outer radius
         escapedSunRayCount: 8,                 // rays around the sun
         escapedSunRaySpeed: 0.55,              // radians per second
         escapedCloudOneX: 24,                  // first cloud start column
-        escapedCloudOneY: 22,                  // first cloud row
+        escapedCloudOneY: 40,                  // first cloud row below the banner
         escapedCloudTwoX: 128,                 // second cloud start column
-        escapedCloudTwoY: 38,                  // second cloud row
+        escapedCloudTwoY: 48,                  // second cloud row below the banner
         escapedCloudScale: 4,                  // cloud scale
         escapedCloudSpeedPixelsPerSecond: 7,   // clouds drift right
         escapedCloudWrapPixels: 248,           // wrap width for the clouds
-        escapedTitleY: 3,                      // WORMY ESCAPED! headline row
-        escapedTitleScale: 2,                  // WORMY ESCAPED! headline scale
-        escapedPanelX: 8,                      // paper info panel left edge
-        escapedPanelY: 154,                    // paper info panel top edge
-        escapedPanelWidthPixels: 184,          // paper info panel width
-        escapedPanelHeightPixels: 42,          // paper info panel height
-        escapedScoreX: 56,                     // score column on the panel
-        escapedScoreY: 158,                    // score row on the panel
-        escapedBestY: 171,                     // best row on the panel
-        escapedStatX: 144,                     // hits and flees column on the panel
-        escapedHitsY: 158,                     // hits row on the panel
-        escapedFleesY: 171,                    // flees row on the panel
-        escapedPromptY: 184,                   // blink prompt row on the panel
         escapedWaveOneX: 0,                    // first wave dash column
         escapedWaveTwoX: 60,                   // second wave dash column
         escapedWaveThreeX: 128,                // third wave dash column
@@ -19851,7 +19867,11 @@ syncSoundUI();
     let wormToY = 100;
     let lastMoundIndex = -1;       // the mound Wormy is on or heading to
     let moundLayouts = [];         // the five fixed holes for each field
-    let diveSeconds = 3.0;         // full life of the current gold ring
+    let roundSeconds = 3.0;        // full life of the round's gold ring
+    let roundTimer = 3.0;          // time left in this field round
+    let roundOutcome = "hit";      // "hit" or "timeout" for the bolt plate
+    let surfaceSwingUsed = false;  // one swing per surfacing or peek
+    let missFlashTimer = 0;        // short MISS!/HE DODGED! overlay after a whiff
     let boltSpotX = 30;            // where the hit bolt warning pulses
     let boltSpotY = 100;
 
@@ -19874,7 +19894,7 @@ syncSoundUI();
     }
 
     // Copy the fixed five-hole layouts. There is no randomness, so the
-    // dotted route, the destination ring and the hole he rises from agree.
+    // dotted route, the bobbing arrow and the hole he rises from agree.
     function buildMoundLayouts() {
         const layouts = [];
         for (let layoutIndex = 0; layoutIndex < MOUND_LAYOUTS.length; layoutIndex++) {
@@ -19895,8 +19915,8 @@ syncSoundUI();
         return moundLayouts[terrainIndex] || MOUND_LAYOUTS[terrainIndex];
     }
 
-    // Empty swings plus timed-out rings: the shared mistake budget.
-    function mistakeCount() {
+    // Empty swings plus expired rounds: the shared slip budget.
+    function slipCount() {
         return missCount + fleeCount;
     }
 
@@ -19921,10 +19941,15 @@ syncSoundUI();
         wormX = currentMounds()[0][0];
         wormY = currentMounds()[0][1];
         lastMoundIndex = -1;
+        surfaceSwingUsed = false;
+        missFlashTimer = 0;
+        roundOutcome = "hit";
+        roundSeconds = diveForTerrain();
+        roundTimer = roundSeconds;
         playTime = 0;
         state = STATE.PLAY;
         stateTime = 0;
-        setTauntMessage("seven hits catch him - seven mistakes let him escape");
+        setTauntMessage("seven hits catch him - seven slips free him");
         syncChrome(true);
     }
 
@@ -19939,8 +19964,8 @@ syncSoundUI();
         stateTime = 0;
         playSoundCue(won ? "FANFARE" : "BLIP");
         setTauntMessage(won
-            ? "wormy is alive, patched up and mounted as a trophy"
-            : "wormy escaped to the beach - he is gone");
+            ? "wormy is alive and mounted on the trophy rack"
+            : "wormy is free and enjoying the sun on the beach");
         syncChrome(true);
         holdEnding();
     }
@@ -20019,10 +20044,11 @@ syncSoundUI();
                 continue;
             }
             const cursorDistance = holeDistance(spots[spotIndex], [aimX, aimY]);
-            if (cursorDistance > farthestCursorDistance + 0.01) {
+            if (cursorDistance > farthestCursorDistance + SETTINGS.travelDistanceEpsilon) {
                 farthestCursorDistance = cursorDistance;
                 candidates = [spotIndex];
-            } else if (Math.abs(cursorDistance - farthestCursorDistance) <= 0.01) {
+            } else if (Math.abs(cursorDistance - farthestCursorDistance) <=
+                SETTINGS.travelDistanceEpsilon) {
                 candidates.push(spotIndex);
             }
         }
@@ -20041,18 +20067,21 @@ syncSoundUI();
         return spots[chosenIndex];
     }
 
-    // Bring Wormy to the surface at a hole far from the cursor.
+    // Bring Wormy to the surface at a hole far from the cursor. A new
+    // surfacing always restores the single swing for this peek.
     function beginAppearance() {
         const spot = pickSpawnMound();
         wormX = spot[0];
         wormY = spot[1];
         wormState = WORM_STATE.PEEK;
-        wormTimer = SETTINGS.peekDurationSeconds;
+        wormTimer = SETTINGS.peekDurationSeconds + SETTINGS.firstPeekBonusSeconds;
+        surfaceSwingUsed = false;
         playSoundCue("POP");
-        setTauntMessage("wormy pops up - strike before the ring runs out");
+        setTauntMessage("wormy pops up - one swing before he ducks");
     }
 
-    // Send Wormy diving to a far hole in the same field.
+    // Send Wormy diving to a far hole in the same field. The round keeps
+    // its clock, so a whiff still leaves him one more surfacing to defend.
     function diveToFarHole(nextMessage) {
         const spot = pickTravelMound();
         wormFromX = wormX;
@@ -20061,29 +20090,51 @@ syncSoundUI();
         wormToY = spot[1];
         wormState = WORM_STATE.SINK;
         wormTimer = SETTINGS.sinkSeconds;
+        surfaceSwingUsed = false;
         spawnPuff(wormX, wormY);
         playSoundCue("BOOP");
         setTauntMessage(nextMessage);
     }
 
-    // A clean hit clears the field: play the GOT HIM plate, wipe, then let
-    // the new terrain pick its own first hole.
-    function advanceToNextField() {
+    // A round ended: remember the outcome for the bolt plate, move to the
+    // next field in the 1 to 7 cycle, and let the transition wipe play.
+    function advanceToNextField(outcome) {
+        roundOutcome = outcome;
         boltSpotX = wormX;
         boltSpotY = wormY;
-        terrainIndex += 1;
+        terrainIndex = (terrainIndex + 1) % TERRAIN_TABLE.length;
         toolIndex = (toolIndex + 1) % TOOL_TABLE.length;
         wormState = WORM_STATE.HIDDEN;
         lastMoundIndex = -1;
+        surfaceSwingUsed = false;
         puffList = [];
         sparkList = [];
         state = STATE.TRANSITION;
         stateTime = 0;
-        setTauntMessage("got him - he bolts to " + TERRAIN_TABLE[terrainIndex].name.toLowerCase());
+        const nextFieldName = TERRAIN_TABLE[terrainIndex].name.toLowerCase();
+        setTauntMessage(outcome === "timeout"
+            ? "he got away - he bolts to " + nextFieldName
+            : "got him - he bolts to " + nextFieldName);
         syncChrome(true);
     }
 
-    // Advance Wormy's little state machine by one fixed step.
+    // The round clock ran out: one slip, one lost round, then the bolt.
+    function timeOutRound() {
+        fleeCount += 1;
+        score = Math.max(0, score - SETTINGS.fleePenaltyPoints);
+        spawnPuff(wormX, wormY);
+        playSoundCue("BLIP");
+        if (slipCount() >= SETTINGS.slipsToEscapeWorm) {
+            finishRun(false);
+            return;
+        }
+        advanceToNextField("timeout");
+        syncChrome(true);
+    }
+
+    // Advance Wormy's little state machine by one fixed step. He holds
+    // for one swing, gives a crouching tell, then dives to a far hole in
+    // the same field and does it again until the round clock runs out.
     function stepWorm(dt) {
         wormTimer -= dt;
         if (wormState === WORM_STATE.HIDDEN) {
@@ -20095,27 +20146,27 @@ syncSoundUI();
         if (wormState === WORM_STATE.PEEK) {
             if (wormTimer <= 0) {
                 wormState = WORM_STATE.UP;
-                diveSeconds = diveForTerrain();
-                wormTimer = diveSeconds;
-                setTauntMessage("strike before the ring runs out");
+                wormTimer = SETTINGS.surfaceHoldSeconds;
+                surfaceSwingUsed = false;
+                setTauntMessage("strike before the round ring shuts");
             }
             return;
         }
         if (wormState === WORM_STATE.UP) {
-            // The ring waits while a swing is being raised: the player
-            // pressed in time, so the windup must not steal the attempt.
+            // The windup never steals an attempt the player already made.
             if (windupTimer > 0) {
                 return;
             }
             if (wormTimer <= 0) {
-                fleeCount += 1;
-                score = Math.max(0, score - SETTINGS.fleePenaltyPoints);
-                if (mistakeCount() >= SETTINGS.mistakesToLoseWorm) {
-                    finishRun(false);
-                    return;
-                }
-                diveToFarHole("too slow - he dives to a far hole");
-                syncChrome(true);
+                wormState = WORM_STATE.DUCK;
+                wormTimer = SETTINGS.duckTellSeconds;
+                setTauntMessage("he is ducking - last chance to strike!");
+            }
+            return;
+        }
+        if (wormState === WORM_STATE.DUCK) {
+            if (wormTimer <= 0) {
+                diveToFarHole("he ducks away - follow the lump!");
             }
             return;
         }
@@ -20139,8 +20190,8 @@ syncSoundUI();
         if (wormState === WORM_STATE.RISE) {
             if (wormTimer <= 0) {
                 wormState = WORM_STATE.UP;
-                diveSeconds = diveForTerrain();
-                wormTimer = diveSeconds;
+                wormTimer = SETTINGS.surfaceHoldSeconds;
+                surfaceSwingUsed = false;
                 setTauntMessage("the ring is closing - strike him");
             }
             return;
@@ -20151,7 +20202,7 @@ syncSoundUI();
                     finishRun(true);
                     return;
                 }
-                advanceToNextField();
+                advanceToNextField("hit");
             }
         }
     }
@@ -20163,6 +20214,9 @@ syncSoundUI();
         }
         state = STATE.PLAY;
         stateTime = 0;
+        roundSeconds = diveForTerrain();
+        roundTimer = roundSeconds;
+        surfaceSwingUsed = false;
         beginAppearance();
         setTauntMessage("field " + (terrainIndex + 1) + " of " + TERRAIN_TABLE.length +
             " - " + (SETTINGS.hitsToCatchWorm - hitCount) + " hits to catch him");
@@ -20172,12 +20226,16 @@ syncSoundUI();
     /* ---------- CUTWORMFUN striking (private) ---------- */
 
     // Register a strike attempt: raise the current tool, then resolve it.
-    // Every tool uses the same reach, windup and cooldown.
+    // Every tool uses the same reach, windup and cooldown, and each
+    // surfacing allows exactly one swing.
     function beginStrike() {
         if (state !== STATE.PLAY) {
             return;
         }
-        if (wormState !== WORM_STATE.UP) {
+        if (wormState !== WORM_STATE.UP && wormState !== WORM_STATE.DUCK) {
+            return;
+        }
+        if (surfaceSwingUsed) {
             return;
         }
         if (windupTimer > 0 || cooldownTimer > 0) {
@@ -20191,9 +20249,13 @@ syncSoundUI();
     function resolveStrike() {
         cooldownTimer = SETTINGS.strikeCooldownSeconds;
         swingTimer = SETTINGS.strikeSwingSeconds;
-        if (wormState !== WORM_STATE.UP) {
+        if (state !== STATE.PLAY) {
             return;
         }
+        if (wormState !== WORM_STATE.UP && wormState !== WORM_STATE.DUCK) {
+            return;
+        }
+        surfaceSwingUsed = true;
         if (reticleWormDistance() <= SETTINGS.strikeReachPixels) {
             hitCount += 1;
             score += SETTINGS.hitScorePoints;
@@ -20210,11 +20272,14 @@ syncSoundUI();
         missCount += 1;
         score = Math.max(0, score - SETTINGS.missPenaltyPoints);
         spawnPuff(aimX, aimY);
-        if (mistakeCount() >= SETTINGS.mistakesToLoseWorm) {
+        missFlashTimer = SETTINGS.missFlashSeconds;
+        roundTimer = Math.max(roundTimer, SETTINGS.missGraceSeconds);
+        if (slipCount() >= SETTINGS.slipsToEscapeWorm) {
+            playSoundCue("BLIP");
             finishRun(false);
             return;
         }
-        diveToFarHole("whiff! he dives to a far hole");
+        diveToFarHole("miss! he dodged the swing and dives away");
         syncChrome(true);
     }
 
@@ -20281,12 +20346,26 @@ syncSoundUI();
             return;
         }
         playTime += dt;
+        missFlashTimer = Math.max(0, missFlashTimer - dt);
         stepReticle(dt);
         if (windupTimer > 0) {
             windupTimer -= dt;
             if (windupTimer <= 0) {
                 windupTimer = 0;
                 resolveStrike();
+            }
+        }
+        if (state !== STATE.PLAY) {
+            return;
+        }
+        // The round clock waits for a raised swing and for the hit flash,
+        // so a strike pressed in time is never stolen by the bell.
+        if (windupTimer <= 0 && wormState !== WORM_STATE.HURT) {
+            roundTimer -= dt;
+            if (roundTimer <= 0) {
+                roundTimer = 0;
+                timeOutRound();
+                return;
             }
         }
         if (swingTimer > 0) {
@@ -20411,17 +20490,17 @@ syncSoundUI();
         return "neutral";
     }
 
-    // Draw the shrinking gold ring that is the whole timing cue. It is
-    // measured against the same clock that ends the appearance, so the
-    // last gold pixel really is the last safe moment.
+    // Draw the shrinking gold ring that is the round's whole timing cue.
+    // It follows the hole Wormy is using and stays visible while he is
+    // underground, so the last gold pixel really is the last safe moment.
     function paintDiveRing(ctx) {
-        if (wormState !== WORM_STATE.UP) {
+        if (state !== STATE.PLAY) {
             return;
         }
-        const life = Math.max(0, Math.min(1, wormTimer / diveSeconds));
+        const life = Math.max(0, Math.min(1, roundTimer / roundSeconds));
         const radius = SETTINGS.wormRingRadiusEndPixels + Math.round(
             (SETTINGS.wormRingRadiusStartPixels - SETTINGS.wormRingRadiusEndPixels) * life);
-        const warning = wormTimer <= SETTINGS.wormRingWarningSeconds;
+        const warning = roundTimer <= SETTINGS.wormRingWarningSeconds;
         const pulse = warning && !motionReduced
             ? 0.70 + 0.30 * Math.sin(stateTime * 2 * Math.PI / SETTINGS.wormRingPulsePeriodSeconds)
             : 1;
@@ -20463,6 +20542,11 @@ syncSoundUI();
             const riseProgress = 1 - Math.max(0, wormTimer) / SETTINGS.riseSeconds;
             drawY += Math.round((1 - riseProgress) * SETTINGS.wormSinkPixels);
         }
+        if (wormState === WORM_STATE.DUCK) {
+            const duckProgress = 1 - Math.max(0, wormTimer) / SETTINGS.duckTellSeconds;
+            drawY += Math.round(duckProgress * 12);
+            drawX += Math.round(Math.sin(stateTime * 42) * 2);
+        }
         ctx.fillStyle = PALETTE.ink;
         ctx.fillRect(wormX - SETTINGS.wormShadowWidthPixels / 2, wormY + SETTINGS.wormShadowYOffset,
             SETTINGS.wormShadowWidthPixels, SETTINGS.wormShadowHeightPixels);
@@ -20488,7 +20572,8 @@ syncSoundUI();
     }
 
     // Draw the honest route from the old hole to the hole Wormy will rise
-    // from: a dotted trail, a pulsing ring and a bobbing arrow. It plays
+    // from: a dotted trail and a bobbing arrow. The round clock keeps the
+    // only ring on the field, so the destination cannot be mistaken for it.
     // during the sink, the underground gap and the rise, so the target
     // never moves once it is shown.
     function paintTravelGuide(ctx) {
@@ -20498,15 +20583,6 @@ syncSoundUI();
             const dotY = Math.round(wormFromY + (wormToY - wormFromY) * dotT) + 7;
             ctx.fillStyle = dotIndex % 2 === 0 ? PALETTE.gold : PALETTE.paper;
             ctx.fillRect(dotX - 1, dotY, 3, 3);
-        }
-        const ringPulse = 0.5 + 0.5 * Math.sin(stateTime * 10);
-        const ringRadius = 16 + Math.round(ringPulse * 3);
-        for (let dashIndex = 0; dashIndex < 18; dashIndex++) {
-            const dashAngle = dashIndex * Math.PI * 2 / 18;
-            ctx.fillStyle = dashIndex % 2 === 0 ? PALETTE.gold : PALETTE.paper;
-            ctx.fillRect(
-                Math.round(wormToX + Math.cos(dashAngle) * ringRadius) - 2,
-                Math.round(wormToY + Math.sin(dashAngle) * ringRadius) - 2, 4, 4);
         }
         const arrowBeat = (stateTime * 6) % 1;
         ctx.fillStyle = PALETTE.gold;
@@ -20779,8 +20855,8 @@ syncSoundUI();
     }
 
     // Draw seven hearts at the left, the field name at the right and the
-    // journey in plain words along the bottom. A spent heart means one
-    // mistake used. A dark band keeps every word legible over the seven
+    // slips left in plain words along the bottom. A spent heart means one
+    // slip used. A dark band keeps every word legible over the seven
     // different skies and grounds. The name follows the terrain index
     // passed in, so a transition can keep the old field named until the
     // wipe reaches the new one.
@@ -20789,8 +20865,8 @@ syncSoundUI();
         ctx.fillStyle = PALETTE.ink;
         ctx.fillRect(0, 0, SETTINGS.stageSizePixels, SETTINGS.hudBandHeightPixels);
         ctx.globalAlpha = SETTINGS.fullAlpha;
-        const heartsLeft = Math.max(0, SETTINGS.mistakesToLoseWorm - mistakeCount());
-        for (let heartIndex = 0; heartIndex < SETTINGS.mistakesToLoseWorm; heartIndex++) {
+        const heartsLeft = Math.max(0, SETTINGS.slipsToEscapeWorm - slipCount());
+        for (let heartIndex = 0; heartIndex < SETTINGS.slipsToEscapeWorm; heartIndex++) {
             const heartX = SETTINGS.heartStartX + heartIndex * SETTINGS.heartSpaceX;
             const colors = heartIndex < heartsLeft ? HEART_COLORS : EMPTY_HEART_COLORS;
             paintPixels(ctx, CUT_HEART, colors, heartX, SETTINGS.heartTopY, false, SETTINGS.heartScale);
@@ -20800,14 +20876,32 @@ syncSoundUI();
         const fieldWidth = pixelTextWidth(fieldName, SETTINGS.fieldLabelScale);
         paintPixelText(ctx, fieldName, SETTINGS.fieldLabelRightX - fieldWidth / 2,
             SETTINGS.fieldLabelY, PALETTE.gold, PALETTE.ink, SETTINGS.fieldLabelScale);
-        const fieldsLeft = Math.max(0, TERRAIN_TABLE.length - terrainIndex);
-        const journeyText = fieldsLeft === 1
-            ? "1 FIELD TO THE BEACH"
-            : fieldsLeft + " FIELDS TO THE BEACH";
+        const slipsLeft = Math.max(0, SETTINGS.slipsToEscapeWorm - slipCount());
+        const journeyText = slipsLeft === 1
+            ? "1 SLIP TO THE BEACH"
+            : slipsLeft + " SLIPS TO THE BEACH";
         paintPixelText(ctx, journeyText, SETTINGS.stageSizePixels / 2,
             SETTINGS.journeyTextY, PALETTE.paper, PALETTE.ink, SETTINGS.journeyTextScale);
         ctx.fillStyle = PALETTE.gold;
         ctx.fillRect(0, SETTINGS.hudBandHeightPixels - 1, SETTINGS.stageSizePixels, 1);
+    }
+
+    // A short, small flash after a whiff: the miss still costs a slip,
+    // but the field stays alive and Wormy dives instead of leaving.
+    function paintMissFlash(ctx) {
+        if (missFlashTimer <= 0) {
+            return;
+        }
+        const alpha = Math.min(1, missFlashTimer / 0.30);
+        ctx.globalAlpha = alpha;
+        paintRoundBlob(ctx, 44, 34, 112, 34, PALETTE.ink);
+        paintRoundBlob(ctx, 46, 36, 108, 30, PALETTE.danger);
+        ctx.globalAlpha = alpha * 0.92;
+        paintPixelText(ctx, "MISS!", SETTINGS.stageSizePixels / 2, 39,
+            PALETTE.paper, null, SETTINGS.journeyTextScale);
+        paintPixelText(ctx, "HE DODGED!", SETTINGS.stageSizePixels / 2, 52,
+            PALETTE.ink, null, SETTINGS.journeyTextScale);
+        ctx.globalAlpha = SETTINGS.fullAlpha;
     }
 
     // Paint the whole chase scene in its depth order.
@@ -20819,6 +20913,7 @@ syncSoundUI();
         paintHoleLip(ctx);
         paintEffects(ctx);
         paintCursor(ctx);
+        paintMissFlash(ctx);
         paintHud(ctx);
     }
 
@@ -20856,10 +20951,16 @@ syncSoundUI();
 
     /* ---------- CUTWORMFUN field-change plate (private) ---------- */
 
-    // Paint the GOT HIM! plate over the cleared field, then wipe the next
-    // terrain down from the top. There is no map card.
+    // Paint the bolt plate over the cleared field, then wipe the next
+    // terrain down from the top. A hit and a timeout share the plate but
+    // not its first line; the field cycle wraps 7 back to 1. There is no
+    // map card.
     function paintTransition(ctx) {
-        const oldIndex = Math.max(0, terrainIndex - 1);
+        const oldIndex = (terrainIndex + TERRAIN_TABLE.length - 1) % TERRAIN_TABLE.length;
+        const wrapBack = terrainIndex === 0;
+        const plateLineOne = roundOutcome === "timeout" ? "HE GOT AWAY!" : "GOT HIM!";
+        const plateLineTwo = wrapBack ? "HE DOUBLES BACK" : "HE BOLTS TO THE";
+        const plateLineThree = wrapBack ? "TO THE GARDEN!" : "NEXT FIELD!";
         paintTerrain(ctx, oldIndex);
         const pulse = 0.5 + 0.5 *
             Math.sin(stateTime * 2 * Math.PI / SETTINGS.boltPulsePeriodSeconds);
@@ -20880,20 +20981,6 @@ syncSoundUI();
                     Math.round(boltSpotY + Math.sin(angle) * ringRadius) - 1, 3, 3);
             }
         }
-        const bubbleLeft = SETTINGS.warningBubbleX - SETTINGS.warningBubbleWidthPixels / 2;
-        const bubbleTop = SETTINGS.warningBubbleY - pulse * 2;
-        ctx.globalAlpha = 0.92;
-        paintRoundBlob(ctx, bubbleLeft - 2, bubbleTop - 2,
-            SETTINGS.warningBubbleWidthPixels + 4, SETTINGS.warningBubbleHeightPixels + 4, PALETTE.gold);
-        paintRoundBlob(ctx, bubbleLeft, bubbleTop,
-            SETTINGS.warningBubbleWidthPixels, SETTINGS.warningBubbleHeightPixels, PALETTE.ink);
-        ctx.globalAlpha = SETTINGS.fullAlpha;
-        paintPixelText(ctx, "GOT HIM!", SETTINGS.warningBubbleX, SETTINGS.warningLineOneY,
-            PALETTE.danger, PALETTE.ink, SETTINGS.warningTextScale);
-        paintPixelText(ctx, "HE BOLTS TO THE", SETTINGS.warningBubbleX, SETTINGS.warningLineTwoY,
-            PALETTE.paper, PALETTE.ink, SETTINGS.warningTextScale);
-        paintPixelText(ctx, "NEXT FIELD!", SETTINGS.warningBubbleX, SETTINGS.warningLineThreeY,
-            PALETTE.gold, PALETTE.ink, SETTINGS.warningTextScale);
         const blendProgress = Math.max(0, Math.min(1,
             (stateTime - SETTINGS.boltWarningSeconds) / SETTINGS.terrainBlendSeconds));
         const hudTerrainIndex = blendProgress > 0 ? terrainIndex : oldIndex;
@@ -20909,10 +20996,141 @@ syncSoundUI();
             ctx.fillRect(0, Math.max(0, wipeY - SETTINGS.wipeEdgePixels),
                 SETTINGS.stageSizePixels, SETTINGS.wipeEdgePixels);
         }
+        // The plate rides above the wipe, so its first line is never cut
+        // in half while the next terrain slides down behind it.
+        const bubbleLeft = SETTINGS.warningBubbleX - SETTINGS.warningBubbleWidthPixels / 2;
+        const bubbleTop = SETTINGS.warningBubbleY - pulse * 2;
+        ctx.globalAlpha = 0.92;
+        paintRoundBlob(ctx, bubbleLeft - 2, bubbleTop - 2,
+            SETTINGS.warningBubbleWidthPixels + 4, SETTINGS.warningBubbleHeightPixels + 4, PALETTE.gold);
+        paintRoundBlob(ctx, bubbleLeft, bubbleTop,
+            SETTINGS.warningBubbleWidthPixels, SETTINGS.warningBubbleHeightPixels, PALETTE.ink);
+        ctx.globalAlpha = SETTINGS.fullAlpha;
+        paintPixelText(ctx, plateLineOne, SETTINGS.warningBubbleX, SETTINGS.warningLineOneY,
+            PALETTE.danger, PALETTE.ink, SETTINGS.warningTextScale);
+        paintPixelText(ctx, plateLineTwo, SETTINGS.warningBubbleX, SETTINGS.warningLineTwoY,
+            PALETTE.paper, PALETTE.ink, SETTINGS.warningTextScale);
+        paintPixelText(ctx, plateLineThree, SETTINGS.warningBubbleX, SETTINGS.warningLineThreeY,
+            PALETTE.gold, PALETTE.ink, SETTINGS.warningTextScale);
         paintHud(ctx, hudTerrainIndex);
     }
 
     /* ---------- CUTWORMFUN finales (private) ---------- */
+
+    /* A wider 4 x 6 title font, private to CUTWORMFUN: the shared 3 x 5
+       font lets W and H collide at ending scale. */
+    const CUT_TITLE_FONT = {
+        A: ["0110", "1001", "1111", "1001", "1001", "1001"],
+        B: ["1110", "1001", "1110", "1001", "1001", "1110"],
+        C: ["0111", "1000", "1000", "1000", "1000", "0111"],
+        D: ["1110", "1001", "1001", "1001", "1001", "1110"],
+        E: ["1111", "1000", "1110", "1000", "1000", "1111"],
+        F: ["1111", "1000", "1110", "1000", "1000", "1000"],
+        G: ["0111", "1000", "1011", "1001", "1001", "0111"],
+        H: ["1001", "1001", "1111", "1001", "1001", "1001"],
+        I: ["1111", "0110", "0110", "0110", "0110", "1111"],
+        J: ["0011", "0001", "0001", "1001", "1001", "0110"],
+        K: ["1001", "1010", "1100", "1100", "1010", "1001"],
+        L: ["1000", "1000", "1000", "1000", "1000", "1111"],
+        M: ["1001", "1111", "1111", "1001", "1001", "1001"],
+        N: ["1001", "1101", "1101", "1011", "1011", "1001"],
+        O: ["0110", "1001", "1001", "1001", "1001", "0110"],
+        P: ["1110", "1001", "1001", "1110", "1000", "1000"],
+        Q: ["0110", "1001", "1001", "1011", "1010", "0111"],
+        R: ["1110", "1001", "1001", "1110", "1010", "1001"],
+        S: ["0111", "1000", "0110", "0001", "0001", "1110"],
+        T: ["1111", "0110", "0110", "0110", "0110", "0110"],
+        U: ["1001", "1001", "1001", "1001", "1001", "0110"],
+        V: ["1001", "1001", "1001", "1001", "0110", "0110"],
+        W: ["1001", "1001", "1001", "1011", "1111", "1001"],
+        X: ["1001", "1001", "0110", "0110", "1001", "1001"],
+        Y: ["1001", "1001", "0110", "0110", "0110", "0110"],
+        Z: ["1111", "0001", "0010", "0100", "1000", "1111"],
+        "!": ["0100", "0100", "0100", "0000", "0100", "0100"],
+        " ": ["0000", "0000", "0000", "0000", "0000", "0000"]
+    };
+
+    const CUT_TITLE_CELL = 5;
+
+    // Measure one line of the private 4 x 6 title font at a given scale.
+    function cutTitleWidth(text, scale) {
+        return (text.length * CUT_TITLE_CELL - 1) * scale;
+    }
+
+    // Paint one centred line of the private 4 x 6 title font, one art pixel
+    // per glyph cell, used only on the two ending titles.
+    function paintCutTitle(ctx, text, centreX, centreY, colorName, scale) {
+        const pixelScale = scale || 1;
+        const width = cutTitleWidth(text, pixelScale);
+        const originX = Math.round(centreX - width / 2);
+        const originY = Math.round(centreY);
+        for (let letterIndex = 0; letterIndex < text.length; letterIndex++) {
+            const glyph = CUT_TITLE_FONT[text[letterIndex]] || CUT_TITLE_FONT["!"];
+            for (let glyphY = 0; glyphY < 6; glyphY++) {
+                for (let glyphX = 0; glyphX < 4; glyphX++) {
+                    if (glyph[glyphY][glyphX] !== "1") {
+                        continue;
+                    }
+                    ctx.fillStyle = colorName;
+                    ctx.fillRect(originX + letterIndex * CUT_TITLE_CELL * pixelScale +
+                        glyphX * pixelScale, originY + glyphY * pixelScale,
+                        pixelScale, pixelScale);
+                }
+            }
+        }
+    }
+
+    // The one ending banner both finales share: dark ink plate, two-pixel
+    // gold frame, a one-pixel cream inner line and no faux text shadows.
+    function paintSharedEndingBanner(ctx, title, subtitle) {
+        const left = SETTINGS.endingBannerX;
+        const top = SETTINGS.endingBannerY;
+        const width = SETTINGS.endingBannerWidthPixels;
+        const height = SETTINGS.endingBannerHeightPixels;
+        ctx.fillStyle = PALETTE.gold;
+        ctx.fillRect(left - 2, top - 2, width + 4, height + 4);
+        ctx.fillStyle = PALETTE.ink;
+        ctx.fillRect(left, top, width, height);
+        ctx.fillStyle = PALETTE.paper;
+        ctx.fillRect(left + 2, top + 2, width - 4, 1);
+        ctx.fillRect(left + 2, top + height - 3, width - 4, 1);
+        ctx.fillRect(left + 2, top + 2, 1, height - 4);
+        ctx.fillRect(left + width - 3, top + 2, 1, height - 4);
+        paintCutTitle(ctx, title, SETTINGS.stageSizePixels / 2,
+            SETTINGS.endingTitleY, PALETTE.gold, SETTINGS.endingTitleScale);
+        paintPixelText(ctx, subtitle, SETTINGS.stageSizePixels / 2,
+            SETTINGS.endingSubtitleY, PALETTE.paper, null, SETTINGS.endingSubtitleScale);
+    }
+
+    // The one cream stats card both finales share, with ink text and the
+    // same rows in the same places.
+    function paintSharedStatsCard(ctx) {
+        const left = SETTINGS.endingCardX;
+        const top = SETTINGS.endingCardY;
+        const width = SETTINGS.endingCardWidthPixels;
+        const height = SETTINGS.endingCardHeightPixels;
+        ctx.fillStyle = PALETTE.ink;
+        ctx.fillRect(left - 2, top - 2, width + 4, height + 4);
+        ctx.fillStyle = PALETTE.paper;
+        ctx.fillRect(left, top, width, height);
+        ctx.fillStyle = PALETTE.ink;
+        ctx.fillRect(left + 2, top + 2, width - 4, 1);
+        ctx.fillRect(left + 2, top + height - 3, width - 4, 1);
+        ctx.fillRect(left + 2, top + 2, 1, height - 4);
+        ctx.fillRect(left + width - 3, top + 2, 1, height - 4);
+        paintPixelText(ctx, "SCORE " + score, SETTINGS.stageSizePixels / 2,
+            SETTINGS.endingScoreY, PALETTE.ink, null, 2);
+        paintPixelText(ctx, "BEST " + best, SETTINGS.stageSizePixels / 2,
+            SETTINGS.endingBestY, PALETTE.ink, null, 2);
+        paintPixelText(ctx, "HITS " + hitCount + "  SLIPS " + slipCount(),
+            SETTINGS.stageSizePixels / 2, SETTINGS.endingBreakdownY,
+            PALETTE.ink, null, 2);
+        if (!endingHoldActive() &&
+                (stateTime % SETTINGS.promptBlinkSeconds) < SETTINGS.promptBlinkSeconds / 2) {
+            paintPixelText(ctx, "PRESS R TO PLAY AGAIN", SETTINGS.stageSizePixels / 2,
+                SETTINGS.endingPromptY, PALETTE.ink, null, 2);
+        }
+    }
 
     // Draw the wooden trophy mount with a lighter lip and a brass plaque.
     function paintCaughtMantle(ctx) {
@@ -20940,23 +21158,95 @@ syncSoundUI();
             SETTINGS.caughtPlaqueY + 2, PALETTE.ink, null, 1);
     }
 
-    // Draw the long resting Wormy as a left-facing side profile: one
-    // closed eye, a small smile and a blush, with the bandage wraps
-    // already stitched into the map.
+    // Draw the long resting body, then the front-facing head turned to
+    // the player at its left end. The head carries the stare: white eyes,
+    // dark pupils that glance around on a slow loop, a flat closed mouth,
+    // blush and a small bandage. Two straps hold the body to the mount.
     function paintRestingWorm(ctx) {
         const scale = SETTINGS.caughtWormScale;
         paintPixels(ctx, CUT_WORM_RESTING, RESTING_COLORS,
             SETTINGS.caughtWormX, SETTINGS.caughtWormY, false, scale);
-        const faceX = SETTINGS.caughtWormX;
-        const faceY = SETTINGS.caughtWormY;
-        ctx.fillStyle = PALETTE.ink;
-        ctx.fillRect(faceX + 3 * scale, faceY + 4 * scale, scale * 4, scale);
-        ctx.fillRect(faceX + 3 * scale, faceY + 8 * scale, scale, scale);
-        ctx.fillRect(faceX + 4 * scale, faceY + 9 * scale, scale * 2, scale);
-        ctx.fillRect(faceX + 6 * scale, faceY + 8 * scale, scale, scale);
+        paintRestingHead(ctx);
+        paintMountStraps(ctx);
+    }
+
+    // Draw the front-facing head at the left end of the resting body: white
+    // eyes with glancing pupils, a slow blink, a flat closed mouth, blush and
+    // a small forehead bandage.
+    function paintRestingHead(ctx) {
+        const left = SETTINGS.caughtRestingHeadX;
+        const top = SETTINGS.caughtRestingHeadY;
+        const width = SETTINGS.caughtRestingHeadWidthPixels;
+        const height = SETTINGS.caughtRestingHeadHeightPixels;
+        paintRoundBlob(ctx, left - 2, top - 2, width + 4, height + 4, PALETTE.ink);
+        paintRoundBlob(ctx, left, top, width, height, PALETTE.wormPink);
+        ctx.fillStyle = PALETTE.wormLight;
+        ctx.fillRect(left + 4, top + 3, width - 8, 2);
+        ctx.fillRect(left + 3, top + 5, width - 6, 1);
+        // The neck bends back into the body with two soft crease rings.
         ctx.fillStyle = PALETTE.wormDeep;
-        ctx.fillRect(faceX + 3 * scale, faceY + 6 * scale, scale, scale);
-        ctx.fillRect(faceX + 7 * scale, faceY + 6 * scale, scale, scale);
+        ctx.fillRect(left + width - 8, top + 16, 2, 12);
+        ctx.fillRect(left + width - 5, top + 18, 1, 8);
+        const blink = ((stateTime + 0.5) % SETTINGS.caughtRestingBlinkPeriodSeconds) <
+            SETTINGS.caughtRestingBlinkHoldSeconds;
+        const glanceIndex = Math.floor(stateTime / 1.35) % 4;
+        const glanceOffsets = [[-2, 0], [0, 0], [2, 0], [0, -2]];
+        const glance = glanceOffsets[glanceIndex];
+        const eyeWidth = SETTINGS.caughtRestingEyeSizePixels;
+        const eyeHeight = eyeWidth;
+        const eyeTop = top + SETTINGS.caughtRestingEyeOffsetY;
+        const pupilSize = SETTINGS.caughtRestingPupilSizePixels;
+        const eyeLefts = [left + 7, left + width - 7 - eyeWidth];
+        for (let eyeIndex = 0; eyeIndex < 2; eyeIndex++) {
+            const eyeLeft = eyeLefts[eyeIndex];
+            ctx.fillStyle = PALETTE.ink;
+            ctx.fillRect(eyeLeft - 1, eyeTop - 1, eyeWidth + 2, eyeHeight + 2);
+            if (blink) {
+                ctx.fillStyle = PALETTE.wormDeep;
+                ctx.fillRect(eyeLeft, eyeTop + 3, eyeWidth, 2);
+            } else {
+                ctx.fillStyle = PALETTE.paper;
+                ctx.fillRect(eyeLeft, eyeTop, eyeWidth, eyeHeight);
+                const pupilX = eyeLeft + Math.floor((eyeWidth - pupilSize) / 2) + glance[0];
+                const pupilY = eyeTop + Math.floor((eyeHeight - pupilSize) / 2) + glance[1];
+                ctx.fillStyle = PALETTE.ink;
+                ctx.fillRect(pupilX, pupilY, pupilSize, pupilSize);
+                ctx.fillStyle = PALETTE.paper;
+                ctx.fillRect(pupilX, pupilY, 1, 1);
+            }
+        }
+        ctx.fillStyle = PALETTE.wormDeep;
+        ctx.fillRect(left + 5, top + SETTINGS.caughtRestingBlushOffsetY, 4, 2);
+        ctx.fillRect(left + width - 9, top + SETTINGS.caughtRestingBlushOffsetY, 4, 2);
+        ctx.fillStyle = PALETTE.ink;
+        const mouthWidth = SETTINGS.caughtRestingMouthWidthPixels;
+        ctx.fillRect(left + Math.round((width - mouthWidth) / 2),
+            top + SETTINGS.caughtRestingMouthOffsetY, mouthWidth, 2);
+        // A small paper bandage on the upper-left of the head.
+        ctx.fillStyle = PALETTE.wormDeep;
+        ctx.fillRect(left + 3, top + 2, 14, 6);
+        ctx.fillStyle = PALETTE.paper;
+        ctx.fillRect(left + 4, top + 3, 12, 4);
+        ctx.fillStyle = PALETTE.wormDeep;
+        ctx.fillRect(left + 6, top + 4, 1, 1);
+        ctx.fillRect(left + 13, top + 5, 1, 1);
+    }
+
+    // Draw the two dark mount straps with gold buckles that hold the body
+    // to the trophy rack.
+    function paintMountStraps(ctx) {
+        const strapLefts = [106, 138];
+        for (let strapIndex = 0; strapIndex < strapLefts.length; strapIndex++) {
+            const strapX = strapLefts[strapIndex];
+            ctx.fillStyle = PALETTE.ink;
+            ctx.fillRect(strapX - 2, 80, 4, 34);
+            ctx.fillStyle = PALETTE.wood;
+            ctx.fillRect(strapX - 1, 80, 2, 34);
+            ctx.fillStyle = PALETTE.gold;
+            ctx.fillRect(strapX - 4, 104, 8, 4);
+            ctx.fillStyle = PALETTE.ink;
+            ctx.fillRect(strapX - 1, 105, 2, 2);
+        }
     }
 
     // Draw the metal IV stand, the transparent drip bag and its feeding tube.
@@ -20995,8 +21285,6 @@ syncSoundUI();
             ctx.fillStyle = PALETTE.ivBubble;
             ctx.fillRect(bubbleX, bubbleY, 2, 2);
         }
-        paintIvTube(ctx, SETTINGS.caughtIvTubeStartX, SETTINGS.caughtIvTubeStartY,
-            SETTINGS.caughtIvTubeEndX, SETTINGS.caughtIvTubeEndY);
         ctx.fillStyle = PALETTE.ink;
         ctx.fillRect(SETTINGS.caughtIvBagX + SETTINGS.caughtIvBagWidthPixels / 2 - 2,
             SETTINGS.caughtIvBagY + SETTINGS.caughtIvBagHeightPixels, 4, 3);
@@ -21052,16 +21340,15 @@ syncSoundUI();
             6, 3);
         ctx.fillRect(SETTINGS.caughtEkgX + SETTINGS.caughtEkgWidthPixels - 14,
             SETTINGS.caughtEkgY + SETTINGS.caughtEkgHeightPixels, 6, 3);
-        paintIvTube(ctx, SETTINGS.caughtEkgTubeStartX, SETTINGS.caughtEkgTubeStartY,
-            SETTINGS.caughtEkgTubeEndX, SETTINGS.caughtEkgTubeEndY);
         const blinkOn = (stateTime % 0.9) < 0.45;
         ctx.fillStyle = blinkOn ? PALETTE.danger : PALETTE.heartEmpty;
         ctx.fillRect(SETTINGS.caughtEkgX + SETTINGS.caughtEkgWidthPixels - 9,
             SETTINGS.caughtEkgY + 5, 4, 4);
     }
 
-    // Paint the CAUGHT recovery scene: Wormy safe on his trophy mount,
-    // with an IV drip and an EKG monitor keeping an eye on him.
+    // Paint the CAUGHT recovery scene: Wormy alive on his trophy mount,
+    // with an IV drip and an EKG monitor keeping an eye on him. Both
+    // endings use the same banner and the same cream stats card.
     function paintCaughtFinale(ctx) {
         ctx.fillStyle = PALETTE.spotDark;
         ctx.fillRect(0, 0, SETTINGS.stageSizePixels, SETTINGS.stageSizePixels);
@@ -21070,29 +21357,16 @@ syncSoundUI();
         paintEkg(ctx);
         paintCaughtMantle(ctx);
         paintRestingWorm(ctx);
-        paintPixelText(ctx, "WORMY CAUGHT!", SETTINGS.stageSizePixels / 2, SETTINGS.finaleTitleY,
-            PALETTE.gold, PALETTE.ink, SETTINGS.caughtTitleScale);
-        paintPixelText(ctx, "ALIVE AND PATCHED", SETTINGS.stageSizePixels / 2, SETTINGS.caughtSubtitleY,
-            PALETTE.paper, PALETTE.ink, SETTINGS.caughtSubtitleScale);
-        ctx.fillStyle = PALETTE.ink;
-        ctx.fillRect(SETTINGS.caughtPanelX, SETTINGS.caughtPanelY,
-            SETTINGS.caughtPanelWidthPixels, SETTINGS.caughtPanelHeightPixels);
-        ctx.fillStyle = PALETTE.gold;
-        ctx.fillRect(SETTINGS.caughtPanelX, SETTINGS.caughtPanelY,
-            SETTINGS.caughtPanelWidthPixels, 1);
-        paintPixelText(ctx, "SCORE " + score, SETTINGS.stageSizePixels / 2, SETTINGS.caughtScoreY,
-            PALETTE.paper, PALETTE.ink, 2);
-        paintPixelText(ctx, "BEST " + best, SETTINGS.stageSizePixels / 2, SETTINGS.caughtBestY,
-            PALETTE.wormBelly, PALETTE.ink, 2);
-        paintPixelText(ctx, "HITS " + hitCount + "  MISSES " + missCount,
-            SETTINGS.stageSizePixels / 2, SETTINGS.caughtBreakdownY, PALETTE.paper, PALETTE.ink, 2);
-        paintPixelText(ctx, "FLEES " + fleeCount, SETTINGS.stageSizePixels / 2, SETTINGS.caughtFleesY,
-            PALETTE.wormBelly, PALETTE.ink, 2);
-        if (!endingHoldActive() &&
-                (stateTime % SETTINGS.promptBlinkSeconds) < SETTINGS.promptBlinkSeconds / 2) {
-            paintPixelText(ctx, "PRESS R TO PLAY AGAIN", SETTINGS.stageSizePixels / 2,
-                SETTINGS.caughtPromptY, PALETTE.paper, PALETTE.ink, 2);
-        }
+        // Draw both medical lines last so they visibly reach the body. The
+        // IV line drops below the head before it turns, keeping the face clear.
+        paintIvTube(ctx, SETTINGS.caughtIvTubeStartX, SETTINGS.caughtIvTubeStartY,
+            SETTINGS.caughtIvTubeStartX, SETTINGS.caughtIvTubeCornerY);
+        paintIvTube(ctx, SETTINGS.caughtIvTubeStartX, SETTINGS.caughtIvTubeCornerY,
+            SETTINGS.caughtIvTubeEndX, SETTINGS.caughtIvTubeEndY);
+        paintIvTube(ctx, SETTINGS.caughtEkgTubeStartX, SETTINGS.caughtEkgTubeStartY,
+            SETTINGS.caughtEkgTubeEndX, SETTINGS.caughtEkgTubeEndY);
+        paintSharedEndingBanner(ctx, "WORMY CAUGHT!", "ALIVE AND ON DISPLAY");
+        paintSharedStatsCard(ctx);
     }
 
     // Paint the ESCAPED finale: a bright beach with moving clouds, turning
@@ -21129,7 +21403,8 @@ syncSoundUI();
         paintDrinkBubbles(ctx);
         paintEscapedWorm(ctx);
         paintEscapedFrame(ctx);
-        paintEscapedPanel(ctx);
+        paintSharedEndingBanner(ctx, "WORMY ESCAPED!", "FREE IN THE SUN");
+        paintSharedStatsCard(ctx);
     }
 
     // Draw eight gold rays that slowly turn around the sun.
@@ -21152,39 +21427,13 @@ syncSoundUI();
         }
     }
 
-    // Draw the postcard border and the big flashing WORMY ESCAPED! headline.
+    // Draw the postcard border. The headline lives in the shared banner.
     function paintEscapedFrame(ctx) {
         ctx.fillStyle = PALETTE.paper;
         ctx.fillRect(0, 0, SETTINGS.stageSizePixels, 2);
         ctx.fillRect(0, SETTINGS.stageSizePixels - 2, SETTINGS.stageSizePixels, 2);
         ctx.fillRect(0, 0, 2, SETTINGS.stageSizePixels);
         ctx.fillRect(SETTINGS.stageSizePixels - 2, 0, 2, SETTINGS.stageSizePixels);
-        const flashOn = (stateTime % 0.90) < 0.45;
-        paintPixelText(ctx, "WORMY ESCAPED!", SETTINGS.stageSizePixels / 2, SETTINGS.escapedTitleY,
-            flashOn ? PALETTE.gold : PALETTE.paper, PALETTE.ink, SETTINGS.escapedTitleScale);
-    }
-
-    // Draw the paper info panel with the score and the replay prompt.
-    function paintEscapedPanel(ctx) {
-        ctx.fillStyle = PALETTE.paper;
-        ctx.fillRect(SETTINGS.escapedPanelX, SETTINGS.escapedPanelY,
-            SETTINGS.escapedPanelWidthPixels, SETTINGS.escapedPanelHeightPixels);
-        ctx.fillStyle = PALETTE.ink;
-        ctx.fillRect(SETTINGS.escapedPanelX, SETTINGS.escapedPanelY,
-            SETTINGS.escapedPanelWidthPixels, 2);
-        paintPixelText(ctx, "SCORE " + score, SETTINGS.escapedScoreX, SETTINGS.escapedScoreY,
-            PALETTE.ink, null, 2);
-        paintPixelText(ctx, "BEST " + best, SETTINGS.escapedScoreX, SETTINGS.escapedBestY,
-            PALETTE.ink, null, 2);
-        paintPixelText(ctx, "HITS " + hitCount, SETTINGS.escapedStatX, SETTINGS.escapedHitsY,
-            PALETTE.ink, null, 2);
-        paintPixelText(ctx, "FLEES " + fleeCount, SETTINGS.escapedStatX, SETTINGS.escapedFleesY,
-            PALETTE.ink, null, 2);
-        if (!endingHoldActive() &&
-                (stateTime % SETTINGS.promptBlinkSeconds) < SETTINGS.promptBlinkSeconds / 2) {
-            paintPixelText(ctx, "PRESS R TO PLAY AGAIN", SETTINGS.stageSizePixels / 2,
-                SETTINGS.escapedPromptY, PALETTE.ink, null, 2);
-        }
     }
 
     // Bubble a few pale spheres up through the juice and stop them at the
@@ -21210,11 +21459,14 @@ syncSoundUI();
         const scale = SETTINGS.escapedWormScale;
         const drawX = SETTINGS.escapedWormX;
         const drawY = SETTINGS.escapedWormY;
-        paintRoundBlob(ctx, drawX - 10, drawY + 62, 68, 10, PALETTE.towel);
+        const towelLeft = drawX - 3 * scale;
+        const towelTop = drawY + 21 * scale;
+        const towelWidth = 23 * scale;
+        paintRoundBlob(ctx, towelLeft, towelTop, towelWidth, 4 * scale, PALETTE.towel);
         ctx.fillStyle = PALETTE.paper;
-        ctx.fillRect(drawX - 10, drawY + 66, 68, 2);
+        ctx.fillRect(towelLeft, towelTop + 2 * scale, towelWidth, scale);
         ctx.fillStyle = PALETTE.danger;
-        ctx.fillRect(drawX - 10, drawY + 64, 68, 1);
+        ctx.fillRect(towelLeft, towelTop + scale, towelWidth, scale);
         paintPixels(ctx, CUT_WORM_BODY, WORM_COLORS, drawX, drawY, false, scale);
         const eyeY = drawY + SETTINGS.wormEyeY * scale;
         const leftLensX = drawX + SETTINGS.wormEyeLeftX * scale - scale * 2;
@@ -21333,7 +21585,7 @@ syncSoundUI();
         }
         let chromeMessage = messageText;
         if (state === STATE.CARD) {
-            chromeMessage = "move the cursor - strike before the gold ring closes - 7 hits catch him";
+            chromeMessage = "move the cursor - strike before the ring shuts - 7 hits catch him, 7 slips free him";
         }
         if (force || messageShown !== chromeMessage) {
             messageShown = chromeMessage;
@@ -21361,6 +21613,11 @@ syncSoundUI();
         aimX = SETTINGS.aimStartX;
         aimY = SETTINGS.aimStartY;
         wormState = WORM_STATE.HIDDEN;
+        surfaceSwingUsed = false;
+        missFlashTimer = 0;
+        roundOutcome = "hit";
+        roundSeconds = SETTINGS.diveRingBaseSeconds;
+        roundTimer = roundSeconds;
         state = STATE.CARD;
         stateTime = 0;
         clearHeldDirections();
@@ -21454,10 +21711,10 @@ syncSoundUI();
         id: SETTINGS.gameName,
         versionNumber: SETTINGS.versionNumber,
         name: "Cut Worm Fun",
-        tagline: "Strike Wormy before the gold ring closes!",
-        concept: "Wormy the garden worm pops from a fixed hole and a gold ring starts closing around him. Strike him before it runs out and he bolts to the next field; miss or let the ring fade and he dives to a far hole in the same field. Seven clean hits catch him; seven mistakes let him escape to the beach. Scissors, grab hand and punch fist all strike alike.",
+        tagline: "Chase Wormy through seven fields!",
+        concept: "Chase Wormy through seven fields. Strike before the gold ring shuts; seven hits catch him, seven slips free him.",
         actionLabel: "STRIKE",
-        hint: "W A S D or D-pad moves · SPACE or tap strikes · 7 hits catch him · ESC shelf",
+        hint: "W A S D or D-pad moves · SPACE or tap strikes · 7 hits catch him, 7 slips free him · ESC shelf",
         previewPaint: paintPreview,
         start, stop, restart, update, paint, onDir, onAction, onStageTap, onAnyKey
     });

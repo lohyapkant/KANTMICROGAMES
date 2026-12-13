@@ -4,7 +4,7 @@ Thirteen tiny pixel-art games in one HTML file. Open it, pick a game, play a min
 
 Play online: <https://kantmicrogames.lohyapkant.workers.dev/>
 
-**Current build:** `076-20261210` — thirteen games, one file, a private numbered rulebook, a written set of design rules, a design sheet for every game, a capability table for short and long play, device-local saves, an offline shelf-guides panel with one short guide per game and a future multiplayer section, capability-checked concept, review, playtest and prompt forms, a signed design review for CUTWORMFUN, the 200 x 200 stage with CUTWORMFUN v5 (seven fields, seven hits and seven mistakes, one swing per appearance, a shrinking gold dive ring, fixed widely spread holes, an honest far-hole chase, seven hearts and the journey words, mirrored straight-blade scissors with gold loops, bare pale peach hands, a flashing beach escape and a left-facing side-profile trophy catch; every legacy game keeps its 100 x 100 art at 2x), a checker that guards the shell, the module boundaries, the named sound cues, the shelf guides, the rulebook, the design cards and the network ban, and one roster that names the models, API-access gateways and tools.
+**Current build:** `077-20261213` — thirteen games, one file, a private numbered rulebook, a written set of design rules, a design sheet for every game, a capability table for short and long play, device-local saves, an offline shelf-guides panel with one short guide per game and a future multiplayer section, capability-checked concept, review, playtest and prompt forms, a signed design review for CUTWORMFUN, the 200 x 200 stage with CUTWORMFUN v6 (one field per round, a peek-and-duck chase at fixed holes, a round ring, the 1-to-7 field cycle, one swing per surfacing, seven hits and seven slips, hearts and slip words, a shared ending banner and cream stats card, a wider title font with no shadows, `FREE IN THE SUN` and `ALIVE AND ON DISPLAY`, and a front-facing caught Wormy with idle glances, a flat mouth, a slow blink, IV, EKG and mount straps; every legacy game keeps its 100 x 100 art at 2x), a checker that guards the shell, the module boundaries, the named sound cues, the shelf guides, the rulebook, the design cards and the network ban, and one roster that names the models, API-access gateways and tools.
 
 ## About this project
 
@@ -30,7 +30,7 @@ A short record of every build is in CHANGELOG.md; the long-form build records ar
 | CHASEKILLKANT | Chase Kant down a warm office corridor and hit him five times with thrown cutlery in sixty seconds, while dodging falling cacti and grabbing delivery boxes. |
 | HESHETHEYIT | Pick HE, SHE, THEY or IT, choose a sky with up/down, then pull a petal per tap; the last petal answers. |
 | SIMONENUTS | Sweep a mallet across an oak table and smash incoming acorns, cracking walnuts and grabbing Simone's secret love nuts while avoiding poison ones. |
-| CUTWORMFUN | Aim the reticle and STRIKE Wormy before the gold dive ring closes; a hit sends him to the next field, and seven hits catch him before seven slips let him escape. |
+| CUTWORMFUN | Chase Wormy through seven fields; strike before the round ring shuts; seven hits catch him, seven slips free him. |
 
 ## How to play
 
