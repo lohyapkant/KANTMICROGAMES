@@ -6,10 +6,10 @@
   Repository : https://github.com/lohyapkant/KANTMICROGAMES
   Play online: https://kantmicrogames.lohyapkant.workers.dev/
   Hosting    : Cloudflare Workers (https://workers.cloudflare.com/)
-  Current    : build 077-20261213 — CUTWORMFUN v6 on the native 200 x 200
-               grid: the runaway chase, one field per round, a peek and duck
-               at fixed holes, a round clock, a 1-to-7 field cycle, seven hits
-               and seven slips, a shared ending banner and stats card, and a
+  Current    : build 078-20261215 — CUTWORMFUN v7 on the native 200 x 200
+               grid: the 5-3-5 runaway chase through Garden, Flowerbed and
+               Glowcap Grove, a per-surfacing gold ring, a two-row bandage and
+               shell HUD, a shared ending banner and stats card, and a
                front-facing caught Wormy on the trophy rack
   Names      : project and on-screen brand KANTMICROGAMES ·
                save keys and the console tag use the KANTMICROGAMES prefix
@@ -2060,7 +2060,7 @@
 
 const APP = {
     name: "KANTMICROGAMES",
-    fileVersion: "077-20261213",       // build number of THIS one-file app
+    fileVersion: "078-20261215",       // build number of THIS one-file app
     savePrefix: "KANTMICROGAMES."      // best scores live at prefix + GAMEID + ".best"
 };
 
@@ -2801,7 +2801,7 @@ function paintPandaSnackPreview(ctx) {
    the module's own versionNumber, the build where its content last changed.
    Keep this table in step with plans/game-versions.txt; the check script,
    tests/check-project.py, compares them. */
-const GAME_REVISIONS = { PANDASNACK: { revision: 2, frozen: true }, BOOPEEK: { revision: 3, frozen: true }, DUCKLINE: { revision: 1, frozen: true }, SPROUTUP: { revision: 2, frozen: true }, SLIMEHOP: { revision: 1, frozen: true }, SNAILRACE: { revision: 1, frozen: true }, HUGPARADE: { revision: 3, frozen: true }, CATNAPCATCH: { revision: 2, frozen: true }, PENGUINSLIDE: { revision: 10, frozen: true }, CHASEKILLKANT: { revision: 5, frozen: true }, HESHETHEYIT: { revision: 3, frozen: true }, SIMONENUTS: { revision: 2, frozen: true }, CUTWORMFUN: { revision: 6, frozen: true } };
+const GAME_REVISIONS = { PANDASNACK: { revision: 2, frozen: true }, BOOPEEK: { revision: 3, frozen: true }, DUCKLINE: { revision: 1, frozen: true }, SPROUTUP: { revision: 2, frozen: true }, SLIMEHOP: { revision: 1, frozen: true }, SNAILRACE: { revision: 1, frozen: true }, HUGPARADE: { revision: 3, frozen: true }, CATNAPCATCH: { revision: 2, frozen: true }, PENGUINSLIDE: { revision: 10, frozen: true }, CHASEKILLKANT: { revision: 5, frozen: true }, HESHETHEYIT: { revision: 3, frozen: true }, SIMONENUTS: { revision: 2, frozen: true }, CUTWORMFUN: { revision: 7, frozen: true } };
 
 /* The identity line's sizes, named so the code below has no loose numbers.
    The height is only a fallback: the real height comes from the CSS. */
@@ -3286,12 +3286,12 @@ const SHELF_GUIDES = {
     "CUTWORMFUN": {
         "name": "CUTWORMFUN",
         "action": "STRIKE",
-        "controls": "W A S D or D-pad moves · SPACE or tap strikes · 7 hits catch him, 7 slips free him · ESC shelf",
-        "run": "about 25-60 seconds (a hopeless all-timeout run is bounded near 30)",
+        "controls": "W A S D or D-pad moves · SPACE or tap strikes · 5 hits catch him, 5 slips and he escapes · ESC shelf",
+        "run": "about 20-45 seconds",
         "save": "none",
         "online": "no",
         "players": 1,
-        "short": "CUTWORMFUN is a seven-field garden chase. Move the reticle with WASD, the arrows or the direction pad, then press SPACE, the action pad or tap the stage to STRIKE Wormy. He peeks from a hole, holds for one swing, then crouches and dives to another hole while the round's gold ring closes. Seven hearts count the slips you can afford. Hit him before the ring shuts: every hit bolts him to the next field, and the fields cycle through all seven. An empty swing or an expired round is a slip, and seven slips free him onto the beach. Seven hits catch him. Scissors, grab hand and punch fist all strike alike. Tip: lead him, then swing as he settles.",
+        "short": "CUTWORMFUN is a three-field garden chase. Move the reticle with WASD, the arrows or the direction pad, then press SPACE, the action pad or tap the stage to STRIKE Wormy. He peeks from a soil hole, holds for one swing, crouches and ducks while a fresh gold ring closes. Five clean hits catch him; the second and fourth bandages bolt him from Garden to Flowerbed to Glowcap Grove. A miss or an expired ring is one slip: he dodges to another hole and the field stays. Five slips and he escapes to the beach. Scissors, grab hand and punch fist all strike alike; swing as he settles.",
         "full": null
     }
 };
@@ -18979,34 +18979,39 @@ syncSoundUI();
 
 
 /* ==================================================================
-   PART 5-M — CUTWORMFUN module (content 077-20261213)
+   PART 5-M — CUTWORMFUN module (content 078-20261215)
    PRIVATE to CUTWORMFUN. Shared: the contract, the PART 1 pixel
    helpers, readBest / saveBest, playSoundCue with a registered cue
    name, motionIsReduced, holdEnding / endingHoldActive, and
    msgEl / scoreEl / bestEl. Paint through paint(ctx) only.
    ==================================================================
    HOW THIS GAME WORKS
-   - Wormy the pink garden worm is running away through seven fields.
-     Move the cursor with W A S D, the arrows or the D-pad, then STRIKE
-     with SPACE, the action pad or a stage tap.
+   - Wormy the pink garden worm is running away through three fields:
+     Garden, Flowerbed and Glowcap Grove. Move the cursor with W A S D,
+     the arrows or the D-pad, then STRIKE with SPACE, the action pad or
+     a stage tap.
    - One verb, STRIKE. The tool cycles by itself on every new field:
      open scissors, the open grab hand and the clenched punch fist. All
      three share one reach, one windup, one cooldown and one area of
      effect; only the artwork and the swing animation differ.
-   - One field is one round. Wormy peeks, holds for one swing, crouches
-     for a short tell, then ducks and dives to a far hole in the same
-     field. The round's gold ring follows his hole and is the clock:
-     strike before it shuts.
-   - A hit ends the round and bolts him to the next field. A timeout
-     also ends the round and moves him on. A whiff costs a slip but the
-     round stays alive and he dodges to a far hole. Each surfacing
-     allows exactly one swing.
-   - Seven hits catch him; seven slips (whiffs plus timeouts) free him.
-     The HUD shows seven hearts, the field name, and the slips left to
-     the beach. The field cycle runs 1 to 7 and back to 1.
-   - Every round ends with the bolt plate and a soft wipe into the next
-     terrain: GOT HIM! or HE GOT AWAY!, then NEXT FIELD! or, on the
-     wrap, HE DOUBLES BACK / TO THE GARDEN!. There is no map card.
+   - Five clean hits catch Wormy. Five misses or expired rings let him
+     escape to the beach. The hit split is 2 + 2 + 1: the second and
+     fourth bandages bolt him to the next field, and the fifth catches
+     him.
+   - The gold ring belongs to one surfacing, not to the field. It
+     appears with the route to the next hole, follows the target, and
+     shuts when Wormy finishes his crouch and ducks. Strike while he
+     holds. A miss or an expired ring is one slip: he dodges to another
+     fixed hole, the field stays, and the next surfacing gets a fresh
+     ring. A slip never plays the big bolt plate.
+   - The first hit in a field tightens the next surfacing by 0.10 s of
+     ring and 0.05 s of hold. The second resolves the field.
+   - The HUD is two rows inside the 30 px band: five bandage pips
+     grouped 2 / 2 / 1 at the left, five shell tracks at the right, and
+     the field name centred on the second row.
+   - Only the second and fourth bandages end a field. The bolt plate
+     reads GOT HIM! / HE BOLTS TO THE / FLOWERBED! or GLOWCAP GROVE!,
+     then a soft wipe into the new terrain. There is no map card.
    - Both endings hand the shell a five-second ending hold. The shell
      swallows gameplay input and shows the countdown; ESC may leave
      after one second.
@@ -19019,18 +19024,19 @@ syncSoundUI();
 
     const SETTINGS = {
         gameName: "CUTWORMFUN",
-        versionNumber: "077-20261213",
+        versionNumber: "078-20261215",
         stageSizePixels: 200,                  // the shared square stage, native art
         saveKey: "KANTMICROGAMES.CUTWORMFUN.best", // label only; the shell builds the real key
 
         /* ----- the run's win, lose and score rules ----- */
-        hitsToCatchWorm: 7,                    // clean strikes needed to catch Wormy and win
-        slipsToEscapeWorm: 7,                  // empty swings plus timed-out rounds before he escapes
+        hitsToCatchWorm: 5,                    // clean strikes needed to catch Wormy and win
+        slipsToEscapeWorm: 5,                  // empty swings plus expired rings before he escapes
         hitScorePoints: 100,                   // points for one strike that lands
+        catchBonusPoints: 200,                 // points added only when the fifth hit catches him
         missPenaltyPoints: 20,                 // points lost when a strike hits empty ground
-        fleePenaltyPoints: 30,                 // points lost when a round ring runs out
-        missGraceSeconds: 1.45,                // a miss leaves a real chance at the next surfacing
-        missFlashSeconds: 0.90,                // how long the small MISS!/HE DODGED! note stays up
+        fleePenaltyPoints: 30,                 // points lost when a surfacing ring runs out
+        scoreCeilingPoints: 700,               // a clean five-hit catch is exactly this
+        slipFlashSeconds: 0.90,                // how long the small MISS! or TOO SLOW! note stays up
         travelDistanceEpsilon: 0.01,           // tie window when choosing the farthest dive hole
 
         /* ----- aiming (the cursor you move) ----- */
@@ -19049,18 +19055,17 @@ syncSoundUI();
         strikeSwingSeconds: 0.16,              // the artwork's follow-through, no gameplay effect
 
         /* ----- Wormy's timing (the gold ring is the only cue) ----- */
-        diveRingBaseSeconds: 2.80,             // round ring life on the first field
-        diveRingPerTerrainSeconds: 0.14,       // round ring life lost on each later field
-        diveRingFloorSeconds: 2.00,            // round ring life never gets shorter than this
         wormStrikeOffsetY: -30,                // strikes are measured at the body centre
         peekDurationSeconds: 0.35,             // nose-out peek before the full pop
         firstPeekBonusSeconds: 0.18,           // the first peek of a field is a little longer
-        surfaceHoldSeconds: 1.15,              // how long Wormy stays up for one swing
-        duckTellSeconds: 0.28,                 // final crouch tell before he ducks away
-        popHiddenSeconds: 0.45,                // short settle before the first peek
+        fieldTightenRingSeconds: 0.10,         // the first field hit shortens the next ring by this
+        fieldTightenHoldSeconds: 0.05,         // the first field hit shortens the next hold by this
+        minRingSeconds: 0.50,                  // the ring never gets shorter than this
+        minHoldSeconds: 0.35,                  // the strikeable hold never gets shorter than this
+        minSettleSeconds: 0.05,                // shortest held beat before a field's first peek
+        minGapSeconds: 0.05,                   // shortest underground gap between two holes
         hurtDurationSeconds: 0.30,             // hit flash before the field changes
         sinkSeconds: 0.18,                     // Wormy drops into his hole
-        gapSeconds: 0.52,                      // Wormy is underground between holes
         riseSeconds: 0.18,                     // Wormy rises from the next hole
         travelBumpWidthPixels: 32,             // the soil lump that crosses the ground
         travelBumpHeightPixels: 20,            // the lump's height
@@ -19088,20 +19093,20 @@ syncSoundUI();
         warningBubbleWidthPixels: 168,         // warning bubble width
         warningBubbleHeightPixels: 66,         // warning bubble height
 
-        /* ----- HUD (hearts at the left, the field name and the journey words) ----- */
+        /* ----- HUD (bandage pips left, shells right, field name centred below) ----- */
         hudBandHeightPixels: 30,               // dark top band behind the HUD
         hudBandAlpha: 0.72,                    // how much the band dims the art
-        heartStartX: 8,                        // first heart column
-        heartTopY: 5,                          // heart top row
-        heartSpaceX: 15,                       // columns between the seven hearts
-        heartScale: 2,                         // heart art scale
-        heartWidthPixels: 7,                   // heart map width
-        heartHeightPixels: 6,                  // heart map height
-        fieldLabelRightX: 192,                 // right edge of the field name
-        fieldLabelY: 6,                        // field name row
+        pipStartX: 8,                          // first bandage pip column
+        pipTopY: 2,                            // top row of the pips and shells
+        pipSizePixels: 9,                      // socket and pip art size
+        pipGapPixels: 2,                       // gap inside a 2 / 2 / 1 group
+        pipGroupGapPixels: 4,                  // wider gap between the three groups
+        shellRightX: 192,                      // right edge of the five shell tracks
+        shellTopY: 2,                          // shell tracks share the top row
+        shellGapPixels: 2,                     // gap between shell tracks
+        fieldLabelCentreX: 100,                // field name centre on the second row
+        fieldLabelY: 17,                       // field name row
         fieldLabelScale: 2,                    // field name text scale
-        journeyTextY: 19,                      // journey words row
-        journeyTextScale: 2,                   // journey words text scale
         hudShadowPixels: 1,                    // ink shadow depth for HUD text
 
         /* ----- how-to card layout (four lines, 15/22/22/21 characters) ----- */
@@ -19182,12 +19187,6 @@ syncSoundUI();
         toolSwingDropPixels: 10,               // how far the tool follows through on a swing
         strikeRingRadiusPixels: 36,            // the visible area of effect (same for all tools)
         strikeRingAlpha: 0.35,                 // impact ring alpha
-
-        /* ----- gate shadow bars on the under-the-gate terrain ----- */
-        gateBarOneX: 56,                       // left gate bar column
-        gateBarTwoX: 136,                      // right gate bar column
-        gateBarWidthPixels: 10,                // gate bar thickness
-        gateBarHeightPixels: 16,               // how far the bars reach down
 
         /* ----- the CAUGHT recovery scene: mount, IV bag and EKG ----- */
         caughtMantleX: 16,                     // wooden trophy mount left edge
@@ -19338,7 +19337,7 @@ syncSoundUI();
 
     const PALETTE = {
         ink: "#3B2F27",            // outlines, holes, deep shade
-        inkSoft: "#5A4638",        // softer dark for empty hearts
+        inkSoft: "#5A4638",        // soft dark for the EKG off light
         paper: "#FFF7E8",          // highlights, card plate, clouds
         paperShade: "#E8DCC8",     // shaded paper
         gold: "#F2D06B",           // trophy, sun, sparks, tool handles
@@ -19364,10 +19363,6 @@ syncSoundUI();
         spotWarm: "#5A4030",       // inner spotlight
         wormShade: "#D9879E",      // subtle segment ring on Wormy's back
         wormLight: "#FBE0E6",      // soft top highlight on Wormy
-        heart: "#E8455C",          // full heart in the HUD
-        heartDeep: "#A8233B",      // heart shade and outline
-        heartShine: "#FFD3DA",     // heart highlight
-        heartEmpty: "#4A3A31",     // spent heart socket
         ivGlass: "rgba(255,247,232,0.34)", // transparent IV bag
         ivFluid: "#F3B6C8",        // IV fluid
         ivBubble: "#FFF7E8",       // bubbles in the IV bag
@@ -19382,7 +19377,16 @@ syncSoundUI();
         drinkRind: "#FFF7E8",      // citrus rind and glass highlight
         drinkLeaf: "#5B8A42",      // drink garnish leaf
         straw: "#F26D6D",          // drink straw
-        towel: "#F2D06B"           // beach towel under Wormy
+        towel: "#F2D06B",          // beach towel under Wormy
+        coral: "#E88A7A",          // Glowcap mushroom caps
+        coralDeep: "#C96572",      // mushroom cap shade and gills
+        moss: "#B8E6A0",           // pale moss rim around Glowcap holes
+        mint: "#8FE3CF",           // Glowcap fireflies and mushroom glow
+        spore: "#D9F7E6",          // drifting pale spores
+        groveSky: "#232B4A",       // Glowcap dusk sky
+        groveLight: "#4C5A46",     // Glowcap mossy humus
+        groveMid: "#33402F",       // Glowcap ground
+        groveDark: "#1E2A22"       // Glowcap shade and texture
     };
 
     const WORM_COLORS = {
@@ -19392,6 +19396,26 @@ syncSoundUI();
         S: PALETTE.wormShade,
         L: PALETTE.wormLight,
         K: PALETTE.ink,
+        W: PALETTE.paper
+    };
+
+    const WORM_GROVE_COLORS = {
+        P: PALETTE.wormPink,
+        B: PALETTE.wormBelly,
+        D: PALETTE.ink,
+        S: PALETTE.wormShade,
+        L: PALETTE.wormLight,
+        K: PALETTE.ink,
+        W: PALETTE.paper
+    };
+
+    const WORM_RIM_COLORS = {
+        P: PALETTE.paper,
+        B: PALETTE.paper,
+        D: PALETTE.paper,
+        S: PALETTE.paper,
+        L: PALETTE.paper,
+        K: PALETTE.paper,
         W: PALETTE.paper
     };
 
@@ -19440,16 +19464,15 @@ syncSoundUI();
         W: PALETTE.ink
     };
 
-    const HEART_COLORS = {
-        R: PALETTE.heart,
-        D: PALETTE.heartDeep,
-        S: PALETTE.heartShine
+    const BANDAGE_PIP_COLORS = {
+        W: PALETTE.paper,
+        P: PALETTE.wormBelly
     };
 
-    const EMPTY_HEART_COLORS = {
-        R: PALETTE.heartEmpty,
-        D: PALETTE.inkSoft,
-        S: PALETTE.inkSoft
+    const SHELL_TRACK_COLORS = {
+        S: PALETTE.sand,
+        B: PALETTE.sea,
+        P: PALETTE.paper
     };
 
     const DRINK_COLORS = {
@@ -19619,14 +19642,30 @@ syncSoundUI();
         "...................",
     ];
 
-    /* One 7 x 6 HUD heart: R is the fill, S the shine, D the shade. */
-    const CUT_HEART = [
-        ".RR.RR.",
-        "RSRRRRR",
-        "RRRRRRR",
-        ".RRRRR.",
-        "..RRR..",
-        "...R..."
+    /* One 9 x 9 HUD bandage pip: a cream cross with a pink centre. */
+    const CUT_BANDAGE_PIP = [
+        "....W....",
+        "...WWW...",
+        "...WWW...",
+        "WWWWPWWWW",
+        "WWWWPWWWW",
+        "...WWW...",
+        "...WWW...",
+        "...WWW...",
+        "....W...."
+    ];
+
+    /* One 9 x 9 HUD shell track: sand rim and ridges, sea-blue fill. */
+    const CUT_SHELL = [
+        ".........",
+        "...SSS...",
+        "..SBBBS..",
+        ".SBPBBBS.",
+        "SBBBBBBBS",
+        "SBBBBBBBS",
+        ".SBBBBBS.",
+        "..SSSSS..",
+        "........."
     ];
 
     /* The slim tropical drink on the ESCAPED card: narrow glass, straw,
@@ -19673,7 +19712,13 @@ syncSoundUI();
         cloud: ["..WW..", ".WWWW.", "WWWWWW"],
         sun: ["..Y..", ".YYY.", "YYYYY", ".YYY.", "..Y.."],
         palm: ["..G..", ".GGG.", "..G..", "..G..", ".GGG."],
-        suitcase: ["KKKKK", "KWWWK", "KWWWK", "KKKKK", ".K.K."]
+        suitcase: ["KKKKK", "KWWWK", "KWWWK", "KKKKK", ".K.K."],
+        mushroom: [".CCCCC.", "CCCCCCC", "CCWCCWC", "CCCCCCC", "..WWW..", "..WWW..", "..WWW.."],
+        mushroomSmall: ["..CC..", ".CCCC.", "CCWCCC", ".CCCC.", "..WW..", "..WW.."],
+        snail: ["..CCC..", ".CCCCC.", "CCWCCWC", "CCCCCCC", ".CCCCC.", "WWWWWWW"],
+        fern: ["..N..", ".NNN.", "NNNNN", ".NNN.", "..N.."],
+        spore: [".M.", "MMM", ".M."],
+        firefly: [".M.", "MWM", ".M."]
     };
 
     const SCENERY_COLORS = {
@@ -19683,19 +19728,24 @@ syncSoundUI();
         W: PALETTE.paper,
         Y: PALETTE.gold,
         B: PALETTE.sea,
-        K: PALETTE.ink
+        K: PALETTE.ink,
+        C: PALETTE.coral,
+        N: PALETTE.moss,
+        M: PALETTE.mint
     };
 
-    /* ---------- the seven terrains and their fixed scenery ---------- */
+    /* ---------- the three terrains and their fixed scenery ---------- */
 
     /* Each terrain: display name, sky, ground light/mid/dark, accent,
        texture rows, paving joints, fixed props, two motion props and a
-       backdrop silhouette. The beach is finale art only and never
-       becomes a play terrain. */
+       backdrop silhouette. Each row also carries its ring, hold and crouch
+       times, so the 5-3-5 ladder lives beside the field it belongs to. The
+       beach is finale art only and never becomes a play terrain. */
     const TERRAIN_TABLE = [
         {
             name: "GARDEN",
             sky: "#A8D8EA", light: "#8A5A3B", mid: "#6B4A32", dark: "#4A3323", accent: "#7CB35A",
+            ringSeconds: 2.80, holdSeconds: 1.20, duckSeconds: 0.28,
             textureRows: [48, 76, 104, 132, 160, 184],
             joints: [],
             props: [["seedling", 18, 52], ["grass", 62, 78], ["seedling", 168, 60], ["grass", 136, 120], ["seedling", 34, 148], ["grass", 176, 172]],
@@ -19703,17 +19753,9 @@ syncSoundUI();
             backdrop: "fence"
         },
         {
-            name: "LAWN",
-            sky: "#BDE3F2", light: "#8FCB6A", mid: "#6FAF4E", dark: "#4F8A38", accent: "#F2D06B",
-            textureRows: [52, 84, 116, 148, 176],
-            joints: [],
-            props: [["grass", 30, 56], ["daisy", 88, 76], ["grass", 160, 60], ["daisy", 52, 140], ["grass", 128, 168], ["grass", 176, 124]],
-            motion: [["butterfly", 120, 48, 4, 2, 2.6], ["grass", 30, 56, 2, 0, 0.7]],
-            backdrop: "hedge"
-        },
-        {
             name: "FLOWERBED",
             sky: "#F7D6E0", light: "#8A5A6A", mid: "#6E4454", dark: "#4E2E3C", accent: "#E86A8A",
+            ringSeconds: 2.50, holdSeconds: 1.10, duckSeconds: 0.25,
             textureRows: [48, 80, 112, 144, 172],
             joints: [],
             props: [["flower", 26, 52], ["petal", 104, 44], ["flower", 172, 68], ["flower", 60, 124], ["petal", 144, 160]],
@@ -19721,40 +19763,15 @@ syncSoundUI();
             backdrop: "flowers"
         },
         {
-            name: "COMPOST",
-            sky: "#C9B79C", light: "#6A4A36", mid: "#4E3628", dark: "#33241A", accent: "#9AA35A",
-            textureRows: [44, 72, 100, 128, 156, 184],
+            name: "GLOWCAP GROVE",
+            sky: "#232B4A", light: "#4C5A46", mid: "#33402F", dark: "#1E2A22", accent: "#8FE3CF",
+            rim: "#B8E6A0",
+            ringSeconds: 2.00, holdSeconds: 1.00, duckSeconds: 0.22,
+            textureRows: [50, 80, 110, 140, 170],
             joints: [],
-            props: [["peel", 22, 60], ["pebble", 80, 52], ["peel", 156, 88], ["pebble", 60, 152], ["peel", 132, 168]],
-            motion: [["steam", 80, 52, 0, 4, 2.6], ["fly", 132, 100, 4, 2, 1.2]],
-            backdrop: "bin"
-        },
-        {
-            name: "SANDBOX",
-            sky: "#FFE3A3", light: "#E8D29A", mid: "#D9C58F", dark: "#B8A66F", accent: "#4A90B8",
-            textureRows: [48, 80, 112, 144, 176],
-            joints: [],
-            props: [["pebble", 36, 60], ["pebble", 116, 48], ["bucket", 168, 104], ["pebble", 52, 132], ["pebble", 140, 172]],
-            motion: [["pebble", 36, 60, 2, 0, 0.8], ["pebble", 116, 48, 0, 2, 1.1]],
-            backdrop: "castle"
-        },
-        {
-            name: "GRAVEL",
-            sky: "#D8DDE3", light: "#B8B2AA", mid: "#9A938C", dark: "#6E6862", accent: "#7CB35A",
-            textureRows: [44, 68, 92, 116, 140, 164, 184],
-            joints: [],
-            props: [["pebble", 28, 56], ["pebble", 92, 68], ["weed", 168, 52], ["pebble", 68, 120], ["pebble", 148, 144], ["pebble", 180, 176]],
-            motion: [["pebble", 92, 68, 2, 0, 0.6], ["weed", 168, 52, 2, 0, 1.3]],
-            backdrop: "wall"
-        },
-        {
-            name: "THE GATE",
-            sky: "#C9C3B8", light: "#C9C3B8", mid: "#B8B2A8", dark: "#7E786C", accent: "#5A554C",
-            textureRows: [52, 84, 116, 148, 180],
-            joints: [40, 80, 120, 160],
-            props: [["pebble", 40, 80], ["pebble", 112, 60], ["pebble", 172, 116], ["leaf", 72, 164]],
-            motion: [["leaf", 72, 164, 6, 2, 2.2], ["pebble", 112, 60, 2, 0, 0.9]],
-            backdrop: "gate"
+            props: [["mushroom", 2, 20], ["mushroom", 177, 16], ["mushroomSmall", 150, 22], ["fern", 44, 176], ["fern", 2, 158]],
+            motion: [["firefly", 40, 78, 4, 2, 2.4], ["spore", 156, 92, 3, 2, 3.1]],
+            backdrop: "grove"
         }
     ];
 
@@ -19764,11 +19781,7 @@ syncSoundUI();
     const MOUND_LAYOUTS = [
         [[30, 100], [170, 100], [30, 156], [170, 156], [100, 128]],
         [[32, 102], [168, 102], [32, 154], [168, 154], [104, 126]],
-        [[30, 102], [170, 102], [30, 154], [170, 154], [96, 130]],
-        [[32, 100], [168, 100], [32, 156], [168, 156], [100, 124]],
-        [[30, 100], [170, 100], [30, 154], [170, 154], [100, 132]],
-        [[32, 102], [168, 102], [32, 156], [168, 156], [104, 132]],
-        [[30, 102], [170, 102], [30, 156], [170, 156], [96, 124]]
+        [[28, 100], [172, 100], [28, 158], [172, 158], [100, 129]]
     ];
 
     /* Backdrop silhouettes: [x, y, width, height, terrain colour key]. */
@@ -19797,8 +19810,11 @@ syncSoundUI();
             [0, 24, 200, 12, "dark"], [0, 20, 40, 8, "mid"], [40, 22, 60, 10, "mid"],
             [100, 20, 40, 8, "mid"], [140, 22, 60, 10, "mid"]
         ],
-        gate: [
-            [48, 0, 8, 36, "dark"], [144, 0, 8, 36, "dark"], [0, 4, 200, 6, "dark"]
+        grove: [
+            [0, 18, 26, 18, "dark"], [0, 12, 32, 8, "mid"], [8, 22, 12, 14, "mid"],
+            [174, 16, 26, 20, "dark"], [170, 8, 30, 10, "mid"], [182, 20, 14, 16, "mid"],
+            [62, 24, 10, 12, "dark"], [58, 18, 18, 8, "mid"],
+            [128, 22, 8, 14, "dark"], [124, 16, 16, 8, "mid"]
         ]
     };
 
@@ -19822,8 +19838,10 @@ syncSoundUI();
 
     const WORM_STATE = {
         HIDDEN: "hidden",   // underground, waiting for the next field or the first pop
+        SETTLE: "settle",   // the route to a field's first hole is shown; the ring runs
         PEEK: "peek",       // nose out, not yet strikeable
         UP: "up",           // fully exposed, strikeable while the gold ring lives
+        DUCK: "duck",       // final crouch tell before he ducks away
         SINK: "sink",       // dropping into the current hole
         GAP: "gap",         // underground between two holes
         RISE: "rise",       // rising from the hole the indicator pointed at
@@ -19867,11 +19885,16 @@ syncSoundUI();
     let wormToY = 100;
     let lastMoundIndex = -1;       // the mound Wormy is on or heading to
     let moundLayouts = [];         // the five fixed holes for each field
-    let roundSeconds = 3.0;        // full life of the round's gold ring
-    let roundTimer = 3.0;          // time left in this field round
-    let roundOutcome = "hit";      // "hit" or "timeout" for the bolt plate
-    let surfaceSwingUsed = false;  // one swing per surfacing or peek
-    let missFlashTimer = 0;        // short MISS!/HE DODGED! overlay after a whiff
+    let ringSeconds = 2.8;          // the full life of this surfacing's gold ring
+    let appearanceTimer = 0;        // time left before this surfacing ducks
+    let gapForAppearance = 0.2;     // underground gap that keeps the ring on its duck
+    let peekForAppearance = 0.35;   // this surfacing's peek length
+    let holdForAppearance = 1.0;    // this surfacing's strikeable hold
+    let duckForAppearance = 0.25;   // this surfacing's crouch tell
+    let fieldTightened = false;     // the first hit in this field has tightened the next surfacing
+    let surfaceSwingUsed = false;   // one swing per surfacing or peek
+    let slipFlashTimer = 0;         // short MISS! or TOO SLOW! overlay after a slip
+    let slipFlashSlow = false;      // true when the slip was an expired ring
     let boltSpotX = 30;            // where the hit bolt warning pulses
     let boltSpotY = 100;
 
@@ -19920,7 +19943,7 @@ syncSoundUI();
         return missCount + fleeCount;
     }
 
-    // Wipe the per-run counters and prepare the first peek on the garden.
+    // Wipe the per-run counters and prepare the garden's first surfacing.
     function resetRun() {
         moundLayouts = buildMoundLayouts();
         score = 0;
@@ -19937,19 +19960,26 @@ syncSoundUI();
         puffList = [];
         sparkList = [];
         wormState = WORM_STATE.HIDDEN;
-        wormTimer = SETTINGS.popHiddenSeconds;
+        wormTimer = 0;
         wormX = currentMounds()[0][0];
         wormY = currentMounds()[0][1];
+        wormFromX = wormX;
+        wormFromY = wormY;
+        wormToX = wormX;
+        wormToY = wormY;
         lastMoundIndex = -1;
+        fieldTightened = false;
         surfaceSwingUsed = false;
-        missFlashTimer = 0;
-        roundOutcome = "hit";
-        roundSeconds = diveForTerrain();
-        roundTimer = roundSeconds;
+        slipFlashTimer = 0;
+        slipFlashSlow = false;
+        ringSeconds = 0;
+        appearanceTimer = 0;
+        gapForAppearance = 0;
         playTime = 0;
         state = STATE.PLAY;
         stateTime = 0;
-        setTauntMessage("seven hits catch him - seven slips free him");
+        beginFieldAppearance();
+        setTauntMessage("five hits catch him - five slips and he escapes");
         syncChrome(true);
     }
 
@@ -19977,10 +20007,35 @@ syncSoundUI();
         return TOOL_TABLE[toolIndex];
     }
 
-    // How long the gold ring lives on this field.
-    function diveForTerrain() {
-        const shortened = SETTINGS.diveRingBaseSeconds - terrainIndex * SETTINGS.diveRingPerTerrainSeconds;
-        return Math.max(SETTINGS.diveRingFloorSeconds, shortened);
+    // The field's surfacing ring, tightened once after its first hit.
+    function ringSecondsForField() {
+        const terrain = TERRAIN_TABLE[terrainIndex];
+        const tightenSeconds = fieldTightened ? SETTINGS.fieldTightenRingSeconds : 0;
+        return Math.max(SETTINGS.minRingSeconds, terrain.ringSeconds - tightenSeconds);
+    }
+
+    // The field's strikeable hold, tightened once after its first hit.
+    function holdSecondsForField() {
+        const terrain = TERRAIN_TABLE[terrainIndex];
+        const tightenSeconds = fieldTightened ? SETTINGS.fieldTightenHoldSeconds : 0;
+        return Math.max(SETTINGS.minHoldSeconds, terrain.holdSeconds - tightenSeconds);
+    }
+
+    // The field's crouching tell; it never tightens.
+    function duckSecondsForField() {
+        return TERRAIN_TABLE[terrainIndex].duckSeconds;
+    }
+
+    // How long the first appearance of a field waits before the peek, so
+    // the ring's full life ends exactly at the duck.
+    function settleSecondsForField(ringLife, peekLife, holdLife, duckLife) {
+        return Math.max(SETTINGS.minSettleSeconds, ringLife - (peekLife + holdLife + duckLife));
+    }
+
+    // The underground gap that makes the next ring reach the duck exactly.
+    function gapSecondsForField(ringLife, peekLife, holdLife, duckLife) {
+        const fixed = SETTINGS.sinkSeconds + SETTINGS.riseSeconds + peekLife + holdLife + duckLife;
+        return Math.max(SETTINGS.minGapSeconds, ringLife - fixed);
     }
 
     // Straight-line distance between two hole positions.
@@ -20067,27 +20122,48 @@ syncSoundUI();
         return spots[chosenIndex];
     }
 
-    // Bring Wormy to the surface at a hole far from the cursor. A new
-    // surfacing always restores the single swing for this peek.
-    function beginAppearance() {
+    // Store the ring, hold, crouch and peek for one surfacing. A field's
+    // first appearance takes the longer first peek; later ones do not.
+    function shapeAppearance(includeFirstPeek) {
+        ringSeconds = ringSecondsForField();
+        holdForAppearance = holdSecondsForField();
+        duckForAppearance = duckSecondsForField();
+        peekForAppearance = SETTINGS.peekDurationSeconds +
+            (includeFirstPeek ? SETTINGS.firstPeekBonusSeconds : 0);
+        appearanceTimer = ringSeconds;
+    }
+
+    // Bring Wormy to the first hole of a field after the wipe. The route is
+    // only the bobbing arrow over the destination, and the full ring starts
+    // with this settle so it still shuts at the duck.
+    function beginFieldAppearance() {
         const spot = pickSpawnMound();
         wormX = spot[0];
         wormY = spot[1];
-        wormState = WORM_STATE.PEEK;
-        wormTimer = SETTINGS.peekDurationSeconds + SETTINGS.firstPeekBonusSeconds;
+        wormFromX = wormX;
+        wormFromY = wormY;
+        wormToX = wormX;
+        wormToY = wormY;
+        shapeAppearance(true);
+        wormState = WORM_STATE.SETTLE;
+        wormTimer = settleSecondsForField(ringSeconds, peekForAppearance,
+            holdForAppearance, duckForAppearance);
         surfaceSwingUsed = false;
-        playSoundCue("POP");
-        setTauntMessage("wormy pops up - one swing before he ducks");
+        setTauntMessage("field " + (terrainIndex + 1) + " of " + TERRAIN_TABLE.length +
+            " - " + TERRAIN_TABLE[terrainIndex].name.toLowerCase());
     }
 
-    // Send Wormy diving to a far hole in the same field. The round keeps
-    // its clock, so a whiff still leaves him one more surfacing to defend.
+    // Send Wormy diving to a far hole in the same field. The field and the
+    // slip budget stay put; the next surfacing gets a fresh ring.
     function diveToFarHole(nextMessage) {
         const spot = pickTravelMound();
         wormFromX = wormX;
         wormFromY = wormY;
         wormToX = spot[0];
         wormToY = spot[1];
+        shapeAppearance(false);
+        gapForAppearance = gapSecondsForField(ringSeconds, peekForAppearance,
+            holdForAppearance, duckForAppearance);
         wormState = WORM_STATE.SINK;
         wormTimer = SETTINGS.sinkSeconds;
         surfaceSwingUsed = false;
@@ -20096,14 +20172,14 @@ syncSoundUI();
         setTauntMessage(nextMessage);
     }
 
-    // A round ended: remember the outcome for the bolt plate, move to the
-    // next field in the 1 to 7 cycle, and let the transition wipe play.
-    function advanceToNextField(outcome) {
-        roundOutcome = outcome;
+    // A hit ended the field: move to the next one and let the bolt plate
+    // and wipe play. Only the second and fourth bandages reach this path.
+    function advanceToNextField() {
         boltSpotX = wormX;
         boltSpotY = wormY;
         terrainIndex = (terrainIndex + 1) % TERRAIN_TABLE.length;
         toolIndex = (toolIndex + 1) % TOOL_TABLE.length;
+        fieldTightened = false;
         wormState = WORM_STATE.HIDDEN;
         lastMoundIndex = -1;
         surfaceSwingUsed = false;
@@ -20111,44 +20187,55 @@ syncSoundUI();
         sparkList = [];
         state = STATE.TRANSITION;
         stateTime = 0;
-        const nextFieldName = TERRAIN_TABLE[terrainIndex].name.toLowerCase();
-        setTauntMessage(outcome === "timeout"
-            ? "he got away - he bolts to " + nextFieldName
-            : "got him - he bolts to " + nextFieldName);
+        setTauntMessage("got him - he bolts to " +
+            TERRAIN_TABLE[terrainIndex].name.toLowerCase());
         syncChrome(true);
     }
 
-    // The round clock ran out: one slip, one lost round, then the bolt.
-    function timeOutRound() {
+    // The surfacing ring ran out: one slip, a small TOO SLOW! flash, and a
+    // dodge to another hole in the same field. There is no bolt plate.
+    function timeOutAppearance() {
+        if (state !== STATE.PLAY) {
+            return;
+        }
+        if (wormState !== WORM_STATE.UP && wormState !== WORM_STATE.DUCK) {
+            return;
+        }
         fleeCount += 1;
         score = Math.max(0, score - SETTINGS.fleePenaltyPoints);
+        slipFlashTimer = SETTINGS.slipFlashSeconds;
+        slipFlashSlow = true;
         spawnPuff(wormX, wormY);
         playSoundCue("BLIP");
         if (slipCount() >= SETTINGS.slipsToEscapeWorm) {
             finishRun(false);
             return;
         }
-        advanceToNextField("timeout");
+        diveToFarHole("too slow - he dodged and dives away");
         syncChrome(true);
     }
 
-    // Advance Wormy's little state machine by one fixed step. He holds
-    // for one swing, gives a crouching tell, then dives to a far hole in
-    // the same field and does it again until the round clock runs out.
+    // Advance Wormy's little state machine by one fixed step. He settles,
+    // peeks, holds for one swing, gives a crouching tell, then ducks away.
+    // A miss or an expired ring sends him to another hole in this field.
     function stepWorm(dt) {
         wormTimer -= dt;
-        if (wormState === WORM_STATE.HIDDEN) {
+        if (wormState === WORM_STATE.SETTLE) {
             if (wormTimer <= 0) {
-                beginAppearance();
+                wormState = WORM_STATE.PEEK;
+                wormTimer = peekForAppearance;
+                surfaceSwingUsed = false;
+                playSoundCue("POP");
+                setTauntMessage("wormy pops up - one swing before he ducks");
             }
             return;
         }
         if (wormState === WORM_STATE.PEEK) {
             if (wormTimer <= 0) {
                 wormState = WORM_STATE.UP;
-                wormTimer = SETTINGS.surfaceHoldSeconds;
+                wormTimer = holdForAppearance;
                 surfaceSwingUsed = false;
-                setTauntMessage("strike before the round ring shuts");
+                setTauntMessage("strike before the ring shuts");
             }
             return;
         }
@@ -20159,21 +20246,21 @@ syncSoundUI();
             }
             if (wormTimer <= 0) {
                 wormState = WORM_STATE.DUCK;
-                wormTimer = SETTINGS.duckTellSeconds;
-                setTauntMessage("he is ducking - last chance to strike!");
+                wormTimer = duckForAppearance;
+                setTauntMessage("he is crouching - the ring is about to shut");
             }
             return;
         }
         if (wormState === WORM_STATE.DUCK) {
             if (wormTimer <= 0) {
-                diveToFarHole("he ducks away - follow the lump!");
+                timeOutAppearance();
             }
             return;
         }
         if (wormState === WORM_STATE.SINK) {
             if (wormTimer <= 0) {
                 wormState = WORM_STATE.GAP;
-                wormTimer = SETTINGS.gapSeconds;
+                wormTimer = gapForAppearance;
             }
             return;
         }
@@ -20189,8 +20276,8 @@ syncSoundUI();
         }
         if (wormState === WORM_STATE.RISE) {
             if (wormTimer <= 0) {
-                wormState = WORM_STATE.UP;
-                wormTimer = SETTINGS.surfaceHoldSeconds;
+                wormState = WORM_STATE.PEEK;
+                wormTimer = peekForAppearance;
                 surfaceSwingUsed = false;
                 setTauntMessage("the ring is closing - strike him");
             }
@@ -20202,7 +20289,11 @@ syncSoundUI();
                     finishRun(true);
                     return;
                 }
-                advanceToNextField("hit");
+                if (hitCount === 2 || hitCount === 4) {
+                    advanceToNextField();
+                    return;
+                }
+                diveToFarHole("hit! he dodges - follow the lump!");
             }
         }
     }
@@ -20214,10 +20305,7 @@ syncSoundUI();
         }
         state = STATE.PLAY;
         stateTime = 0;
-        roundSeconds = diveForTerrain();
-        roundTimer = roundSeconds;
-        surfaceSwingUsed = false;
-        beginAppearance();
+        beginFieldAppearance();
         setTauntMessage("field " + (terrainIndex + 1) + " of " + TERRAIN_TABLE.length +
             " - " + (SETTINGS.hitsToCatchWorm - hitCount) + " hits to catch him");
         syncChrome(true);
@@ -20226,13 +20314,13 @@ syncSoundUI();
     /* ---------- CUTWORMFUN striking (private) ---------- */
 
     // Register a strike attempt: raise the current tool, then resolve it.
-    // Every tool uses the same reach, windup and cooldown, and each
-    // surfacing allows exactly one swing.
+    // Every tool uses the same reach, windup and cooldown. The hold is the
+    // only strikeable part of a surfacing, and it allows exactly one swing.
     function beginStrike() {
         if (state !== STATE.PLAY) {
             return;
         }
-        if (wormState !== WORM_STATE.UP && wormState !== WORM_STATE.DUCK) {
+        if (wormState !== WORM_STATE.UP) {
             return;
         }
         if (surfaceSwingUsed) {
@@ -20252,19 +20340,26 @@ syncSoundUI();
         if (state !== STATE.PLAY) {
             return;
         }
-        if (wormState !== WORM_STATE.UP && wormState !== WORM_STATE.DUCK) {
+        if (wormState !== WORM_STATE.UP) {
             return;
         }
         surfaceSwingUsed = true;
         if (reticleWormDistance() <= SETTINGS.strikeReachPixels) {
             hitCount += 1;
-            score += SETTINGS.hitScorePoints;
+            score = Math.min(SETTINGS.scoreCeilingPoints, score + SETTINGS.hitScorePoints);
+            if (hitCount >= SETTINGS.hitsToCatchWorm) {
+                score = Math.min(SETTINGS.scoreCeilingPoints, score + SETTINGS.catchBonusPoints);
+            }
+            // The first hit in a field tightens only the next surfacing here.
+            if (hitCount === 1 || hitCount === 3) {
+                fieldTightened = true;
+            }
             wormState = WORM_STATE.HURT;
             wormTimer = SETTINGS.hurtDurationSeconds;
             spawnSpark(wormX, wormY + SETTINGS.wormStrikeOffsetY);
             playSoundCue("CHIRP");
             setTauntMessage(hitCount >= SETTINGS.hitsToCatchWorm
-                ? "hit! that is seven - caught!"
+                ? "hit! that is five - caught!"
                 : "hit! " + (SETTINGS.hitsToCatchWorm - hitCount) + " to go");
             syncChrome(true);
             return;
@@ -20272,8 +20367,8 @@ syncSoundUI();
         missCount += 1;
         score = Math.max(0, score - SETTINGS.missPenaltyPoints);
         spawnPuff(aimX, aimY);
-        missFlashTimer = SETTINGS.missFlashSeconds;
-        roundTimer = Math.max(roundTimer, SETTINGS.missGraceSeconds);
+        slipFlashTimer = SETTINGS.slipFlashSeconds;
+        slipFlashSlow = false;
         if (slipCount() >= SETTINGS.slipsToEscapeWorm) {
             playSoundCue("BLIP");
             finishRun(false);
@@ -20346,7 +20441,7 @@ syncSoundUI();
             return;
         }
         playTime += dt;
-        missFlashTimer = Math.max(0, missFlashTimer - dt);
+        slipFlashTimer = Math.max(0, slipFlashTimer - dt);
         stepReticle(dt);
         if (windupTimer > 0) {
             windupTimer -= dt;
@@ -20358,15 +20453,10 @@ syncSoundUI();
         if (state !== STATE.PLAY) {
             return;
         }
-        // The round clock waits for a raised swing and for the hit flash,
-        // so a strike pressed in time is never stolen by the bell.
-        if (windupTimer <= 0 && wormState !== WORM_STATE.HURT) {
-            roundTimer -= dt;
-            if (roundTimer <= 0) {
-                roundTimer = 0;
-                timeOutRound();
-                return;
-            }
+        // The ring belongs to this surfacing and runs through the route,
+        // peek, hold and crouch. It reaches zero exactly when he ducks.
+        if (wormState !== WORM_STATE.HURT) {
+            appearanceTimer = Math.max(0, appearanceTimer - dt);
         }
         if (swingTimer > 0) {
             swingTimer = Math.max(0, swingTimer - dt);
@@ -20375,6 +20465,10 @@ syncSoundUI();
             cooldownTimer = Math.max(0, cooldownTimer - dt);
         }
         stepWorm(dt);
+        if (state === STATE.PLAY && appearanceTimer <= 0 &&
+                (wormState === WORM_STATE.UP || wormState === WORM_STATE.DUCK)) {
+            timeOutAppearance();
+        }
         stepEffects(dt);
     }
 
@@ -20428,18 +20522,85 @@ syncSoundUI();
             paintRoundBlob(ctx, spot[0] - SETTINGS.holeWidthPixels / 2, spot[1] - SETTINGS.holeRisePixels,
                 SETTINGS.holeWidthPixels, SETTINGS.holeHeightPixels, PALETTE.ink);
             paintRoundBlob(ctx, spot[0] - SETTINGS.holeRimWidthPixels / 2, spot[1] - SETTINGS.holeRimRisePixels,
-                SETTINGS.holeRimWidthPixels, SETTINGS.holeRimHeightPixels, terrain.mid);
+                SETTINGS.holeRimWidthPixels, SETTINGS.holeRimHeightPixels, terrain.rim || terrain.mid);
         }
     }
 
     // Draw the horizon silhouette that tells the terrains apart at a glance.
     function paintBackdrop(ctx, index) {
+        if (TERRAIN_TABLE[index].backdrop === "grove") {
+            paintGroveBackdrop(ctx);
+            return;
+        }
         const terrain = TERRAIN_TABLE[index];
         const entries = BACKDROP_TABLE[terrain.backdrop];
         for (let entryIndex = 0; entryIndex < entries.length; entryIndex++) {
             const entry = entries[entryIndex];
             ctx.fillStyle = terrain[entry[4]];
             ctx.fillRect(entry[0], entry[1], entry[2], entry[3]);
+        }
+    }
+
+    // Draw Glowcap Grove's giant framing mushrooms: coral caps with cream
+    // spots, pink gills, pale stems, a sleepy snail on the right cap and a
+    // scatter of mint glow. Gold stays reserved for the ring and the HUD.
+    function paintGroveBackdrop(ctx) {
+        const snailColors = { "C": PALETTE.paperShade, "W": PALETTE.mint };
+
+        // Left giant cap and stem.
+        paintRoundBlob(ctx, -20, 2, 70, 34, PALETTE.coralDeep);
+        paintRoundBlob(ctx, -16, 6, 62, 26, PALETTE.coral);
+        paintRoundBlob(ctx, -14, 30, 50, 2, PALETTE.coralDeep);
+        for (let gillX = -12; gillX < 36; gillX += 4) {
+            ctx.fillStyle = PALETTE.coralDeep;
+            ctx.fillRect(gillX, 32, 2, 3);
+        }
+        paintRoundBlob(ctx, 4, 30, 18, 26, PALETTE.paperShade);
+        ctx.fillStyle = PALETTE.inkSoft;
+        ctx.fillRect(18, 34, 4, 22);
+        paintRoundBlob(ctx, -2, 10, 12, 8, PALETTE.paper);
+        paintRoundBlob(ctx, 10, 6, 8, 6, PALETTE.paper);
+        paintRoundBlob(ctx, 24, 14, 9, 6, PALETTE.paper);
+        paintRoundBlob(ctx, 6, 22, 7, 4, PALETTE.paper);
+
+        // Right giant cap, stem and the sleepy snail riding the rim.
+        paintRoundBlob(ctx, 148, 0, 70, 32, PALETTE.coralDeep);
+        paintRoundBlob(ctx, 152, 4, 62, 24, PALETTE.coral);
+        paintRoundBlob(ctx, 152, 28, 58, 2, PALETTE.coralDeep);
+        for (let gillX = 154; gillX < 208; gillX += 4) {
+            ctx.fillStyle = PALETTE.coralDeep;
+            ctx.fillRect(gillX, 30, 2, 3);
+        }
+        paintRoundBlob(ctx, 170, 26, 18, 28, PALETTE.paperShade);
+        ctx.fillStyle = PALETTE.inkSoft;
+        ctx.fillRect(184, 30, 4, 24);
+        paintRoundBlob(ctx, 158, 8, 10, 7, PALETTE.paper);
+        paintRoundBlob(ctx, 176, 12, 9, 6, PALETTE.paper);
+        paintRoundBlob(ctx, 190, 6, 8, 5, PALETTE.paper);
+        paintPixels(ctx, SCENERY_MAPS.snail, snailColors, 164, 16, false, 1);
+
+        // Two smaller mushrooms behind the horizon and one little button.
+        paintRoundBlob(ctx, 58, 20, 26, 14, PALETTE.coralDeep);
+        paintRoundBlob(ctx, 60, 22, 22, 10, PALETTE.coral);
+        paintRoundBlob(ctx, 66, 28, 9, 12, PALETTE.paperShade);
+        paintRoundBlob(ctx, 63, 24, 6, 4, PALETTE.paper);
+        paintRoundBlob(ctx, 112, 16, 22, 12, PALETTE.coralDeep);
+        paintRoundBlob(ctx, 114, 18, 18, 8, PALETTE.coral);
+        paintRoundBlob(ctx, 119, 24, 8, 10, PALETTE.paperShade);
+        paintRoundBlob(ctx, 118, 19, 5, 3, PALETTE.paper);
+        paintRoundBlob(ctx, 88, 27, 12, 7, PALETTE.coralDeep);
+        paintRoundBlob(ctx, 89, 28, 10, 5, PALETTE.coral);
+
+        // Mint glow spots make the caps feel alive without touching the gold.
+        const glowSpots = [[34, 12], [42, 30], [146, 12], [162, 34], [72, 14], [124, 8]];
+        for (let glowIndex = 0; glowIndex < glowSpots.length; glowIndex++) {
+            const glowX = glowSpots[glowIndex][0];
+            const glowY = glowSpots[glowIndex][1];
+            ctx.globalAlpha = 0.28;
+            ctx.fillStyle = PALETTE.mint;
+            ctx.fillRect(glowX - 2, glowY - 2, 5, 5);
+            ctx.globalAlpha = SETTINGS.fullAlpha;
+            ctx.fillRect(glowX, glowY, 2, 2);
         }
     }
 
@@ -20457,17 +20618,6 @@ syncSoundUI();
             paintPixels(ctx, SCENERY_MAPS[motion[0]], SCENERY_COLORS,
                 motion[1] + offsetX, motion[2] + offsetY, false, SETTINGS.propScale);
         }
-    }
-
-    // Draw the gate shadow bars that name the last terrain.
-    function paintGateShadow(ctx) {
-        if (terrainIndex !== TERRAIN_TABLE.length - 1) {
-            return;
-        }
-        ctx.fillStyle = TERRAIN_TABLE[terrainIndex].dark;
-        ctx.fillRect(0, 4, SETTINGS.stageSizePixels, 4);
-        ctx.fillRect(SETTINGS.gateBarOneX, 4, SETTINGS.gateBarWidthPixels, SETTINGS.gateBarHeightPixels);
-        ctx.fillRect(SETTINGS.gateBarTwoX, 4, SETTINGS.gateBarWidthPixels, SETTINGS.gateBarHeightPixels);
     }
 
     // Decide Wormy's face from his state and how close the cursor is.
@@ -20490,28 +20640,35 @@ syncSoundUI();
         return "neutral";
     }
 
-    // Draw the shrinking gold ring that is the round's whole timing cue.
-    // It follows the hole Wormy is using and stays visible while he is
-    // underground, so the last gold pixel really is the last safe moment.
+    // Draw the shrinking gold ring that belongs to one surfacing. While he
+    // travels it follows the hole the route points at; while he holds it
+    // follows his body. It shuts exactly when he ducks.
     function paintDiveRing(ctx) {
-        if (state !== STATE.PLAY) {
+        if (state !== STATE.PLAY || wormState === WORM_STATE.HIDDEN ||
+                wormState === WORM_STATE.HURT || ringSeconds <= 0) {
             return;
         }
-        const life = Math.max(0, Math.min(1, roundTimer / roundSeconds));
+        const life = Math.max(0, Math.min(1, appearanceTimer / ringSeconds));
         const radius = SETTINGS.wormRingRadiusEndPixels + Math.round(
             (SETTINGS.wormRingRadiusStartPixels - SETTINGS.wormRingRadiusEndPixels) * life);
-        const warning = roundTimer <= SETTINGS.wormRingWarningSeconds;
+        const warning = appearanceTimer <= SETTINGS.wormRingWarningSeconds;
         const pulse = warning && !motionReduced
             ? 0.70 + 0.30 * Math.sin(stateTime * 2 * Math.PI / SETTINGS.wormRingPulsePeriodSeconds)
             : 1;
-        const centreY = wormY + SETTINGS.wormStrikeOffsetY;
+        let centreX = wormX;
+        let centreY = wormY + SETTINGS.wormStrikeOffsetY;
+        if (wormState === WORM_STATE.SETTLE || wormState === WORM_STATE.SINK ||
+                wormState === WORM_STATE.GAP || wormState === WORM_STATE.RISE) {
+            centreX = wormToX;
+            centreY = wormToY + SETTINGS.wormStrikeOffsetY;
+        }
         ctx.globalAlpha = pulse;
         for (let dashIndex = 0; dashIndex < SETTINGS.wormRingDashCount; dashIndex++) {
             const angle = dashIndex * Math.PI * 2 / SETTINGS.wormRingDashCount;
             ctx.fillStyle = warning
                 ? (dashIndex % 2 === 0 ? PALETTE.danger : PALETTE.gold)
                 : (dashIndex % 2 === 0 ? PALETTE.gold : PALETTE.paper);
-            ctx.fillRect(Math.round(wormX + Math.cos(angle) * radius) - 1,
+            ctx.fillRect(Math.round(centreX + Math.cos(angle) * radius) - 1,
                 Math.round(centreY + Math.sin(angle) * radius) - 1, 3, 3);
         }
         ctx.globalAlpha = SETTINGS.fullAlpha;
@@ -20520,6 +20677,10 @@ syncSoundUI();
     // Draw Wormy's long body, his bandages and the face his state calls for.
     function paintWorm(ctx) {
         if (wormState === WORM_STATE.HIDDEN) {
+            return;
+        }
+        if (wormState === WORM_STATE.SETTLE) {
+            paintTravelGuide(ctx);
             return;
         }
         if (wormState === WORM_STATE.SINK || wormState === WORM_STATE.GAP ||
@@ -20543,7 +20704,7 @@ syncSoundUI();
             drawY += Math.round((1 - riseProgress) * SETTINGS.wormSinkPixels);
         }
         if (wormState === WORM_STATE.DUCK) {
-            const duckProgress = 1 - Math.max(0, wormTimer) / SETTINGS.duckTellSeconds;
+            const duckProgress = 1 - Math.max(0, wormTimer) / duckForAppearance;
             drawY += Math.round(duckProgress * 12);
             drawX += Math.round(Math.sin(stateTime * 42) * 2);
         }
@@ -20559,7 +20720,12 @@ syncSoundUI();
         if (hitCount >= SETTINGS.hitsToCatchWorm) {
             paintPixels(ctx, CUT_WORM_MUMMY, MUMMY_COLORS, drawX, drawY, false, SETTINGS.wormScale);
         } else {
-            paintPixels(ctx, CUT_WORM_BODY, WORM_COLORS, drawX, drawY, false, SETTINGS.wormScale);
+            if (terrainIndex === TERRAIN_TABLE.length - 1) {
+                paintWormRim(ctx, drawX, drawY);
+            }
+            const bodyColors = terrainIndex === TERRAIN_TABLE.length - 1
+                ? WORM_GROVE_COLORS : WORM_COLORS;
+            paintPixels(ctx, CUT_WORM_BODY, bodyColors, drawX, drawY, false, SETTINGS.wormScale);
             paintBlush(ctx, drawX, drawY);
             paintBandages(ctx, drawX, drawY);
             const idleBlink = wormState === WORM_STATE.UP &&
@@ -20571,18 +20737,33 @@ syncSoundUI();
         }
     }
 
+    // Draw a thin cream rim around Wormy on the dark Glowcap ground. The
+    // same body map is stamped a couple of pixels outward before the body
+    // so his pink shape keeps a soft edge without a second art file.
+    function paintWormRim(ctx, drawX, drawY) {
+        const offsets = [[-2, 0], [2, 0], [0, -2], [0, 2], [-2, -2], [2, -2], [-2, 2], [2, 2]];
+        for (let offsetIndex = 0; offsetIndex < offsets.length; offsetIndex++) {
+            paintPixels(ctx, CUT_WORM_BODY, WORM_RIM_COLORS,
+                drawX + offsets[offsetIndex][0], drawY + offsets[offsetIndex][1],
+                false, SETTINGS.wormScale);
+        }
+    }
+
     // Draw the honest route from the old hole to the hole Wormy will rise
     // from: a dotted trail and a bobbing arrow. The round clock keeps the
     // only ring on the field, so the destination cannot be mistaken for it.
     // during the sink, the underground gap and the rise, so the target
     // never moves once it is shown.
     function paintTravelGuide(ctx) {
-        for (let dotIndex = 1; dotIndex < 15; dotIndex++) {
-            const dotT = dotIndex / 15;
-            const dotX = Math.round(wormFromX + (wormToX - wormFromX) * dotT);
-            const dotY = Math.round(wormFromY + (wormToY - wormFromY) * dotT) + 7;
-            ctx.fillStyle = dotIndex % 2 === 0 ? PALETTE.gold : PALETTE.paper;
-            ctx.fillRect(dotX - 1, dotY, 3, 3);
+        const routeDistance = holeDistance([wormFromX, wormFromY], [wormToX, wormToY]);
+        if (routeDistance >= 6) {
+            for (let dotIndex = 1; dotIndex < 15; dotIndex++) {
+                const dotT = dotIndex / 15;
+                const dotX = Math.round(wormFromX + (wormToX - wormFromX) * dotT);
+                const dotY = Math.round(wormFromY + (wormToY - wormFromY) * dotT) + 7;
+                ctx.fillStyle = dotIndex % 2 === 0 ? PALETTE.gold : PALETTE.paper;
+                ctx.fillRect(dotX - 1, dotY, 3, 3);
+            }
         }
         const arrowBeat = (stateTime * 6) % 1;
         ctx.fillStyle = PALETTE.gold;
@@ -20594,7 +20775,7 @@ syncSoundUI();
     // a tall soil dome with his wavy pink back over the top.
     function paintTravelBump(ctx) {
         const terrain = TERRAIN_TABLE[terrainIndex];
-        const progress = Math.max(0, Math.min(1, 1 - wormTimer / SETTINGS.gapSeconds));
+        const progress = Math.max(0, Math.min(1, 1 - wormTimer / gapForAppearance));
         const bumpX = Math.round(wormFromX + (wormToX - wormFromX) * progress);
         const bumpY = Math.round(wormFromY + (wormToY - wormFromY) * progress);
         const halfWidth = SETTINGS.travelBumpWidthPixels / 2;
@@ -20738,7 +20919,8 @@ syncSoundUI();
 
     // Draw the foreground soil lip that makes Wormy sit inside his hole.
     function paintHoleLip(ctx) {
-        if (wormState === WORM_STATE.HIDDEN || wormState === WORM_STATE.GAP) {
+        if (wormState === WORM_STATE.HIDDEN || wormState === WORM_STATE.GAP ||
+                wormState === WORM_STATE.SETTLE) {
             return;
         }
         const terrain = TERRAIN_TABLE[terrainIndex];
@@ -20854,66 +21036,87 @@ syncSoundUI();
         ctx.globalAlpha = SETTINGS.fullAlpha;
     }
 
-    // Draw seven hearts at the left, the field name at the right and the
-    // slips left in plain words along the bottom. A spent heart means one
-    // slip used. A dark band keeps every word legible over the seven
-    // different skies and grounds. The name follows the terrain index
-    // passed in, so a transition can keep the old field named until the
-    // wipe reaches the new one.
+    // Draw one 9 x 9 HUD socket: a dark well with a one-pixel outline in
+    // the colour that belongs to its row.
+    function paintHudSocket(ctx, socketX, socketY, outlineColor) {
+        const size = SETTINGS.pipSizePixels;
+        ctx.fillStyle = PALETTE.spotDark;
+        ctx.fillRect(socketX, socketY, size, size);
+        ctx.fillStyle = outlineColor;
+        ctx.fillRect(socketX, socketY, size, 1);
+        ctx.fillRect(socketX, socketY + size - 1, size, 1);
+        ctx.fillRect(socketX, socketY, 1, size);
+        ctx.fillRect(socketX + size - 1, socketY, 1, size);
+    }
+
+    // Draw the two-row HUD: five bandage pips grouped 2 / 2 / 1 at the
+    // left, five shell tracks at the right, and the field name centred
+    // below them. The pips count hits and the shells count slips, so the
+    // HUD never shows a number that disagrees with the run.
     function paintHud(ctx, hudTerrainIndex) {
         ctx.globalAlpha = SETTINGS.hudBandAlpha;
         ctx.fillStyle = PALETTE.ink;
         ctx.fillRect(0, 0, SETTINGS.stageSizePixels, SETTINGS.hudBandHeightPixels);
         ctx.globalAlpha = SETTINGS.fullAlpha;
-        const heartsLeft = Math.max(0, SETTINGS.slipsToEscapeWorm - slipCount());
-        for (let heartIndex = 0; heartIndex < SETTINGS.slipsToEscapeWorm; heartIndex++) {
-            const heartX = SETTINGS.heartStartX + heartIndex * SETTINGS.heartSpaceX;
-            const colors = heartIndex < heartsLeft ? HEART_COLORS : EMPTY_HEART_COLORS;
-            paintPixels(ctx, CUT_HEART, colors, heartX, SETTINGS.heartTopY, false, SETTINGS.heartScale);
+        const pipSize = SETTINGS.pipSizePixels;
+        let pipX = SETTINGS.pipStartX;
+        for (let pipIndex = 0; pipIndex < SETTINGS.hitsToCatchWorm; pipIndex++) {
+            if (pipIndex === 2 || pipIndex === 4) {
+                pipX += SETTINGS.pipGroupGapPixels;
+            }
+            paintHudSocket(ctx, pipX, SETTINGS.pipTopY, PALETTE.ink);
+            if (pipIndex < hitCount) {
+                paintPixels(ctx, CUT_BANDAGE_PIP, BANDAGE_PIP_COLORS,
+                    pipX, SETTINGS.pipTopY, false, 1);
+            }
+            pipX += pipSize + SETTINGS.pipGapPixels;
+        }
+        const shellWidth = SETTINGS.slipsToEscapeWorm * pipSize +
+            (SETTINGS.slipsToEscapeWorm - 1) * SETTINGS.shellGapPixels;
+        let shellX = SETTINGS.shellRightX - shellWidth;
+        for (let shellIndex = 0; shellIndex < SETTINGS.slipsToEscapeWorm; shellIndex++) {
+            paintHudSocket(ctx, shellX, SETTINGS.shellTopY, PALETTE.sand);
+            if (shellIndex < slipCount()) {
+                paintPixels(ctx, CUT_SHELL, SHELL_TRACK_COLORS,
+                    shellX, SETTINGS.shellTopY, false, 1);
+            }
+            shellX += pipSize + SETTINGS.shellGapPixels;
         }
         const shownTerrainIndex = typeof hudTerrainIndex === "number" ? hudTerrainIndex : terrainIndex;
         const fieldName = TERRAIN_TABLE[shownTerrainIndex].name;
-        const fieldWidth = pixelTextWidth(fieldName, SETTINGS.fieldLabelScale);
-        paintPixelText(ctx, fieldName, SETTINGS.fieldLabelRightX - fieldWidth / 2,
+        paintPixelText(ctx, fieldName, SETTINGS.fieldLabelCentreX,
             SETTINGS.fieldLabelY, PALETTE.gold, PALETTE.ink, SETTINGS.fieldLabelScale);
-        const slipsLeft = Math.max(0, SETTINGS.slipsToEscapeWorm - slipCount());
-        const journeyText = slipsLeft === 1
-            ? "1 SLIP TO THE BEACH"
-            : slipsLeft + " SLIPS TO THE BEACH";
-        paintPixelText(ctx, journeyText, SETTINGS.stageSizePixels / 2,
-            SETTINGS.journeyTextY, PALETTE.paper, PALETTE.ink, SETTINGS.journeyTextScale);
         ctx.fillStyle = PALETTE.gold;
         ctx.fillRect(0, SETTINGS.hudBandHeightPixels - 1, SETTINGS.stageSizePixels, 1);
     }
 
-    // A short, small flash after a whiff: the miss still costs a slip,
-    // but the field stays alive and Wormy dives instead of leaving.
-    function paintMissFlash(ctx) {
-        if (missFlashTimer <= 0) {
+    // A short, small flash after a slip: a miss says MISS! and an expired
+    // ring says TOO SLOW!. Both say HE DODGED! and both keep the field.
+    function paintSlipFlash(ctx) {
+        if (slipFlashTimer <= 0) {
             return;
         }
-        const alpha = Math.min(1, missFlashTimer / 0.30);
+        const alpha = Math.min(1, slipFlashTimer / 0.30);
         ctx.globalAlpha = alpha;
         paintRoundBlob(ctx, 44, 34, 112, 34, PALETTE.ink);
         paintRoundBlob(ctx, 46, 36, 108, 30, PALETTE.danger);
         ctx.globalAlpha = alpha * 0.92;
-        paintPixelText(ctx, "MISS!", SETTINGS.stageSizePixels / 2, 39,
-            PALETTE.paper, null, SETTINGS.journeyTextScale);
+        paintPixelText(ctx, slipFlashSlow ? "TOO SLOW!" : "MISS!",
+            SETTINGS.stageSizePixels / 2, 39, PALETTE.paper, null, SETTINGS.fieldLabelScale);
         paintPixelText(ctx, "HE DODGED!", SETTINGS.stageSizePixels / 2, 52,
-            PALETTE.ink, null, SETTINGS.journeyTextScale);
+            PALETTE.ink, null, SETTINGS.fieldLabelScale);
         ctx.globalAlpha = SETTINGS.fullAlpha;
     }
 
     // Paint the whole chase scene in its depth order.
     function paintPlayScene(ctx) {
         paintTerrain(ctx, terrainIndex);
-        paintGateShadow(ctx);
         paintWorm(ctx);
         paintDiveRing(ctx);
         paintHoleLip(ctx);
         paintEffects(ctx);
         paintCursor(ctx);
-        paintMissFlash(ctx);
+        paintSlipFlash(ctx);
         paintHud(ctx);
     }
 
@@ -20936,10 +21139,10 @@ syncSoundUI();
         const textCentreX = SETTINGS.cardLeftX + SETTINGS.cardWidth / 2;
         paintPixelText(ctx, SETTINGS.gameName, textCentreX, SETTINGS.cardTitleY,
             PALETTE.gold, null, SETTINGS.cardNameScale);
-        const cardLines = ["MOVE THE CURSOR", "SPACE OR TAP TO STRIKE", "STRIKE BEFORE THE RING", "7 HITS - 7 SLIPS LOSE"];
+        const cardLines = ["MOVE THE CURSOR", "SPACE OR TAP TO STRIKE", "5 HITS CATCH HIM", "5 SLIPS AND HE ESCAPES"];
         for (let lineIndex = 0; lineIndex < cardLines.length; lineIndex++) {
             const lineY = SETTINGS.cardFirstLineY + lineIndex * SETTINGS.cardLineSpaceY;
-            const lineColor = lineIndex === 2 ? PALETTE.danger : PALETTE.paper;
+            const lineColor = lineIndex === 3 ? PALETTE.danger : PALETTE.paper;
             paintPixelText(ctx, cardLines[lineIndex], textCentreX, lineY, lineColor, null, SETTINGS.cardTextScale);
         }
         const promptVisible = (stateTime % SETTINGS.promptBlinkSeconds) < SETTINGS.promptBlinkSeconds / 2;
@@ -20951,16 +21154,14 @@ syncSoundUI();
 
     /* ---------- CUTWORMFUN field-change plate (private) ---------- */
 
-    // Paint the bolt plate over the cleared field, then wipe the next
-    // terrain down from the top. A hit and a timeout share the plate but
-    // not its first line; the field cycle wraps 7 back to 1. There is no
-    // map card.
+    // Paint the bolt plate for one of the two field-changing hits, then
+    // wipe the next terrain down from the top. The plate names the exact
+    // destination, and the HUD keeps the old field name until play resumes.
     function paintTransition(ctx) {
         const oldIndex = (terrainIndex + TERRAIN_TABLE.length - 1) % TERRAIN_TABLE.length;
-        const wrapBack = terrainIndex === 0;
-        const plateLineOne = roundOutcome === "timeout" ? "HE GOT AWAY!" : "GOT HIM!";
-        const plateLineTwo = wrapBack ? "HE DOUBLES BACK" : "HE BOLTS TO THE";
-        const plateLineThree = wrapBack ? "TO THE GARDEN!" : "NEXT FIELD!";
+        const plateLineOne = "GOT HIM!";
+        const plateLineTwo = "HE BOLTS TO THE";
+        const plateLineThree = TERRAIN_TABLE[terrainIndex].name + "!";
         paintTerrain(ctx, oldIndex);
         const pulse = 0.5 + 0.5 *
             Math.sin(stateTime * 2 * Math.PI / SETTINGS.boltPulsePeriodSeconds);
@@ -20983,7 +21184,6 @@ syncSoundUI();
         }
         const blendProgress = Math.max(0, Math.min(1,
             (stateTime - SETTINGS.boltWarningSeconds) / SETTINGS.terrainBlendSeconds));
-        const hudTerrainIndex = blendProgress > 0 ? terrainIndex : oldIndex;
         if (blendProgress > 0) {
             const wipeY = Math.round(blendProgress * SETTINGS.stageSizePixels);
             ctx.save();
@@ -21012,7 +21212,7 @@ syncSoundUI();
             PALETTE.paper, PALETTE.ink, SETTINGS.warningTextScale);
         paintPixelText(ctx, plateLineThree, SETTINGS.warningBubbleX, SETTINGS.warningLineThreeY,
             PALETTE.gold, PALETTE.ink, SETTINGS.warningTextScale);
-        paintHud(ctx, hudTerrainIndex);
+        paintHud(ctx, oldIndex);
     }
 
     /* ---------- CUTWORMFUN finales (private) ---------- */
@@ -21122,8 +21322,13 @@ syncSoundUI();
             SETTINGS.endingScoreY, PALETTE.ink, null, 2);
         paintPixelText(ctx, "BEST " + best, SETTINGS.stageSizePixels / 2,
             SETTINGS.endingBestY, PALETTE.ink, null, 2);
-        paintPixelText(ctx, "HITS " + hitCount + "  SLIPS " + slipCount(),
-            SETTINGS.stageSizePixels / 2, SETTINGS.endingBreakdownY,
+        const catchLine = hitCount >= SETTINGS.hitsToCatchWorm
+            ? "HITS 5  CATCH +200"
+            : "HITS " + hitCount + "  NO CATCH";
+        paintPixelText(ctx, catchLine, SETTINGS.stageSizePixels / 2,
+            SETTINGS.endingBreakdownY, PALETTE.ink, null, 2);
+        paintPixelText(ctx, "MISS " + missCount + "  TIMEOUT " + fleeCount,
+            SETTINGS.stageSizePixels / 2, SETTINGS.endingFleesY,
             PALETTE.ink, null, 2);
         if (!endingHoldActive() &&
                 (stateTime % SETTINGS.promptBlinkSeconds) < SETTINGS.promptBlinkSeconds / 2) {
@@ -21341,7 +21546,7 @@ syncSoundUI();
         ctx.fillRect(SETTINGS.caughtEkgX + SETTINGS.caughtEkgWidthPixels - 14,
             SETTINGS.caughtEkgY + SETTINGS.caughtEkgHeightPixels, 6, 3);
         const blinkOn = (stateTime % 0.9) < 0.45;
-        ctx.fillStyle = blinkOn ? PALETTE.danger : PALETTE.heartEmpty;
+        ctx.fillStyle = blinkOn ? PALETTE.danger : PALETTE.inkSoft;
         ctx.fillRect(SETTINGS.caughtEkgX + SETTINGS.caughtEkgWidthPixels - 9,
             SETTINGS.caughtEkgY + 5, 4, 4);
     }
@@ -21585,7 +21790,7 @@ syncSoundUI();
         }
         let chromeMessage = messageText;
         if (state === STATE.CARD) {
-            chromeMessage = "move the cursor - strike before the ring shuts - 7 hits catch him, 7 slips free him";
+            chromeMessage = "move the cursor - strike before the ring shuts - 5 hits catch him, 5 slips and he escapes";
         }
         if (force || messageShown !== chromeMessage) {
             messageShown = chromeMessage;
@@ -21614,10 +21819,12 @@ syncSoundUI();
         aimY = SETTINGS.aimStartY;
         wormState = WORM_STATE.HIDDEN;
         surfaceSwingUsed = false;
-        missFlashTimer = 0;
-        roundOutcome = "hit";
-        roundSeconds = SETTINGS.diveRingBaseSeconds;
-        roundTimer = roundSeconds;
+        slipFlashTimer = 0;
+        slipFlashSlow = false;
+        fieldTightened = false;
+        ringSeconds = 0;
+        appearanceTimer = 0;
+        gapForAppearance = 0;
         state = STATE.CARD;
         stateTime = 0;
         clearHeldDirections();
@@ -21711,10 +21918,10 @@ syncSoundUI();
         id: SETTINGS.gameName,
         versionNumber: SETTINGS.versionNumber,
         name: "Cut Worm Fun",
-        tagline: "Chase Wormy through seven fields!",
-        concept: "Chase Wormy through seven fields. Strike before the gold ring shuts; seven hits catch him, seven slips free him.",
+        tagline: "Chase Wormy through three fields!",
+        concept: "Chase Wormy through Garden, Flowerbed and Glowcap Grove. Strike before the gold ring shuts; five hits catch him, five slips and he escapes.",
         actionLabel: "STRIKE",
-        hint: "W A S D or D-pad moves · SPACE or tap strikes · 7 hits catch him, 7 slips free him · ESC shelf",
+        hint: "W A S D or D-pad moves · SPACE or tap strikes · 5 hits catch him, 5 slips and he escapes · ESC shelf",
         previewPaint: paintPreview,
         start, stop, restart, update, paint, onDir, onAction, onStageTap, onAnyKey
     });
