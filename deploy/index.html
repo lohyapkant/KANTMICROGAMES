@@ -6,7 +6,7 @@
   Repository : https://github.com/lohyapkant/KANTMICROGAMES
   Play online: https://kantmicrogames.lohyapkant.workers.dev/
   Hosting    : Cloudflare Workers (https://workers.cloudflare.com/)
-  Current    : build 078-20261215 — CUTWORMFUN v7 on the native 200 x 200
+  Current    : build 079-20261216 — CUTWORMFUN v8 on the native 200 x 200
                grid: the 5-3-5 runaway chase through Garden, Flowerbed and
                Glowcap Grove, a per-surfacing gold ring, a two-row bandage and
                shell HUD, a shared ending banner and stats card, and a
@@ -2060,7 +2060,7 @@
 
 const APP = {
     name: "KANTMICROGAMES",
-    fileVersion: "078-20261215",       // build number of THIS one-file app
+    fileVersion: "079-20261216",       // build number of THIS one-file app
     savePrefix: "KANTMICROGAMES."      // best scores live at prefix + GAMEID + ".best"
 };
 
@@ -2801,7 +2801,7 @@ function paintPandaSnackPreview(ctx) {
    the module's own versionNumber, the build where its content last changed.
    Keep this table in step with plans/game-versions.txt; the check script,
    tests/check-project.py, compares them. */
-const GAME_REVISIONS = { PANDASNACK: { revision: 2, frozen: true }, BOOPEEK: { revision: 3, frozen: true }, DUCKLINE: { revision: 1, frozen: true }, SPROUTUP: { revision: 2, frozen: true }, SLIMEHOP: { revision: 1, frozen: true }, SNAILRACE: { revision: 1, frozen: true }, HUGPARADE: { revision: 3, frozen: true }, CATNAPCATCH: { revision: 2, frozen: true }, PENGUINSLIDE: { revision: 10, frozen: true }, CHASEKILLKANT: { revision: 5, frozen: true }, HESHETHEYIT: { revision: 3, frozen: true }, SIMONENUTS: { revision: 2, frozen: true }, CUTWORMFUN: { revision: 7, frozen: true } };
+const GAME_REVISIONS = { PANDASNACK: { revision: 2, frozen: true }, BOOPEEK: { revision: 3, frozen: true }, DUCKLINE: { revision: 1, frozen: true }, SPROUTUP: { revision: 2, frozen: true }, SLIMEHOP: { revision: 1, frozen: true }, SNAILRACE: { revision: 1, frozen: true }, HUGPARADE: { revision: 3, frozen: true }, CATNAPCATCH: { revision: 2, frozen: true }, PENGUINSLIDE: { revision: 10, frozen: true }, CHASEKILLKANT: { revision: 5, frozen: true }, HESHETHEYIT: { revision: 3, frozen: true }, SIMONENUTS: { revision: 2, frozen: true }, CUTWORMFUN: { revision: 8, frozen: true } };
 
 /* The identity line's sizes, named so the code below has no loose numbers.
    The height is only a fallback: the real height comes from the CSS. */
@@ -3287,11 +3287,11 @@ const SHELF_GUIDES = {
         "name": "CUTWORMFUN",
         "action": "STRIKE",
         "controls": "W A S D or D-pad moves · SPACE or tap strikes · 5 hits catch him, 5 slips and he escapes · ESC shelf",
-        "run": "about 20-45 seconds",
+        "run": "about 15-40 seconds",
         "save": "none",
         "online": "no",
         "players": 1,
-        "short": "CUTWORMFUN is a three-field garden chase. Move the reticle with WASD, the arrows or the direction pad, then press SPACE, the action pad or tap the stage to STRIKE Wormy. He peeks from a soil hole, holds for one swing, crouches and ducks while a fresh gold ring closes. Five clean hits catch him; the second and fourth bandages bolt him from Garden to Flowerbed to Glowcap Grove. A miss or an expired ring is one slip: he dodges to another hole and the field stays. Five slips and he escapes to the beach. Scissors, grab hand and punch fist all strike alike; swing as he settles.",
+        "short": "CUTWORMFUN is a three-field worm chase. Move the reticle with WASD, the arrows or the direction pad, then press SPACE, the action pad or tap the stage to STRIKE Wormy. He pops from a soil hole and holds while a gold ring closes; hit before it snaps shut. Five clean hits catch him, and the second and fourth bandages bolt him from Garden to Flowerbed to Glowcap Grove. A miss or a dead ring is one slip: he dodges and the field stays. Each slip stamps a coral cross on the HUD, and five crosses send him to the beach. Scissors, grab hand and punch fist all strike alike; lead him, then swing as he settles.",
         "full": null
     }
 };
@@ -18979,7 +18979,7 @@ syncSoundUI();
 
 
 /* ==================================================================
-   PART 5-M — CUTWORMFUN module (content 078-20261215)
+   PART 5-M — CUTWORMFUN module (content 079-20261216)
    PRIVATE to CUTWORMFUN. Shared: the contract, the PART 1 pixel
    helpers, readBest / saveBest, playSoundCue with a registered cue
    name, motionIsReduced, holdEnding / endingHoldActive, and
@@ -19004,11 +19004,12 @@ syncSoundUI();
      holds. A miss or an expired ring is one slip: he dodges to another
      fixed hole, the field stays, and the next surfacing gets a fresh
      ring. A slip never plays the big bolt plate.
-   - The first hit in a field tightens the next surfacing by 0.10 s of
-     ring and 0.05 s of hold. The second resolves the field.
+   - The first hit in a field tightens the next surfacing by 0.15 s of
+     ring and 0.08 s of hold. The second resolves the field.
    - The HUD is two rows inside the 30 px band: five bandage pips
-     grouped 2 / 2 / 1 at the left, five shell tracks at the right, and
-     the field name centred on the second row.
+     grouped 2 / 2 / 1 at the left, five coral slip marks at the right,
+     and the field name centred on the second row. A filled cross means
+     one slip closer to the beach.
    - Only the second and fourth bandages end a field. The bolt plate
      reads GOT HIM! / HE BOLTS TO THE / FLOWERBED! or GLOWCAP GROVE!,
      then a soft wipe into the new terrain. There is no map card.
@@ -19024,7 +19025,7 @@ syncSoundUI();
 
     const SETTINGS = {
         gameName: "CUTWORMFUN",
-        versionNumber: "078-20261215",
+        versionNumber: "079-20261216",
         stageSizePixels: 200,                  // the shared square stage, native art
         saveKey: "KANTMICROGAMES.CUTWORMFUN.best", // label only; the shell builds the real key
 
@@ -19058,10 +19059,10 @@ syncSoundUI();
         wormStrikeOffsetY: -30,                // strikes are measured at the body centre
         peekDurationSeconds: 0.35,             // nose-out peek before the full pop
         firstPeekBonusSeconds: 0.18,           // the first peek of a field is a little longer
-        fieldTightenRingSeconds: 0.10,         // the first field hit shortens the next ring by this
-        fieldTightenHoldSeconds: 0.05,         // the first field hit shortens the next hold by this
-        minRingSeconds: 0.50,                  // the ring never gets shorter than this
-        minHoldSeconds: 0.35,                  // the strikeable hold never gets shorter than this
+        fieldTightenRingSeconds: 0.15,         // the first field hit shortens the next ring by this
+        fieldTightenHoldSeconds: 0.08,         // the first field hit shortens the next hold by this
+        minRingSeconds: 0.90,                  // the ring never gets shorter than this
+        minHoldSeconds: 0.50,                  // the strikeable hold never gets shorter than this
         minSettleSeconds: 0.05,                // shortest held beat before a field's first peek
         minGapSeconds: 0.05,                   // shortest underground gap between two holes
         hurtDurationSeconds: 0.30,             // hit flash before the field changes
@@ -19093,23 +19094,23 @@ syncSoundUI();
         warningBubbleWidthPixels: 168,         // warning bubble width
         warningBubbleHeightPixels: 66,         // warning bubble height
 
-        /* ----- HUD (bandage pips left, shells right, field name centred below) ----- */
+        /* ----- HUD (bandage pips left, slip marks right, field name centred below) ----- */
         hudBandHeightPixels: 30,               // dark top band behind the HUD
         hudBandAlpha: 0.72,                    // how much the band dims the art
         pipStartX: 8,                          // first bandage pip column
-        pipTopY: 2,                            // top row of the pips and shells
+        pipTopY: 2,                            // top row of the pips and slip marks
         pipSizePixels: 9,                      // socket and pip art size
         pipGapPixels: 2,                       // gap inside a 2 / 2 / 1 group
         pipGroupGapPixels: 4,                  // wider gap between the three groups
-        shellRightX: 192,                      // right edge of the five shell tracks
-        shellTopY: 2,                          // shell tracks share the top row
-        shellGapPixels: 2,                     // gap between shell tracks
+        slipRightX: 192,                       // right edge of the five slip marks
+        slipTopY: 2,                           // slip marks share the top row
+        slipGapPixels: 2,                      // gap between slip marks
         fieldLabelCentreX: 100,                // field name centre on the second row
         fieldLabelY: 17,                       // field name row
         fieldLabelScale: 2,                    // field name text scale
         hudShadowPixels: 1,                    // ink shadow depth for HUD text
 
-        /* ----- how-to card layout (four lines, 15/22/22/21 characters) ----- */
+        /* ----- how-to card layout (four lines, 15/22/16/22 characters) ----- */
         cardLeftX: 2,                          // card plate left edge
         cardTopY: 20,                          // card plate top edge
         cardWidth: 196,                        // card plate width
@@ -19469,10 +19470,8 @@ syncSoundUI();
         P: PALETTE.wormBelly
     };
 
-    const SHELL_TRACK_COLORS = {
-        S: PALETTE.sand,
-        B: PALETTE.sea,
-        P: PALETTE.paper
+    const SLIP_MARK_COLORS = {
+        C: PALETTE.coral
     };
 
     const DRINK_COLORS = {
@@ -19655,16 +19654,17 @@ syncSoundUI();
         "....W...."
     ];
 
-    /* One 9 x 9 HUD shell track: sand rim and ridges, sea-blue fill. */
-    const CUT_SHELL = [
+    /* One 9 x 9 HUD slip mark: a coral cross, so a mistake reads as a
+       mistake at a glance instead of a mysterious blue circle. */
+    const CUT_SLIP_MARK = [
         ".........",
-        "...SSS...",
-        "..SBBBS..",
-        ".SBPBBBS.",
-        "SBBBBBBBS",
-        "SBBBBBBBS",
-        ".SBBBBBS.",
-        "..SSSSS..",
+        ".CC...CC.",
+        "..CC.CC..",
+        "...CCC...",
+        "....C....",
+        "...CCC...",
+        "..CC.CC..",
+        ".CC...CC.",
         "........."
     ];
 
@@ -19745,7 +19745,7 @@ syncSoundUI();
         {
             name: "GARDEN",
             sky: "#A8D8EA", light: "#8A5A3B", mid: "#6B4A32", dark: "#4A3323", accent: "#7CB35A",
-            ringSeconds: 2.80, holdSeconds: 1.20, duckSeconds: 0.28,
+            ringSeconds: 2.40, holdSeconds: 0.95, duckSeconds: 0.28,
             textureRows: [48, 76, 104, 132, 160, 184],
             joints: [],
             props: [["seedling", 18, 52], ["grass", 62, 78], ["seedling", 168, 60], ["grass", 136, 120], ["seedling", 34, 148], ["grass", 176, 172]],
@@ -19755,7 +19755,7 @@ syncSoundUI();
         {
             name: "FLOWERBED",
             sky: "#F7D6E0", light: "#8A5A6A", mid: "#6E4454", dark: "#4E2E3C", accent: "#E86A8A",
-            ringSeconds: 2.50, holdSeconds: 1.10, duckSeconds: 0.25,
+            ringSeconds: 2.10, holdSeconds: 0.85, duckSeconds: 0.25,
             textureRows: [48, 80, 112, 144, 172],
             joints: [],
             props: [["flower", 26, 52], ["petal", 104, 44], ["flower", 172, 68], ["flower", 60, 124], ["petal", 144, 160]],
@@ -19766,7 +19766,7 @@ syncSoundUI();
             name: "GLOWCAP GROVE",
             sky: "#232B4A", light: "#4C5A46", mid: "#33402F", dark: "#1E2A22", accent: "#8FE3CF",
             rim: "#B8E6A0",
-            ringSeconds: 2.00, holdSeconds: 1.00, duckSeconds: 0.22,
+            ringSeconds: 1.75, holdSeconds: 0.70, duckSeconds: 0.22,
             textureRows: [50, 80, 110, 140, 170],
             joints: [],
             props: [["mushroom", 2, 20], ["mushroom", 177, 16], ["mushroomSmall", 150, 22], ["fern", 44, 176], ["fern", 2, 158]],
@@ -21050,8 +21050,8 @@ syncSoundUI();
     }
 
     // Draw the two-row HUD: five bandage pips grouped 2 / 2 / 1 at the
-    // left, five shell tracks at the right, and the field name centred
-    // below them. The pips count hits and the shells count slips, so the
+    // left, five slip marks at the right, and the field name centred
+    // below them. The pips count hits and the crosses count slips, so the
     // HUD never shows a number that disagrees with the run.
     function paintHud(ctx, hudTerrainIndex) {
         ctx.globalAlpha = SETTINGS.hudBandAlpha;
@@ -21071,16 +21071,16 @@ syncSoundUI();
             }
             pipX += pipSize + SETTINGS.pipGapPixels;
         }
-        const shellWidth = SETTINGS.slipsToEscapeWorm * pipSize +
-            (SETTINGS.slipsToEscapeWorm - 1) * SETTINGS.shellGapPixels;
-        let shellX = SETTINGS.shellRightX - shellWidth;
-        for (let shellIndex = 0; shellIndex < SETTINGS.slipsToEscapeWorm; shellIndex++) {
-            paintHudSocket(ctx, shellX, SETTINGS.shellTopY, PALETTE.sand);
-            if (shellIndex < slipCount()) {
-                paintPixels(ctx, CUT_SHELL, SHELL_TRACK_COLORS,
-                    shellX, SETTINGS.shellTopY, false, 1);
+        const slipWidth = SETTINGS.slipsToEscapeWorm * pipSize +
+            (SETTINGS.slipsToEscapeWorm - 1) * SETTINGS.slipGapPixels;
+        let slipX = SETTINGS.slipRightX - slipWidth;
+        for (let slipIndex = 0; slipIndex < SETTINGS.slipsToEscapeWorm; slipIndex++) {
+            paintHudSocket(ctx, slipX, SETTINGS.slipTopY, PALETTE.sand);
+            if (slipIndex < slipCount()) {
+                paintPixels(ctx, CUT_SLIP_MARK, SLIP_MARK_COLORS,
+                    slipX, SETTINGS.slipTopY, false, 1);
             }
-            shellX += pipSize + SETTINGS.shellGapPixels;
+            slipX += pipSize + SETTINGS.slipGapPixels;
         }
         const shownTerrainIndex = typeof hudTerrainIndex === "number" ? hudTerrainIndex : terrainIndex;
         const fieldName = TERRAIN_TABLE[shownTerrainIndex].name;
@@ -21918,8 +21918,8 @@ syncSoundUI();
         id: SETTINGS.gameName,
         versionNumber: SETTINGS.versionNumber,
         name: "Cut Worm Fun",
-        tagline: "Chase Wormy through three fields!",
-        concept: "Chase Wormy through Garden, Flowerbed and Glowcap Grove. Strike before the gold ring shuts; five hits catch him, five slips and he escapes.",
+        tagline: "whack the worm before he bolts!",
+        concept: "Wormy is on the run! Strike while the gold ring is open: five bonks put him on the trophy wall, five slips and he is sipping a drink on the beach.",
         actionLabel: "STRIKE",
         hint: "W A S D or D-pad moves · SPACE or tap strikes · 5 hits catch him, 5 slips and he escapes · ESC shelf",
         previewPaint: paintPreview,
