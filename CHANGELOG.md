@@ -13,6 +13,15 @@ A short record of every build, newest first. Each entry gives the build ID, the 
 - **Corrected 2026-12-02:** the 054 and 055 entries first said the session exposed no token meter. The OpenCode session does keep per-message token counts; build 055 now records the measured build window. The 054 row is left as written and its reading is not reconstructed.
 
 <!-- NEW ENTRIES: paste the newest short entry on the line below this comment, above the previous newest. Never edit older entries except to add a dated correction line in the header. -->
+## 081-20261217 — 2026-12-17 (HESHETHEYIT v4: native 200 x 200 one-pixel art, a hidden bud, bordered endings and the one-pixel art ratchet)
+
+Built from prompt: P-081 (`prompts/P-081_heshetheyit-v4.txt`); prompt author Owner, effort High
+Tool and model: **DeepSeek V4.1 Flash 1214 Free** (OpenCode); effort High
+What changed: HESHETHEYIT v4 only, from the owner's unfreeze, plus the one-pixel art ratchet promised in build 080. The game is redrawn on the native 200 x 200 grid at scale 1 with one-pixel 6 x 8 body and 8 x 12 title text, and `GAME_ART_SIZES` now gives HESHETHEYIT 200 art. The how-to and PICK cards show a closed bud that hides the petal count; PICK blooms it with a POP. A happy answer ends in a bordered gold-and-rose heart vignette and a sad answer in a bordered lilac rain vignette, with the full answer (`SHE LOVES ME!` or `SHE LOVES ME NOT!`) in title type; each saves the last answer, plays FANFARE or BOOP, holds input with `holdEnding()` and waits for AGAIN. Choices and pulls play TICK by name, and R or RESTART returns to the how-to card while a press on the card starts play. The checker gains `one-pixel-art`, a one-way `plans/one-pixel-baseline.txt` ratchet over the 200-art modules (CUTWORMFUN's 18 scaled sprites and 18 legacy text calls are grandfathered until its v9 pass; HESHETHEYIT has no row), with four planted fault cases. The shelf guide is unchanged as the owner asked; the other twelve modules stay byte-identical.
+Games changed: HESHETHEYIT v4 (081-20261217, `8d311f4ebbb91f98`).
+Checked: 44 rule checks, check-project.py, both inline scripts and 124 fault cases (0 unexpected) PASS on the refreshed mirror and again on the live tree after the one-step swap; node --check clean; a headless Node harness passes every contract, card, bud/open extent, sky, cue, hold, ending, restart and shelf-preview probe; the one-pixel-art check reports zero HESHETHEYIT violations and the twelve legacy module hashes are unchanged.
+Not checked: the owner playtest; a physical iPhone 16 Pro Max and a computer as the final gates; the live Cloudflare page; the real look of the one-pixel art, bud bloom and bordered endings at phone size (headless probes only).
+Time and usage: not recorded as a build delta (session-spanning across 2026-12-17 and 2026-12-18 and the token-limit pause; the two two-day stats windows do not match, so no delta is claimed).
 ## 080-20261216 — 2026-12-16 (the rules and shell foundation: restart, hold, one-pixel art, offline-first)
 
 Built from prompt: P-080 (`prompts/P-080_rules-restart-1px-multiplayer.txt`); prompt author Owner, effort High  
