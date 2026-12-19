@@ -13,6 +13,15 @@ A short record of every build, newest first. Each entry gives the build ID, the 
 - **Corrected 2026-12-02:** the 054 and 055 entries first said the session exposed no token meter. The OpenCode session does keep per-message token counts; build 055 now records the measured build window. The 054 row is left as written and its reading is not reconstructed.
 
 <!-- NEW ENTRIES: paste the newest short entry on the line below this comment, above the previous newest. Never edit older entries except to add a dated correction line in the header. -->
+## 082-20261218 — 2026-12-18 (HESHETHEYIT v5: a fresh symmetric night saucer and livelier skies)
+
+Built from prompt: P-082 (`prompts/P-082_heshetheyit-v5.txt`); prompt author Owner, effort High
+Tool and model: **DeepSeek V4.1 Flash 1214 Free** (OpenCode); effort High
+What changed: HESHETHEYIT v5 only, from the owner's `GO -UNFREEZE HESHETHEYIT`. The night saucer is redrawn as a fresh 26 x 16 one-pixel map, symmetric about its centre: a 10 px glass dome, a wide elliptical hull, five evenly spaced neon chase lamps and one centred two-pixel red beacon with a glow. The skies are livelier: four clouds with their own shapes and drift speeds, five bees, five birds, eight fireflies and 52 stars, about a quarter of them cross-shaped twinklers, all with varied motion phases. The happy and sad ending vignettes are lifted to match (three clouds each, five hearts and two twinkling sparkles in the happy scene, ten looping rain streaks in the sad scene) and the shelf preview keeps a lighter three-cloud, three-bee sky. Every sprite and map stays at scale 1; the shelf guide, hint copy and `CONTROLS.md` are unchanged; the other twelve game modules stay byte-identical.
+Games changed: HESHETHEYIT v5 (082-20261218, `eca6f476e9a49da9`).
+Checked: 44 rule checks, check-project.py, both inline scripts and 124 fault cases (0 unexpected) PASS on the refreshed mirror and again on the live tree after the one-step swap; node --check clean; a headless Node harness passes every contract, flow, saucer, sky-count, ending-vignette and shelf-preview probe; the twelve legacy module hashes are unchanged.
+Not checked: the owner playtest; a physical iPhone 16 Pro Max and a computer as the final gates; the live Cloudflare page; the real look of the new saucer and livelier skies at phone size (headless probes only).
+Time and usage: not recorded as a build delta (session-spanning across 2026-12-18 and 2026-12-19 with provider pauses; the two-day stats window does not match the start reading).
 ## 081-20261217 — 2026-12-17 (HESHETHEYIT v4: native 200 x 200 one-pixel art, a hidden bud, bordered endings and the one-pixel art ratchet)
 
 Built from prompt: P-081 (`prompts/P-081_heshetheyit-v4.txt`); prompt author Owner, effort High

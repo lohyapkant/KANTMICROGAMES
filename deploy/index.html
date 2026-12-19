@@ -6,11 +6,12 @@
   Repository : https://github.com/lohyapkant/KANTMICROGAMES
   Play online: https://kantmicrogames.lohyapkant.workers.dev/
   Hosting    : Cloudflare Workers (https://workers.cloudflare.com/)
-  Current    : build 081-20261217 — HESHETHEYIT v4: native 200 x 200
-               one-pixel art and text, a closed bud hiding the petal count,
-               a happy/sad bordered ending vignette, named sound cues, the
-               ending hold and restart-to-how-to, plus the one-pixel art
-               ratchet; the other twelve game modules stay unchanged
+  Current    : build 082-20261218 — HESHETHEYIT v5: a fresh symmetric 26 x 16
+               one-pixel night saucer with a centred dome, five chase lamps
+               and a centred beacon; livelier skies (four clouds, five bees,
+               five birds, eight fireflies, 52 twinkling stars); a lighter
+               ending-vignette and shelf-preview uplift; the other twelve
+               game modules stay unchanged
   Names      : project and on-screen brand KANTMICROGAMES ·
                save keys and the console tag use the KANTMICROGAMES prefix
   Build log  : build 028-20261114, DeepSeek V4.1 Flash Free (OpenCode) — a short
@@ -2060,7 +2061,7 @@
 
 const APP = {
     name: "KANTMICROGAMES",
-    fileVersion: "081-20261217",       // build number of THIS one-file app
+    fileVersion: "082-20261218",       // build number of THIS one-file app
     savePrefix: "KANTMICROGAMES."      // best scores live at prefix + GAMEID + ".best"
 };
 
@@ -3139,7 +3140,7 @@ function paintPandaSnackPreview(ctx) {
    the module's own versionNumber, the build where its content last changed.
    Keep this table in step with plans/game-versions.txt; the check script,
    tests/check-project.py, compares them. */
-const GAME_REVISIONS = { PANDASNACK: { revision: 2, frozen: true }, BOOPEEK: { revision: 3, frozen: true }, DUCKLINE: { revision: 1, frozen: true }, SPROUTUP: { revision: 2, frozen: true }, SLIMEHOP: { revision: 1, frozen: true }, SNAILRACE: { revision: 1, frozen: true }, HUGPARADE: { revision: 3, frozen: true }, CATNAPCATCH: { revision: 2, frozen: true }, PENGUINSLIDE: { revision: 10, frozen: true }, CHASEKILLKANT: { revision: 5, frozen: true }, HESHETHEYIT: { revision: 4, frozen: true }, SIMONENUTS: { revision: 2, frozen: true }, CUTWORMFUN: { revision: 8, frozen: true } };
+const GAME_REVISIONS = { PANDASNACK: { revision: 2, frozen: true }, BOOPEEK: { revision: 3, frozen: true }, DUCKLINE: { revision: 1, frozen: true }, SPROUTUP: { revision: 2, frozen: true }, SLIMEHOP: { revision: 1, frozen: true }, SNAILRACE: { revision: 1, frozen: true }, HUGPARADE: { revision: 3, frozen: true }, CATNAPCATCH: { revision: 2, frozen: true }, PENGUINSLIDE: { revision: 10, frozen: true }, CHASEKILLKANT: { revision: 5, frozen: true }, HESHETHEYIT: { revision: 5, frozen: true }, SIMONENUTS: { revision: 2, frozen: true }, CUTWORMFUN: { revision: 8, frozen: true } };
 
 /* The identity line's sizes, named so the code below has no loose numbers.
    The height is only a fallback: the real height comes from the CSS. */
@@ -17066,7 +17067,7 @@ syncSoundUI();
     /* ---------- HESHETHEYIT settings (private) ---------- */
     const SETTINGS = {
         gameName: "HESHETHEYIT",
-        versionNumber: "081-20261217",
+        versionNumber: "082-20261218",
         stageSize: 200,
         saveKey: "KANTMICROGAMES.HESHETHEYIT.best",   // a label; the shell owns the real key
 
@@ -17165,32 +17166,41 @@ syncSoundUI();
         /* Sky life. Times are seconds; speeds are pixels per second. */
         cloudDriftSpeed: 4.0,
         cloudSecondDriftSpeed: 2.8,
+        cloudThirdDriftSpeed: 5.2,
+        cloudFourthDriftSpeed: 3.4,
         beeOrbitSpeed: 0.9,
+        beeOrbitStep: 0.13,
         beeBobSpeed: 1.7,
+        beeBobStep: 0.09,
+        beePhaseStep: 1.2,
         beeFlapSpeed: 16,
         birdSpeed: 12,
+        birdSpeedStep: 0.6,
         birdFlapSpeed: 4,
+        birdPhaseStep: 1.7,
         fireflyBlinkSpeed: 1.7,
         fireflyPhaseStep: 1.3,
         fireflyOrbitSpeed: 0.7,
+        fireflyOrbitStep: 0.06,
         fireflyBobSpeed: 0.9,
+        fireflyBobStep: 0.05,
         fireflyGlowOffset: 4,
         starTwinkleSpeed: 2,
+        starTwinkleRange: 1.4,
         starHeightFraction: 0.55,
         ufoCrossSeconds: 20,           // one crossing about every twenty seconds
-        ufoChaseSpeed: 3,              // how fast the lights and dot step
+        ufoChaseSpeed: 3,              // how fast the lights and beacon step
         ufoChaseFrames: 4,
         ufoChaseLit: 2,                // how many of the four chase steps light a lamp
         ufoLightCount: 5,
-        ufoLightStep: 4,
-        ufoLightStartX: 2,
+        ufoLightStep: 5,
+        ufoLightStartX: 3,
         ufoLightRow: 10,
-        ufoScannerRow: 12,
-        ufoScannerGlowRow: 11,
-        ufoDotStep: 2,
-        ufoDotStartX: 2,
-        ufoDotSpan: 14,
-        ufoWidth: 22,
+        ufoBeaconX: 12,                // an even hull centres its beacon on two pixels
+        ufoBeaconWidth: 2,
+        ufoBeaconRow: 13,
+        ufoBeaconGlowRow: 14,
+        ufoWidth: 26,
         ufoHeight: 16,
         ufoFractionY: 0.12,
         ufoMoonClearanceRange: 28,      // begin a gentle rise before the moon
@@ -17216,7 +17226,7 @@ syncSoundUI();
         vignetteHeartPhaseStep: 1.1,
         vignetteSparklePulse: 2,
         vignetteSparkleSpeed: 2,
-        vignetteRainCount: 7,
+        vignetteRainCount: 10,
         vignetteRainSpeed: 28,
         vignetteRainLength: 4,
         vignetteRainGap: 44,
@@ -17358,24 +17368,34 @@ syncSoundUI();
         vignetteCloudOneY: 64,
         vignetteCloudTwoX: 42,
         vignetteCloudTwoY: 74,
+        vignetteCloudThreeX: 158,
+        vignetteCloudThreeY: 82,
         vignetteHeartOneX: 150,
         vignetteHeartOneY: 98,
         vignetteHeartTwoX: 170,
         vignetteHeartTwoY: 124,
         vignetteHeartThreeX: 42,
         vignetteHeartThreeY: 118,
+        vignetteHeartFourX: 28,
+        vignetteHeartFourY: 92,
+        vignetteHeartFiveX: 154,
+        vignetteHeartFiveY: 134,
         vignetteSparkleOneX: 164,
         vignetteSparkleOneY: 64,
         vignetteSparkleTwoX: 36,
         vignetteSparkleTwoY: 124,
+        vignetteSparkleThreeX: 64,
+        vignetteSparkleThreeY: 66,
+        vignetteSparkleFourX: 136,
+        vignetteSparkleFourY: 128,
         vignetteTearOneX: 48,
         vignetteTearOneY: 104,
         vignetteTearTwoX: 160,
         vignetteTearTwoY: 112,
         vignetteTearThreeX: 36,
         vignetteTearThreeY: 128,
-        vignetteRainFirstX: 18,
-        vignetteRainStepX: 24,
+        vignetteRainFirstX: 14,
+        vignetteRainStepX: 18,
         vignetteRainTop: 88,
         vignetteRainSpan: 46,
         vignettePuddleLeft: 40,
@@ -17420,33 +17440,39 @@ syncSoundUI();
         sunRayCount: 8,
         moonRadius: 10,
         moonInnerRadius: 8,
-        starCount: 32,
-        starBigEvery: 6,
+        starCount: 52,
+        starBigEvery: 4,
         cloudWidth: 26,
         cloudHeight: 10,
         cloudOneFractionX: 0.12,
         cloudTwoFractionX: 0.62,
         cloudOneFractionY: 0.10,
         cloudTwoFractionY: 0.25,
+        cloudThreeFractionX: 0.38,
+        cloudFourFractionX: 0.84,
+        cloudThreeFractionY: 0.05,
+        cloudFourFractionY: 0.18,
+        previewCloudCount: 3,
         cloudWrapPixels: 80,
         cloudOffPixels: 40,
-        birdCount: 2,
-        birdFirstFractionX: 0.24,
-        birdSpacing: 44,
+        birdCount: 5,
+        birdFirstFractionX: 0.08,
+        birdSpacing: 38,
         birdWrapPixels: 44,
         birdOffPixels: 22,
-        birdFractionY: 0.20,
-        birdSpacingY: 14,
-        beeCount: 2,
-        beeFirstFractionX: 0.22,
-        beeSpacing: 0.22,
-        beeFractionY: 0.26,
-        beeSpacingY: 0.16,
+        birdFractionY: 0.14,
+        birdSpacingY: 10,
+        beeCount: 5,
+        beeFirstFractionX: 0.08,
+        beeSpacing: 0.20,
+        beeFractionY: 0.16,
+        beeSpacingY: 0.07,
         beeSwayX: 16,
         beeSwayY: 8,
-        fireflyCount: 4,
-        fireflyFirstFractionX: 0.16,
-        fireflySpacingX: 0.20,
+        previewBeeCount: 3,
+        fireflyCount: 8,
+        fireflyFirstFractionX: 0.08,
+        fireflySpacingX: 0.12,
         fireflyFractionY: 0.50,
         fireflySecondRow: 0.14,
         fireflySwayX: 10,
@@ -17544,6 +17570,35 @@ syncSoundUI();
         "..DDDDDDDDDDDDDDDDDDDDDD.."
     ];
 
+    /* Two more one-pixel cloud shapes, so the four clouds are not copies. */
+    const CLOUD_WISP_MAP = [
+        ".....LLLL......",
+        "...LLLLLLLL....",
+        "..LLLLLLLLLL...",
+        ".LLLLLLLLLLLLL.",
+        "..DDDDDDDDDDD..",
+        "...DDDDDDDDD..."
+    ];
+    const CLOUD_LONG_MAP = [
+        "..........LLLLLLLL..............",
+        ".......LLLLLLLLLLLLLL...........",
+        "....LLLLLLLLLLLLLLLLLLLL........",
+        "..LLLLLLLLLLLLLLLLLLLLLLLLLL....",
+        ".LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL.",
+        "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD",
+        ".DDDDDDDDDDDDDDDDDDDDDDDDDDDDDD.",
+        "..DDDDDDDDDDDDDDDDDDDDDDDDDD...."
+    ];
+
+    /* Four clouds with their own shapes, heights and drift speeds. The shelf
+       preview uses the first three, so its smaller sky stays open. */
+    const CLOUD_LAYERS = [
+        { map: CLOUD_MAP, fractionX: LAYOUT.cloudOneFractionX, fractionY: LAYOUT.cloudOneFractionY, speed: SETTINGS.cloudDriftSpeed },
+        { map: CLOUD_MAP, fractionX: LAYOUT.cloudTwoFractionX, fractionY: LAYOUT.cloudTwoFractionY, speed: SETTINGS.cloudSecondDriftSpeed },
+        { map: CLOUD_WISP_MAP, fractionX: LAYOUT.cloudThreeFractionX, fractionY: LAYOUT.cloudThreeFractionY, speed: SETTINGS.cloudThirdDriftSpeed },
+        { map: CLOUD_LONG_MAP, fractionX: LAYOUT.cloudFourFractionX, fractionY: LAYOUT.cloudFourFractionY, speed: SETTINGS.cloudFourthDriftSpeed }
+    ];
+
     const BEE_UP_MAP = [
         "W.......W",
         ".WW...WW.",
@@ -17604,24 +17659,25 @@ syncSoundUI();
         redDim: "#8E2B3C"
     };
 
-    /* A 22 x 16 map makes the saucer's fixed glass and hull easy to read. */
+    /* A 26 x 16 map with every row symmetric about its centre: a centred
+       glass dome, a wide elliptical hull and a tapered rim. */
     const UFO_MAP = [
-        ".........gg...........",
-        "........gGGg..........",
-        ".......gGGGGg.........",
-        "......gGGGGGGg........",
-        ".....gGGGGGGGGg.......",
-        "....gGGGGGGGGGGg......",
-        "...AGGGGGGGGGGGGA.....",
-        "..AAAAAAAAAAAAAAAAAA..",
-        "..TTTTTTTTTTTTTTTTTT..",
-        ".MMMMMMMMMMMMMMMMMMMM.",
-        ".MMMMMMMMMMMMMMMMMMMM.",
-        ".MMMMMMMMMMMMMMMMMMMM.",
-        "..DDDDDDDDDDDDDDDDDD..",
-        "..rrrrrrrrrrrrrrrrrr..",
-        "......................",
-        "......................"
+        "............gg............",
+        "...........gGGg...........",
+        "..........gGGGGg..........",
+        ".........gGGGGGGg.........",
+        "........gGGGGGGGGg........",
+        ".......gGGGGGGGGGGg.......",
+        "......AGGGGGGGGGGGGA......",
+        "....AAAAAAAAAAAAAAAAAA....",
+        "...TTTTTTTTTTTTTTTTTTTT...",
+        "..MMMMMMMMMMMMMMMMMMMMMM..",
+        "..MMMMMMMMMMMMMMMMMMMMMM..",
+        "MMMMMMMMMMMMMMMMMMMMMMMMMM",
+        ".DDDDDDDDDDDDDDDDDDDDDDDD.",
+        "..DDDDDDDDDDDDDDDDDDDDDD..",
+        "...rrrrrrrrrrrrrrrrrrrr...",
+        "....rrrrrrrrrrrrrrrrrr...."
     ];
     const UFO_MAP_COLOURS = {
         g: UFO_COLOURS.glint,
@@ -17839,6 +17895,7 @@ syncSoundUI();
                 fractionX: random(),
                 fractionY: random() * SETTINGS.starHeightFraction,
                 phase: random() * Math.PI * 2,
+                twinkle: random() * SETTINGS.starTwinkleRange,
                 big: index % LAYOUT.starBigEvery === 0
             });
         }
@@ -18002,9 +18059,9 @@ syncSoundUI();
         }
     }
 
-    /* A small one-pixel cloud with a soft underside. */
-    function paintCloud(ctx, x, y, look) {
-        paintPixels(ctx, CLOUD_MAP, { L: look.cloud, D: look.cloudShade },
+    /* A one-pixel cloud with a soft underside; the caller may choose a shape. */
+    function paintCloud(ctx, x, y, look, map) {
+        paintPixels(ctx, map || CLOUD_MAP, { L: look.cloud, D: look.cloudShade },
             Math.round(x), Math.round(y), false, 1);
     }
 
@@ -18036,7 +18093,7 @@ syncSoundUI();
     function paintStar(ctx, star, width, height, clock) {
         const x = Math.round(star.fractionX * width);
         const y = Math.round(star.fractionY * height);
-        const bright = Math.sin(clock * SETTINGS.starTwinkleSpeed + star.phase) > 0;
+        const bright = Math.sin(clock * (SETTINGS.starTwinkleSpeed + star.twinkle) + star.phase) > 0;
         const colour = bright ? "#FFF9E8" : "#B8C6E8";
         paintPixel(ctx, x, y, colour);
         if (star.big && bright) {
@@ -18048,7 +18105,7 @@ syncSoundUI();
     }
 
     /* The little saucer: a glass dome, a two-tone hull, five neon-green
-       lights and a red scanner dot. The frame steps the chase and the dot. */
+       chase lights and one centred red beacon with a soft glow. */
     function paintUfo(ctx, x, y, frame) {
         const left = Math.round(x);
         const top = Math.round(y);
@@ -18058,9 +18115,15 @@ syncSoundUI();
             paintPixel(ctx, left + SETTINGS.ufoLightStartX + light * SETTINGS.ufoLightStep,
                 top + SETTINGS.ufoLightRow, lit ? UFO_COLOURS.neon : UFO_COLOURS.neonDim);
         }
-        const dotX = left + SETTINGS.ufoDotStartX + ((frame * SETTINGS.ufoDotStep) % SETTINGS.ufoDotSpan);
-        paintPixel(ctx, dotX, top + SETTINGS.ufoScannerRow, UFO_COLOURS.red);
-        paintPixel(ctx, dotX, top + SETTINGS.ufoScannerGlowRow, UFO_COLOURS.red);
+        const beaconLit = frame < SETTINGS.ufoChaseLit;
+        for (let beacon = 0; beacon < SETTINGS.ufoBeaconWidth; beacon++) {
+            paintPixel(ctx, left + SETTINGS.ufoBeaconX + beacon, top + SETTINGS.ufoBeaconRow,
+                beaconLit ? UFO_COLOURS.red : UFO_COLOURS.redDim);
+            if (beaconLit) {
+                paintPixel(ctx, left + SETTINGS.ufoBeaconX + beacon,
+                    top + SETTINGS.ufoBeaconGlowRow, UFO_COLOURS.redDim);
+            }
+        }
     }
 
     /* A bee: two wings, a dark body and a gold stripe. The wings flick
@@ -18085,8 +18148,9 @@ syncSoundUI();
     }
 
     /* The moving life of the sky: birds, bees, fireflies, stars and the
-       night saucer. The clock makes it drift without stored animation. */
-    function paintSkyLife(ctx, sky, width, height, clock) {
+       night saucer. The clock makes it drift without stored animation; the
+       shelf preview asks for a lighter version. */
+    function paintSkyLife(ctx, sky, width, height, clock, preview) {
         const look = sky.look;
         if (sky.phase === "night") {
             for (let index = 0; index < sky.stars.length; index++) {
@@ -18108,39 +18172,46 @@ syncSoundUI();
             return;
         }
         paintSun(ctx, width * look.sunX, height * look.sunY, look);
-        const cloudOneX = ((width * LAYOUT.cloudOneFractionX) + clock * SETTINGS.cloudDriftSpeed) %
-            (width + LAYOUT.cloudWrapPixels) - LAYOUT.cloudOffPixels;
-        const cloudTwoX = ((width * LAYOUT.cloudTwoFractionX) + clock * SETTINGS.cloudSecondDriftSpeed) %
-            (width + LAYOUT.cloudWrapPixels) - LAYOUT.cloudOffPixels;
-        paintCloud(ctx, cloudOneX, height * LAYOUT.cloudOneFractionY, look);
-        paintCloud(ctx, cloudTwoX, height * LAYOUT.cloudTwoFractionY, look);
+        const cloudCount = preview ? LAYOUT.previewCloudCount : CLOUD_LAYERS.length;
+        for (let index = 0; index < cloudCount; index++) {
+            const layer = CLOUD_LAYERS[index];
+            const cloudX = ((width * layer.fractionX) + clock * layer.speed) %
+                (width + LAYOUT.cloudWrapPixels) - LAYOUT.cloudOffPixels;
+            paintCloud(ctx, cloudX, height * layer.fractionY, look, layer.map);
+        }
         if (sky.phase === "dawn") {
             for (let index = 0; index < LAYOUT.birdCount; index++) {
                 const birdX = ((width * LAYOUT.birdFirstFractionX) + (index * LAYOUT.birdSpacing) +
-                    clock * SETTINGS.birdSpeed) % (width + LAYOUT.birdWrapPixels) - LAYOUT.birdOffPixels;
+                    clock * (SETTINGS.birdSpeed + index * SETTINGS.birdSpeedStep)) %
+                    (width + LAYOUT.birdWrapPixels) - LAYOUT.birdOffPixels;
                 paintBird(ctx, birdX, height * LAYOUT.birdFractionY + index * LAYOUT.birdSpacingY,
-                    look, clock, index * 2);
+                    look, clock, index * SETTINGS.birdPhaseStep);
             }
             return;
         }
         if (sky.phase === "dusk") {
             for (let index = 0; index < LAYOUT.fireflyCount; index++) {
                 const fireflyX = width * (LAYOUT.fireflyFirstFractionX + index * LAYOUT.fireflySpacingX) +
-                    Math.sin(clock * SETTINGS.fireflyOrbitSpeed + index) * LAYOUT.fireflySwayX;
+                    Math.sin(clock * (SETTINGS.fireflyOrbitSpeed + index * SETTINGS.fireflyOrbitStep) +
+                        index * SETTINGS.fireflyPhaseStep) * LAYOUT.fireflySwayX;
                 const fireflyY = height * (LAYOUT.fireflyFractionY +
                     (index % LAYOUT.fireflySecondRowModulo) * LAYOUT.fireflySecondRow) +
-                    Math.cos(clock * SETTINGS.fireflyBobSpeed + index) * LAYOUT.fireflySwayY;
+                    Math.cos(clock * (SETTINGS.fireflyBobSpeed + index * SETTINGS.fireflyBobStep) +
+                        index * SETTINGS.fireflyPhaseStep) * LAYOUT.fireflySwayY;
                 paintFirefly(ctx, fireflyX, fireflyY, clock,
                     index * SETTINGS.fireflyPhaseStep);
             }
             return;
         }
-        for (let index = 0; index < LAYOUT.beeCount; index++) {
+        const beeCount = preview ? LAYOUT.previewBeeCount : LAYOUT.beeCount;
+        for (let index = 0; index < beeCount; index++) {
             const beeX = width * (LAYOUT.beeFirstFractionX + index * LAYOUT.beeSpacing) +
-                Math.sin(clock * SETTINGS.beeOrbitSpeed + index) * LAYOUT.beeSwayX;
+                Math.sin(clock * (SETTINGS.beeOrbitSpeed + index * SETTINGS.beeOrbitStep) +
+                    index * SETTINGS.beePhaseStep) * LAYOUT.beeSwayX;
             const beeY = height * (LAYOUT.beeFractionY + index * LAYOUT.beeSpacingY) +
-                Math.cos(clock * SETTINGS.beeBobSpeed + index) * LAYOUT.beeSwayY;
-            paintBee(ctx, beeX, beeY, clock, index);
+                Math.cos(clock * (SETTINGS.beeBobSpeed + index * SETTINGS.beeBobStep) +
+                    index * SETTINGS.beePhaseStep) * LAYOUT.beeSwayY;
+            paintBee(ctx, beeX, beeY, clock, index * SETTINGS.beePhaseStep);
         }
     }
 
@@ -18611,8 +18682,8 @@ syncSoundUI();
         }
     }
 
-    /* The happy weather: a warm sun with short rays, two drifting clouds,
-       three bobbing pixel hearts and a twinkling sparkle. */
+    /* The happy weather: a warm sun with short rays, three drifting clouds,
+       five bobbing pixel hearts and two twinkling sparkles. */
     function paintHappyWeather(ctx, theme) {
         const sunX = LAYOUT.vignetteSunX;
         const sunY = LAYOUT.vignetteSunY;
@@ -18630,10 +18701,14 @@ syncSoundUI();
         const drift = Math.round(Math.sin(worldClock * SETTINGS.vignetteCloudSpeed) * SETTINGS.vignetteCloudDrift);
         paintCloud(ctx, LAYOUT.vignetteCloudOneX + drift, LAYOUT.vignetteCloudOneY, theme);
         paintCloud(ctx, LAYOUT.vignetteCloudTwoX - drift, LAYOUT.vignetteCloudTwoY, theme);
+        paintCloud(ctx, LAYOUT.vignetteCloudThreeX - drift, LAYOUT.vignetteCloudThreeY,
+            theme, CLOUD_WISP_MAP);
         const hearts = [
             { x: LAYOUT.vignetteHeartOneX, y: LAYOUT.vignetteHeartOneY },
             { x: LAYOUT.vignetteHeartTwoX, y: LAYOUT.vignetteHeartTwoY },
-            { x: LAYOUT.vignetteHeartThreeX, y: LAYOUT.vignetteHeartThreeY }
+            { x: LAYOUT.vignetteHeartThreeX, y: LAYOUT.vignetteHeartThreeY },
+            { x: LAYOUT.vignetteHeartFourX, y: LAYOUT.vignetteHeartFourY },
+            { x: LAYOUT.vignetteHeartFiveX, y: LAYOUT.vignetteHeartFiveY }
         ];
         for (let index = 0; index < hearts.length; index++) {
             const bob = Math.round(Math.sin(worldClock * SETTINGS.vignetteHeartBobSpeed +
@@ -18642,17 +18717,21 @@ syncSoundUI();
         }
         if (Math.sin(worldClock * SETTINGS.vignetteSparkleSpeed) > 0) {
             paintSparkle(ctx, LAYOUT.vignetteSparkleOneX, LAYOUT.vignetteSparkleOneY, theme.sparkle);
+            paintSparkle(ctx, LAYOUT.vignetteSparkleThreeX, LAYOUT.vignetteSparkleThreeY, theme.sparkle);
         } else {
             paintSparkle(ctx, LAYOUT.vignetteSparkleTwoX, LAYOUT.vignetteSparkleTwoY, theme.sparkle);
+            paintSparkle(ctx, LAYOUT.vignetteSparkleFourX, LAYOUT.vignetteSparkleFourY, theme.sparkle);
         }
     }
 
-    /* The sad weather: two grey-lilac clouds, looping rain streaks, three
+    /* The sad weather: three grey-lilac clouds, looping rain streaks, three
        floating teardrops and two little puddles on the lawn. */
     function paintSadWeather(ctx, theme) {
         const drift = Math.round(Math.sin(worldClock * SETTINGS.vignetteCloudSpeed) * SETTINGS.vignetteCloudDrift);
         paintCloud(ctx, LAYOUT.vignetteCloudOneX + drift, LAYOUT.vignetteCloudOneY, theme);
         paintCloud(ctx, LAYOUT.vignetteCloudTwoX - drift, LAYOUT.vignetteCloudTwoY, theme);
+        paintCloud(ctx, LAYOUT.vignetteCloudThreeX - drift, LAYOUT.vignetteCloudThreeY,
+            theme, CLOUD_WISP_MAP);
         for (let index = 0; index < SETTINGS.vignetteRainCount; index++) {
             const rainX = LAYOUT.vignetteRainFirstX + index * LAYOUT.vignetteRainStepX;
             const fall = (worldClock * SETTINGS.vignetteRainSpeed +
@@ -18747,12 +18826,12 @@ syncSoundUI();
 
     /* ---------- HESHETHEYIT shelf card preview (private) ---------- */
 
-    /* A still 200 x 96 slice of the game for the shelf: a day sky, a bee,
-       a bloom in the grass and one petal on its way down. */
+    /* A still 200 x 96 slice of the game for the shelf: a day sky with three
+       clouds and three bees, a bloom in the grass and one petal on its way down. */
     function paintShelfPreview(ctx) {
         const sky = makeSky("day", SETTINGS.previewSeed);
         paintSkyBands(ctx, sky, LAYOUT.previewWidth, LAYOUT.previewHeight);
-        paintSkyLife(ctx, sky, LAYOUT.previewWidth, LAYOUT.previewHeight, 0);
+        paintSkyLife(ctx, sky, LAYOUT.previewWidth, LAYOUT.previewHeight, 0, true);
         paintBox(ctx, 0, LAYOUT.previewGroundTop, LAYOUT.previewWidth,
             LAYOUT.previewGroundDeepRows, PAL.grassDark);
         paintBox(ctx, 0, LAYOUT.previewGroundTop + LAYOUT.previewGroundDeepRows,
