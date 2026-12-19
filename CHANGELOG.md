@@ -13,6 +13,15 @@ A short record of every build, newest first. Each entry gives the build ID, the 
 - **Corrected 2026-12-02:** the 054 and 055 entries first said the session exposed no token meter. The OpenCode session does keep per-message token counts; build 055 now records the measured build window. The 054 row is left as written and its reading is not reconstructed.
 
 <!-- NEW ENTRIES: paste the newest short entry on the line below this comment, above the previous newest. Never edit older entries except to add a dated correction line in the header. -->
+## 083-20261219 — 2026-12-19 (rulebook truth pass: current counts, stage, statuses and the checker list)
+
+Built from prompt: P-083 (`prompts/P-083_rulebook-truth-pass.txt`); prompt author Owner, effort High
+Tool and model: **DeepSeek V4.1 Flash 1214 Free** (OpenCode); effort High
+What changed: no game change. The private rulebook and companion plans now state the current thirteen-game count, the shared 200 x 200 stage with eleven 100-grid legacy games at 100 art and HESHETHEYIT and CUTWORMFUN at 200 art, the ending-hold and restart history (CUTWORMFUN v3 and HESHETHEYIT v5; restart adopted in 081), the shipped CUTWORMFUN pilot, closed debt rows, guide timing, the real one-pixel helper names, all eleven pinned shell regions and the full checker list. A new truth-docs check and eleven planted faults guard those current facts; all thirteen games, the shell and the public screen are unchanged.
+Games changed: none.
+Checked: 45 rule checks, check-project.py, both inline scripts and 136 fault cases (0 unexpected) PASS on the refreshed mirror and again on the live tree after the one-step swap; all thirteen module hashes unchanged.
+Not checked: no owner playtest, browser run, phone view or live Cloudflare visit (no game, shell or public-screen change); AGENTS.md unchanged at its 130-line cap.
+Time and usage: about 11 min; measured build window from `opencode stats --days 2 --json`, both readings in the same two-day window: 101 steps, 717,703 input + 48,668 output + 62,620 reasoning tokens (828,991 processed); 8,898,432 cache reads not counted as input; cost $0.
 ## 082-20261218 — 2026-12-18 (HESHETHEYIT v5: a fresh symmetric night saucer and livelier skies)
 
 Built from prompt: P-082 (`prompts/P-082_heshetheyit-v5.txt`); prompt author Owner, effort High
