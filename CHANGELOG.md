@@ -13,6 +13,16 @@ A short record of every build, newest first. Each entry gives the build ID, the 
 - **Corrected 2026-12-02:** the 054 and 055 entries first said the session exposed no token meter. The OpenCode session does keep per-message token counts; build 055 now records the measured build window. The 054 row is left as written and its reading is not reconstructed.
 
 <!-- NEW ENTRIES: paste the newest short entry on the line below this comment, above the previous newest. Never edit older entries except to add a dated correction line in the header. -->
+## 084-20261220 — 2026-12-20 (CUTWORMFUN v9: native 200 x 200 one-pixel art, card-return restart and a TICK cue)
+
+Built from prompt: P-084 (`prompts/P-084_cutwormfun-v9-one-pixel.txt`); prompt author Owner, effort High
+Tool and model: **DeepSeek V4.1 Flash 1214 Free** (OpenCode); effort High
+What changed: CUTWORMFUN v9 only, from the owner's `GO -UNFREEZE CUTWORMFUN — v9`. Every scaled-sprite call (18) and legacy-text call (18) is gone: Wormy, the resting and escaped worms, the three tools, the drink, the native scenery maps and the shelf preview are painted on the 200 x 200 grid at scale 1, and all text uses the shell one-pixel body and title fonts. R returns a playing or ended run to the how-to card (on the card it starts play) like HESHETHEYIT; a run started from the card asks for the registered TICK cue. Gameplay timing, scores, the 5-3-5 ladder, the three fields, five fixed holes per field, the HUD structure and both ending scenes are unchanged. CUTWORMFUN's rows are removed from `plans/one-pixel-baseline.txt`; the design sheet, rules, plans, checker and fault anchors are updated; the other twelve modules stay byte-identical.
+Games changed: CUTWORMFUN v9 (084-20261220, `f09d1fe5d0adc3e9`).
+Checked: 45 rule checks, check-project.py, both inline scripts and 136 fault cases (0 unexpected) PASS on the refreshed mirror and again on the live tree after the one-step swap; node --check clean; headless Chrome screenshots of the how-to card, play, caught, escaped and field-transition screens; the twelve other module hashes are unchanged.
+Not checked: the owner playtest; a physical iPhone 16 Pro Max or a computer; the live Cloudflare page; the real look of the new art at phone size (headless Chrome screenshots only).
+Time and usage: not recorded as a build delta (session-spanning across 2026-12-19 and 2026-12-20; the build started 23:20:44 +0800 and the two-day stats window's start moved at midnight, so no delta is claimed).
+
 ## 083-20261219 — 2026-12-19 (rulebook truth pass: current counts, stage, statuses and the checker list)
 
 Built from prompt: P-083 (`prompts/P-083_rulebook-truth-pass.txt`); prompt author Owner, effort High

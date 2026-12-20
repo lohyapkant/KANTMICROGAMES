@@ -6,10 +6,10 @@
   Repository : https://github.com/lohyapkant/KANTMICROGAMES
   Play online: https://kantmicrogames.lohyapkant.workers.dev/
   Hosting    : Cloudflare Workers (https://workers.cloudflare.com/)
-  Current    : build 083-20261219 — rulebook truth pass: current counts,
-               stage sizes, ending-hold and restart history, statuses, debt
-               statements and the checker inventory corrected; docs and
-               checker only, no game or public-screen change
+  Current    : build 084-20261220 — CUTWORMFUN v9: native 200 x 200 one-pixel
+               art and shell one-pixel text, card-return restart and a TICK
+               cue when a run starts from the card; gameplay, scores and both
+               endings unchanged; the other twelve games stay byte-identical
   Names      : project and on-screen brand KANTMICROGAMES ·
                save keys and the console tag use the KANTMICROGAMES prefix
   Build log  : build 028-20261114, DeepSeek V4.1 Flash Free (OpenCode) — a short
@@ -2059,7 +2059,7 @@
 
 const APP = {
     name: "KANTMICROGAMES",
-    fileVersion: "083-20261219",       // build number of THIS one-file app
+    fileVersion: "084-20261220",       // build number of THIS one-file app
     savePrefix: "KANTMICROGAMES."      // best scores live at prefix + GAMEID + ".best"
 };
 
@@ -3138,7 +3138,7 @@ function paintPandaSnackPreview(ctx) {
    the module's own versionNumber, the build where its content last changed.
    Keep this table in step with plans/game-versions.txt; the check script,
    tests/check-project.py, compares them. */
-const GAME_REVISIONS = { PANDASNACK: { revision: 2, frozen: true }, BOOPEEK: { revision: 3, frozen: true }, DUCKLINE: { revision: 1, frozen: true }, SPROUTUP: { revision: 2, frozen: true }, SLIMEHOP: { revision: 1, frozen: true }, SNAILRACE: { revision: 1, frozen: true }, HUGPARADE: { revision: 3, frozen: true }, CATNAPCATCH: { revision: 2, frozen: true }, PENGUINSLIDE: { revision: 10, frozen: true }, CHASEKILLKANT: { revision: 5, frozen: true }, HESHETHEYIT: { revision: 5, frozen: true }, SIMONENUTS: { revision: 2, frozen: true }, CUTWORMFUN: { revision: 8, frozen: true } };
+const GAME_REVISIONS = { PANDASNACK: { revision: 2, frozen: true }, BOOPEEK: { revision: 3, frozen: true }, DUCKLINE: { revision: 1, frozen: true }, SPROUTUP: { revision: 2, frozen: true }, SLIMEHOP: { revision: 1, frozen: true }, SNAILRACE: { revision: 1, frozen: true }, HUGPARADE: { revision: 3, frozen: true }, CATNAPCATCH: { revision: 2, frozen: true }, PENGUINSLIDE: { revision: 10, frozen: true }, CHASEKILLKANT: { revision: 5, frozen: true }, HESHETHEYIT: { revision: 5, frozen: true }, SIMONENUTS: { revision: 2, frozen: true }, CUTWORMFUN: { revision: 9, frozen: true } };
 
 /* The identity line's sizes, named so the code below has no loose numbers.
    The height is only a fallback: the real height comes from the CSS. */
@@ -4035,9 +4035,10 @@ const STAGE_SIZE_TOLERANCE_CSS = 0.005;  // ignore sub-pixel style churn
 const FRAME_MAX_STEP_SECONDS = 0.25;  // cap catch-up after a hidden-tab stall
 const DEFAULT_ART_SIZE = 100;   // legacy games draw on the old 100 x 100 grid
 const GAME_ART_SIZES = {
-    // A 200-art game names its id here. Build 075 keeps CUTWORMFUN on the
-    // native 200 grid; build 081 moves HESHETHEYIT there too, and the other
-    // eleven legacy games stay on the 100 grid at 2x.
+    // A 200-art game names its id here. Build 075 put CUTWORMFUN on the
+    // native 200 grid, build 081 moved HESHETHEYIT there, and build 084
+    // finished CUTWORMFUN's one-pixel pass; the other eleven legacy games
+    // stay on the 100 grid at 2x.
     CUTWORMFUN: 200,
     HESHETHEYIT: 200
 };
@@ -19985,11 +19986,12 @@ syncSoundUI();
 
 
 /* ==================================================================
-   PART 5-M — CUTWORMFUN module (content 079-20261216)
+   PART 5-M — CUTWORMFUN module (content 084-20261220)
    PRIVATE to CUTWORMFUN. Shared: the contract, the PART 1 pixel
-   helpers, readBest / saveBest, playSoundCue with a registered cue
-   name, motionIsReduced, holdEnding / endingHoldActive, and
-   msgEl / scoreEl / bestEl. Paint through paint(ctx) only.
+   helpers, the one-pixel fonts, readBest / saveBest, playSoundCue with
+   a registered cue name, motionIsReduced, holdEnding /
+   endingHoldActive, and msgEl / scoreEl / bestEl. Paint through
+   paint(ctx) only.
    ==================================================================
    HOW THIS GAME WORKS
    - Wormy the pink garden worm is running away through three fields:
@@ -20021,9 +20023,15 @@ syncSoundUI();
      then a soft wipe into the new terrain. There is no map card.
    - Both endings hand the shell a five-second ending hold. The shell
      swallows gameplay input and shows the countdown; ESC may leave
-     after one second.
-   - The stage is the native 200 x 200 grid. Every coordinate below is
-     already in stage pixels.
+     after one second. R returns a playing or ended game to this how-to
+     card; a press on the card starts play instead.
+   - The stage is the native 200 x 200 grid. Every sprite, map, icon
+     and glyph is drawn one stage pixel at a time. Body text uses
+     paintPixelTextOnePixel and titles use paintPixelTitleOnePixel.
+   - Sound asks the registered shell cues by name: TICK when a run
+     starts from the card, POP on a rise, CHIRP on a hit, BOOP on a
+     dive, BLIP on a timeout and the escape card, and FANFARE on the
+     catch card.
    ================================================================== */
 
 (function () {
@@ -20031,7 +20039,7 @@ syncSoundUI();
 
     const SETTINGS = {
         gameName: "CUTWORMFUN",
-        versionNumber: "079-20261216",
+        versionNumber: "084-20261220",
         stageSizePixels: 200,                  // the shared square stage, native art
         saveKey: "KANTMICROGAMES.CUTWORMFUN.best", // label only; the shell builds the real key
 
@@ -20091,10 +20099,9 @@ syncSoundUI();
         boltRingGrowPixels: 26,                // how far the warning ring grows
         boltTintAlpha: 0.20,                   // the warning wash over the old terrain
         wipeEdgePixels: 3,                     // the bright seam at the wipe line
-        warningLineOneY: 48,                   // "GOT HIM!" row
-        warningLineTwoY: 66,                   // "HE BOLTS TO THE" row
-        warningLineThreeY: 84,                 // "NEXT FIELD!" row
-        warningTextScale: 2,                   // warning text scale
+        warningLineOneY: 44,                   // "GOT HIM!" title row
+        warningLineTwoY: 62,                   // "HE BOLTS TO THE" row
+        warningLineThreeY: 78,                 // "NEXT FIELD!" row
         warningBubbleX: 100,                   // warning bubble centre column
         warningBubbleY: 38,                    // warning bubble top row
         warningBubbleWidthPixels: 168,         // warning bubble width
@@ -20113,7 +20120,6 @@ syncSoundUI();
         slipGapPixels: 2,                      // gap between slip marks
         fieldLabelCentreX: 100,                // field name centre on the second row
         fieldLabelY: 17,                       // field name row
-        fieldLabelScale: 2,                    // field name text scale
         hudShadowPixels: 1,                    // ink shadow depth for HUD text
 
         /* ----- how-to card layout (four lines, 15/22/16/22 characters) ----- */
@@ -20121,44 +20127,51 @@ syncSoundUI();
         cardTopY: 20,                          // card plate top edge
         cardWidth: 196,                        // card plate width
         cardHeight: 150,                       // card plate height
-        cardTitleY: 40,                        // game name row
-        cardFirstLineY: 66,                    // first instruction row
-        cardLineSpaceY: 18,                    // rows between instruction lines
+        cardTitleY: 36,                        // game name row
+        cardFirstLineY: 58,                    // first instruction row
+        cardLineSpaceY: 14,                    // rows between instruction lines
         cardPromptY: 150,                      // blinking start-prompt row
-        cardNameScale: 3,                      // name text scale on the card
-        cardTextScale: 2,                      // instruction text scale on the card
         cardGuardSeconds: 0.35,                // ignore the press that opened the game for this long
 
         /* ----- Wormy's body, face and bandages ----- */
-        wormSpriteWidthPixels: 16,             // worm map width for centering
-        wormSpriteHeightPixels: 24,            // worm map height for centering
-        wormScale: 3,                          // the play worm is drawn at 3x
+        wormSpriteWidthPixels: 48,             // the play worm's body width in stage pixels
+        wormSpriteHeightPixels: 72,            // the play worm's body height in stage pixels
         wormDrawOffsetY: 4,                    // how far the body sits below the mound centre
+        wormOutlinePixels: 1,                  // ink outline thickness around the body
+        wormHighlightPixels: 3,                // pale highlight down the left side
+        wormShadePixels: 3,                    // darker shade down the right side
+        wormBellyStartRatio: 0.46,             // the cream belly starts this far down the body
+        wormSegmentStepPixels: 8,              // one soft segment crease every this many rows
         wormShadowWidthPixels: 36,             // soft shadow width under the worm
         wormShadowHeightPixels: 4,             // soft shadow height
         wormShadowYOffset: 2,                  // shadow row below the mound centre
         wormSinkPixels: 60,                    // how far the body drops when it dives
         wormPeekClipPixels: 34,                // clip line that hides all but the peeking head
-        wormEyeLeftX: 4,                       // left eye column in sprite pixels
-        wormEyeRightX: 10,                     // right eye column in sprite pixels
-        wormEyeY: 6,                           // eye row in sprite pixels
-        wormEyeSizePixels: 2,                  // eye white size in sprite pixels
-        wormPupilRangePixels: 6,               // aim distance that moves the pupil one pixel
+        wormEyeLeftX: 12,                      // left eye column on the body
+        wormEyeRightX: 30,                     // right eye column on the body
+        wormEyeY: 18,                          // eye row on the body
+        wormEyeSizePixels: 6,                  // eye white size in stage pixels
+        wormPupilSizePixels: 3,                // pupil width and height
+        wormPupilStepPixels: 2,                // how far a glance moves the pupil
+        wormPupilRangePixels: 6,               // aim distance that moves the pupil one step
         wormWorryRadiusPixels: 46,             // cursor inside this circle makes his face worry
         wormMoodFarFactor: 2.1,                // beyond this many worry radii he relaxes
         wormMoodCloseFactor: 1.0,              // within this many radii he looks worried
-        wormTongueWidthPixels: 2,              // tongue width in sprite pixels
-        wormTongueHeightPixels: 2,             // tongue height in sprite pixels
-        wormMouthY: 9,                         // mouth row in sprite pixels
-        wormMouthWidthPixels: 4,               // mouth width in sprite pixels
-        wormBlushLeftX: 2,                     // left blush column in sprite pixels
-        wormBlushRightX: 12,                   // right blush column in sprite pixels
-        wormBlushY: 11,                        // blush row in sprite pixels
-        wormBandStartY: 12,                    // first bandage row below the face
-        wormBandStepY: 1,                      // rows between bandages
-        wormBandHeightPixels: 1,               // bandage height
-        wormBandWidthPixels: 12,               // bandage width
-        wormBandInsetPixels: 2,                // bandage left inset
+        wormTongueWidthPixels: 6,              // tongue width on the body
+        wormTongueHeightPixels: 6,             // tongue height on the body
+        wormMouthY: 27,                        // mouth row on the body
+        wormMouthWidthPixels: 12,              // mouth width on the body
+        wormMouthHeightPixels: 2,              // flat mouth thickness
+        wormBlushLeftX: 6,                     // left blush column on the body
+        wormBlushRightX: 36,                   // right blush column on the body
+        wormBlushY: 33,                        // blush row on the body
+        wormBlushWidthPixels: 4,               // blush width
+        wormBlushHeightPixels: 3,              // blush height
+        wormBandStartY: 36,                    // first bandage row below the face
+        wormBandStepY: 3,                      // rows between bandages
+        wormBandHeightPixels: 3,               // bandage height
+        wormBandWidthPixels: 36,               // bandage width
+        wormBandInsetPixels: 6,                // bandage left inset
         wormRingRadiusStartPixels: 30,         // gold dive ring at full life
         wormRingRadiusEndPixels: 14,           // gold dive ring when almost spent
         wormRingWarningSeconds: 0.65,          // the ring turns danger red this close to empty
@@ -20187,8 +20200,7 @@ syncSoundUI();
         cursorPlateAlpha: 0.52,                // how much the disc dims the ground
         cursorPulsePixels: 1,                  // the breathing in-and-out amount
         cursorPulsePeriodSeconds: 0.90,        // the cursor's breathing period
-        toolGlyphScale: 2,                     // tool artwork scale inside the cursor
-        toolGlyphSizePixels: 19,               // the square tool map size
+        toolGlyphSizePixels: 38,               // the square tool artwork size
         toolBobPixels: 1,                      // the tool's idle bob
         toolWindupLiftPixels: 6,               // how far the tool pulls back while raising
         toolSwingDropPixels: 10,               // how far the tool follows through on a swing
@@ -20203,7 +20215,10 @@ syncSoundUI();
         caughtMantleLipPixels: 4,              // lighter top lip of the mount
         caughtWormX: 50,                       // resting Wormy column
         caughtWormY: 80,                       // resting Wormy row
-        caughtWormScale: 3,                    // resting Wormy scale
+        caughtWormWidthPixels: 108,            // resting body width
+        caughtWormHeightPixels: 36,            // resting body height
+        caughtWrapStepPixels: 18,              // one cream wrap every this many columns
+        caughtWrapWidthPixels: 8,              // cream wrap width
         caughtIvPoleX: 24,                     // metal IV stand column
         caughtIvPoleTopY: 38,                  // pole starts just under the banner
         caughtIvPoleBottomY: 104,              // pole ends below the bag
@@ -20249,9 +20264,7 @@ syncSoundUI();
         endingBannerWidthPixels: 176,          // shared ending banner width
         endingBannerHeightPixels: 34,          // shared ending banner height
         endingTitleY: 5,                       // shared ending title row
-        endingTitleScale: 2,                   // shared ending title scale
         endingSubtitleY: 21,                   // shared ending subtitle row
-        endingSubtitleScale: 2,                // shared ending subtitle scale
         endingCardX: 16,                       // shared stats card left edge
         endingCardY: 138,                      // shared stats card top edge
         endingCardWidthPixels: 168,            // shared stats card width
@@ -20265,19 +20278,20 @@ syncSoundUI();
         /* ----- the ESCAPED beach layout (moving sky, big drink) ----- */
         escapedWormX: 24,                      // Wormy's spot on the sand
         escapedWormY: 88,                      // Wormy's row on the sand
-        escapedWormScale: 2,                   // Wormy's scale on the postcard
+        escapedWormWidthPixels: 32,            // Wormy's width on the postcard
+        escapedWormHeightPixels: 48,           // Wormy's height on the postcard
         escapedDrinkX: 138,                    // slim tropical drink column
         escapedDrinkY: 74,                     // slim tropical drink row
-        escapedDrinkScale: 3,                  // slim tropical drink scale
+        escapedDrinkWidthPixels: 42,           // slim tropical drink width
+        escapedDrinkHeightPixels: 60,          // slim tropical drink height
         escapedDrinkBubbleCount: 6,            // bubbles rising in the juice
-        escapedDrinkBubbleMinMapX: 4,          // left edge of the bubble column
-        escapedDrinkBubbleMaxMapX: 9,          // right edge of the bubble column
-        escapedDrinkBubbleTopMapY: 8,          // bubbles pop at the liquid surface
-        escapedDrinkBubbleBottomMapY: 15,      // bubbles start near the glass base
+        escapedDrinkBubbleMinX: 12,            // left edge of the bubble column
+        escapedDrinkBubbleMaxX: 27,            // right edge of the bubble column
+        escapedDrinkBubbleTopY: 24,            // bubbles pop at the liquid surface
+        escapedDrinkBubbleBottomY: 45,         // bubbles start near the glass base
         escapedDrinkBubblePeriodSeconds: 2.20, // one bubble's full rise
         escapedSunX: 172,                      // sun column, clear of the banner
         escapedSunY: 42,                       // sun row, below the shared banner
-        escapedSunScale: 3,                    // sun scale
         escapedSunRayInnerPixels: 12,          // sun ray inner radius
         escapedSunRayOuterPixels: 19,          // sun ray outer radius
         escapedSunRayCount: 8,                 // rays around the sun
@@ -20286,7 +20300,6 @@ syncSoundUI();
         escapedCloudOneY: 40,                  // first cloud row below the banner
         escapedCloudTwoX: 128,                 // second cloud start column
         escapedCloudTwoY: 48,                  // second cloud row below the banner
-        escapedCloudScale: 4,                  // cloud scale
         escapedCloudSpeedPixelsPerSecond: 7,   // clouds drift right
         escapedCloudWrapPixels: 248,           // wrap width for the clouds
         escapedWaveOneX: 0,                    // first wave dash column
@@ -20335,7 +20348,6 @@ syncSoundUI();
         motionDriftPixels: 6,                  // butterfly and leaf drift distance
         motionOrbitPeriodSeconds: 3.20,        // bee and fly orbit period
         motionOrbitPixels: 4,                  // bee and fly orbit distance
-        propScale: 3,                          // scenery stamp scale in play
         terrainHorizonY: 36,                   // where every terrain meets its sky
         fullAlpha: 1                           // the normal canvas alpha
     };
@@ -20416,36 +20428,11 @@ syncSoundUI();
         W: PALETTE.paper
     };
 
-    const WORM_RIM_COLORS = {
-        P: PALETTE.paper,
-        B: PALETTE.paper,
-        D: PALETTE.paper,
-        S: PALETTE.paper,
-        L: PALETTE.paper,
-        K: PALETTE.paper,
-        W: PALETTE.paper
-    };
-
     const MUMMY_COLORS = {
         P: PALETTE.wormPink,
         W: PALETTE.paper,
         K: PALETTE.ink,
         D: PALETTE.wormDeep
-    };
-
-    const RESTING_COLORS = {
-        P: PALETTE.wormPink,
-        B: PALETTE.wormBelly,
-        D: PALETTE.wormDeep,
-        S: PALETTE.wormShade,
-        W: PALETTE.paper,
-        K: PALETTE.ink
-    };
-
-    const TROPHY_COLORS = {
-        G: PALETTE.gold,
-        W: PALETTE.paper,
-        K: PALETTE.ink
     };
 
     const TOOL_COLORS = {
@@ -20491,161 +20478,8 @@ syncSoundUI();
         K: PALETTE.ink
     };
 
-    /* Wormy's long body on the 200 grid: a taller, segment-shaded worm.
-       The spare highlight and crease rows make the body read as rings
-       rather than one solid pink shape. The face is painted on top. */
-    const CUT_WORM_BODY = [
-        ".....DDDDDD.....",
-        "...DDPPPPPPDD...",
-        "..DPPPPPPPPPPD..",
-        ".DLPPPPPPPPPPPD.",
-        ".DLPPPPPPPPPPPD.",
-        ".DLPPPPPPPPPPPD.",
-        ".DLPPPPPPPPPPPD.",
-        ".DLPPPPPPPPPPPD.",
-        ".DLPPPPPPPPPPPD.",
-        "..DPPPPPPPPPPD..",
-        "..DPPPPPPPPPPD..",
-        "..DPBBBBBBBBPD..",
-        "..DPSBBBBBBSPD..",
-        "..DPBBBBBBBBPD..",
-        ".DPPBBBBBBBBPPD.",
-        ".DPPBBBBBBBBPPD.",
-        ".DPSBBBBBBBBSPD.",
-        ".DPPBBBBBBBBPPD.",
-        "..DPBBBBBBBBPD..",
-        "..DPBBBBBBBBPD..",
-        "..DPSBBBBBBSPD..",
-        "...DPBBBBBBPD...",
-        "....DPPPPPPD....",
-        ".....DDDDDD....."
-    ];
-
-    /* The CAUGHT finale: Wormy wrapped from head to tail, on the taller grid. */
-    const CUT_WORM_MUMMY = [
-        ".....WWWWWW.....",
-        "...WWWWWWWWWW...",
-        "..WWWWWWWWWWWW..",
-        ".WWWWWWWWWWWWWW.",
-        ".WWWWWWWWWWWWWW.",
-        ".WWWPPPPPPPPWWW.",
-        ".WWWPPPPPPPPWWW.",
-        ".WWWPPPPPPPPWWW.",
-        ".WWWPPPPPPPPWWW.",
-        ".WWWWWWWWWWWWWW.",
-        ".WWWWWWWWWWWWWW.",
-        ".WWWPPPPPPPPWWW.",
-        ".WWWPPPPPPPPWWW.",
-        ".WWWPPPPPPPPWWW.",
-        ".WWWPPPPPPPPWWW.",
-        ".WWWWWWWWWWWWWW.",
-        ".WWWWWWWWWWWWWW.",
-        ".WWWPPPPPPPPWWW.",
-        ".WWWPPPPPPPPWWW.",
-        ".WWWWWWWWWWWWWW.",
-        "..WWWWWWWWWWWW..",
-        "..WWWWWWWWWWWW..",
-        "...WWWWWWWWWW...",
-        "....WWWWWWWW...."
-    ];
-
-    /* Long resting Wormy for the CAUGHT recovery scene: head at the left,
-       bandage wraps and segment creases along the body, tail to the right. */
-    const CUT_WORM_RESTING = [
-        "....................................",
-        ".....DDD............................",
-        "..DDDPPPDDDDDDDDDDDDDDDDDDDDDDDDD...",
-        ".DPPPPPPPPPWWPPSPPPPPSPWWPPSPPPPPD..",
-        "DPPPPPPPPPPWWPPSPPPPPSPWWPPSPPPPPPD.",
-        "DPPPPPPPPPPWWPPSPPPPPSPWWPPSPPPPPPD.",
-        "DPPPPPPPPPPWWPPSPPPPPSPWWPPSPPPPPPPD",
-        "DBBBBBBBBBBWWBBSBBBBBSBWWBBSBBBBBBD.",
-        "DBBBBBBBBBBWWBBSBBBBBSBWWBBSBBBBBBD.",
-        ".DBBBBBBBBBWWBBSBBBBBSBWWBBSBBBBBD..",
-        "..DDDBBBDDDDDDDDDDDDDDDDDDDDDDDDD...",
-        ".....DDD............................"
-    ];
-
-    /* The little gold trophy beside the caught Wormy. */
-    const CUT_TROPHY = [
-        "GGGGGGGGG",
-        "GWWWWWWWG",
-        "GWWWWWWWG",
-        ".GWWWWWG.",
-        "..GWWWG..",
-        "...GWG...",
-        "...GWG...",
-        "..GGGGG..",
-        ".GGGGGGG."
-    ];
-
-    /* Tool artwork for the cursor and the shelf preview. All three are
-       drawn at the same 19 x 19 size; only the picture differs. */
-    const CUT_SCISSORS = [
-        "...................",
-        "...................",
-        "..WST..........TSW.",
-        "...WST........TSW..",
-        "....WST......TSW...",
-        "....WST......TSW...",
-        ".....WST....TSW....",
-        "......WST..TSW.....",
-        ".......WSTTSW......",
-        ".......WSTTSW......",
-        "........WYYW.......",
-        ".........GG........",
-        ".......GG..GG......",
-        "......G......G.....",
-        "....YYY......YYY...",
-        "...Y...Y....Y...Y..",
-        "...Y.K.Y....Y.K.Y..",
-        "...Y...G....Y...G..",
-        "....GGG......GGG...",
-    ];
-
-    const CUT_GRAB_HAND = [
-        "...................",
-        "........FL.........",
-        "....FL..FL...FL....",
-        "....FF..FF...FF....",
-        ".....FF.FF...FF....",
-        ".....FF.F.F..FF.FL.",
-        ".....FF..FF.FF..F..",
-        ".....FF..FF.FF.FF..",
-        ".FL...FF.FF.FFF.F..",
-        "..FFFFFFFFFFFFFF...",
-        "...LLLFFFFFFFFFF...",
-        "....LLFFFFFFFFFF...",
-        "....FFFFFFFFFFFF...",
-        "....FFFFFFFFFFFF...",
-        "....FFFFFFFFFFFF...",
-        ".....FFFFFFFFFF.....",
-        "......FFFFFFFF.....",
-        "...................",
-        "...................",
-    ];
-
-    const CUT_PUNCH_FIST = [
-        "...................",
-        "...................",
-        "...................",
-        ".....FF.FF.FF.FF...",
-        "....FFFFFFFFFFFFF..",
-        "....LFFFFFFFFFFFL..",
-        "....FFFFFFFFFFFFF..",
-        "....FFHFFHFFHFFFF..",
-        "....FFFFFFFFFFFFF..",
-        "..HHFFFFFFFFFFFFF..",
-        ".HHHHFFFFFFFFFFFF..",
-        ".HHHHFFFFFFFFFFFF..",
-        "..HHFFFFFFFFFFFFF..",
-        "....FFFFFFFFFFFFF..",
-        "....LFFFFFFFFFFFF..",
-        ".....FFFFFFFFFFF...",
-        "......FFFFFFFF.....",
-        "...................",
-        "...................",
-    ];
+    /* All character, tool and drink art is painted from native
+       one-pixel shapes in the painters below. */
 
     /* One 9 x 9 HUD bandage pip: a cream cross with a pink centre. */
     const CUT_BANDAGE_PIP = [
@@ -20674,57 +20508,321 @@ syncSoundUI();
         "........."
     ];
 
-    /* The slim tropical drink on the ESCAPED card: narrow glass, straw,
-       citrus slice, a leaf, a bright liquid surface and ice cubes. */
-    const CUT_DRINK = [
-        ".....S........",
-        "....SS........",
-        "..GG.SS.RRRR..",
-        "...G.SSRCCCCR.",
-        ".....SSRCCCCR.",
-        "......SRCCCCR.",
-        "......SRRCCR..",
-        "..WWWWSSWRRW..",
-        "..WIIIIIIIIW..",
-        "..WJJIJJJJJW..",
-        "..WJJJJJIJJW..",
-        "..WJIJJJJJJW..",
-        "..WJJJJIJJJW..",
-        "..WJJJIJJJJW..",
-        "..WJIJJJJJJW..",
-        "..WJJJJJJIJW..",
-        "..WJJJJJJJJW..",
-        "...WWWWWWWW...",
-        "..............",
-        "..............",
-    ];
-
-    /* Scenery stamps: the little plants and props on each terrain. */
+    /* Scenery stamps: native one-pixel maps at the size they appear on
+       the 200 grid. Every row is one stage pixel high. */
     const SCENERY_MAPS = {
-        grass: [".G.", "GGG", ".G."],
-        seedling: ["G.G", ".G.", ".G.", ".G."],
-        flower: ["D.D", ".G.", "D.D"],
-        daisy: ["W.W", ".Y.", "W.W"],
-        petal: [".D.", "DDD", ".D."],
-        peel: ["GG...", ".GGG.", "..GGG"],
-        pebble: ["OO", "OO"],
-        bucket: ["BBBB", "B..B", "B..B", ".BB."],
-        weed: ["G..", "GG.", ".GG", "..G"],
-        leaf: [".G.", "GGG", ".G."],
-        fly: ["K.K", ".K.", "K.K"],
-        steam: [".W.", "W.W", ".W."],
-        butterfly: ["D.D", ".K.", "D.D"],
-        bee: ["Y.Y", ".K.", "Y.Y"],
-        cloud: ["..WW..", ".WWWW.", "WWWWWW"],
-        sun: ["..Y..", ".YYY.", "YYYYY", ".YYY.", "..Y.."],
-        palm: ["..G..", ".GGG.", "..G..", "..G..", ".GGG."],
-        suitcase: ["KKKKK", "KWWWK", "KWWWK", "KKKKK", ".K.K."],
-        mushroom: [".CCCCC.", "CCCCCCC", "CCWCCWC", "CCCCCCC", "..WWW..", "..WWW..", "..WWW.."],
-        mushroomSmall: ["..CC..", ".CCCC.", "CCWCCC", ".CCCC.", "..WW..", "..WW.."],
-        snail: ["..CCC..", ".CCCCC.", "CCWCCWC", "CCCCCCC", ".CCCCC.", "WWWWWWW"],
-        fern: ["..N..", ".NNN.", "NNNNN", ".NNN.", "..N.."],
-        spore: [".M.", "MMM", ".M."],
-        firefly: [".M.", "MWM", ".M."]
+        grass: [
+            "....G....",
+            "...GG....",
+            "..GG.G...",
+            "..G..G...",
+            ".GG..GG..",
+            ".G....G..",
+            "G......G.",
+            ".........",
+            "........."
+        ],
+        seedling: [
+            "..G...G..",
+            ".GGG.GGG.",
+            "..GGGGG..",
+            "...GGG...",
+            "....G....",
+            "....G....",
+            "....G....",
+            "....G....",
+            "....G....",
+            "...GGG...",
+            "..GGGGG..",
+            "........."
+        ],
+        flower: [
+            ".D.D.D...",
+            "..DYD....",
+            ".D.Y.D...",
+            "..DYD....",
+            ".D.D.D...",
+            "...G.....",
+            "...G.....",
+            "..GGG....",
+            "........."
+        ],
+        daisy: [
+            ".W.W.W...",
+            "..WYW....",
+            ".W.Y.W...",
+            "..WYW....",
+            ".W.W.W...",
+            "...G.....",
+            "...G.....",
+            "..GGG....",
+            "........."
+        ],
+        petal: [
+            "...DD....",
+            "..DDDD...",
+            ".DDDDDD..",
+            ".DDDDDD..",
+            "..DDDD...",
+            "...DD....",
+            ".........",
+            ".........",
+            "........."
+        ],
+        peel: [
+            "..GG...........",
+            ".G..G..........",
+            ".G...G.........",
+            "..G...GG.......",
+            "...G....GG.....",
+            "....GG....GG...",
+            "......GG....G..",
+            "........GGGG...",
+            "..............."
+        ],
+        pebble: [
+            "..OO..",
+            ".OOOO.",
+            "OOOOOO",
+            "OOOOOO",
+            ".OOOO.",
+            "..OO.."
+        ],
+        bucket: [
+            "..BBBBBBBB..",
+            "..B......B..",
+            "..B......B..",
+            "...B....B...",
+            "...B....B...",
+            "...B....B...",
+            "....B..B....",
+            "....B..B....",
+            ".....BB.....",
+            "............",
+            "............",
+            "............"
+        ],
+        weed: [
+            "..G......G..",
+            "..GG....GG..",
+            "...GG..GG...",
+            "....GGGG....",
+            ".....GG.....",
+            "....G..G....",
+            "...G....G...",
+            "..G......G..",
+            "............"
+        ],
+        leaf: [
+            ".....G...",
+            "....GG...",
+            "...GGG...",
+            "..GGGG...",
+            ".GGGGG...",
+            "..GGGG...",
+            "...GGG...",
+            "....GG...",
+            ".....G..."
+        ],
+        fly: [
+            "K.......K",
+            ".K.....K.",
+            "..K...K..",
+            "...KKK...",
+            "..KKKKK..",
+            "...KKK...",
+            "..K...K..",
+            ".K.....K.",
+            "K.......K"
+        ],
+        steam: [
+            "..W...W..",
+            ".W...W...",
+            "..W...W..",
+            "...W...W.",
+            "..W...W..",
+            ".W...W...",
+            "..W...W..",
+            ".........",
+            "........."
+        ],
+        butterfly: [
+            "D.......D",
+            "DD.....DD",
+            ".DDD.DDD.",
+            "...DKD...",
+            "..DKKKD..",
+            "...DKD...",
+            ".DDD.DDD.",
+            "DD.....DD",
+            "D.......D"
+        ],
+        bee: [
+            "W.......W",
+            ".W.....W.",
+            "..YYYYY..",
+            ".YKYKYKY.",
+            "..YYYYY..",
+            "...KKK...",
+            ".........",
+            ".........",
+            "........."
+        ],
+        cloud: [
+            "........WWWWWW..........",
+            "......WWWWWWWWWW........",
+            "....WWWWWWWWWWWWWW..WW..",
+            "...WWWWWWWWWWWWWWWWWWW..",
+            "..WWWWWWWWWWWWWWWWWWWWW.",
+            ".WWWWWWWWWWWWWWWWWWWWWWW",
+            "WWWWWWWWWWWWWWWWWWWWWWWW",
+            "WWWWWWWWWWWWWWWWWWWWWWWW",
+            ".WWWWWWWWWWWWWWWWWWWWWW.",
+            "..WWWWWWWWWWWWWWWWWWWW..",
+            "....WWWWWWWWWWWWWWWW....",
+            "........................"
+        ],
+        sun: [
+            ".......Y.......",
+            "..Y....Y....Y..",
+            "...Y.......Y...",
+            "....YYYYYYY....",
+            "...YYYYYYYYY...",
+            "..YYYYYYYYYYY..",
+            ".YYYYYYYYYYYYY.",
+            "YYYYYYYYYYYYYYY",
+            ".YYYYYYYYYYYYY.",
+            "..YYYYYYYYYYY..",
+            "...YYYYYYYYY...",
+            "....YYYYYYY....",
+            "...Y.......Y...",
+            "..Y....Y....Y..",
+            ".......Y......."
+        ],
+        palm: [
+            "....G...G......",
+            "...GGG.GGG.....",
+            "..GGGGGGGGG....",
+            "....GGGGG......",
+            "......G........",
+            "......G........",
+            "......G........",
+            "......G........",
+            "......G........",
+            "......G........",
+            ".....GGG.......",
+            "....GGGGG......",
+            "...GGGGGGG.....",
+            "..GGGGGGGGG....",
+            "..............."
+        ],
+        suitcase: [
+            "....KKKKKKK....",
+            "...K.......K...",
+            "..KKKKKKKKKKK..",
+            "..KWWWWWWWWWK..",
+            "..KWWWWWWWWWK..",
+            "..KWWWWWWWWWK..",
+            "..KWWWWWWWWWK..",
+            "..KWWWWWWWWWK..",
+            "..KWWWWWWWWWK..",
+            "..KWWWWWWWWWK..",
+            "..KWWWWWWWWWK..",
+            "..KKKKKKKKKKK..",
+            "...K.......K...",
+            "....K.K.K.K....",
+            "..............."
+        ],
+        mushroom: [
+            "......CCCCCCC........",
+            "....CCCCCCCCCCC......",
+            "...CCCCCCCCCCCCC.....",
+            "..CCCCCCCCCCCCCCC....",
+            ".CCCCCCCCCCCCCCCCC...",
+            ".CCCCWCCCCCCWCCCCCC..",
+            "CCCCCCCCCCCCCCCCCCCC.",
+            "CCCCCWCCCCCCCCWCCCCC.",
+            "CCCCCCCCCCCCCCCCCCCCC",
+            ".CCCCCCCCCCCCCCCCCCC.",
+            "..CCCCCCCCCCCCCCCCC..",
+            "...CCCCCCCCCCCCCCC...",
+            "......WWWWWWWWW......",
+            "......WWWWWWWWW......",
+            "......WWWWWWWWW......",
+            "......WWWWWWWWW......",
+            "......WWWWWWWWW......",
+            "......WWWWWWWWW......",
+            "......WWWWWWWWW......",
+            "......WWWWWWWWW......",
+            "....................."
+        ],
+        mushroomSmall: [
+            ".....CCCCCC.......",
+            "...CCCCCCCCCC.....",
+            "..CCCCCCCCCCCC....",
+            ".CCCCCCCCCCCCCC...",
+            ".CCWCCCCCCWCCCC...",
+            "CCCCCCCCCCCCCCCC..",
+            "CCCCWCCCCCCWCCCC..",
+            "CCCCCCCCCCCCCCCC..",
+            ".CCCCCCCCCCCCCC...",
+            "..CCCCCCCCCCCC....",
+            ".....WWWWWWW......",
+            ".....WWWWWWW......",
+            ".....WWWWWWW......",
+            ".....WWWWWWW......",
+            ".....WWWWWWW......",
+            ".....WWWWWWW......",
+            ".....WWWWWWW......",
+            ".................."
+        ],
+        snail: [
+            "..CCC..",
+            ".CCCCC.",
+            "CCWCCWC",
+            "CCCCCCC",
+            ".CCCCC.",
+            "WWWWWWW"
+        ],
+        fern: [
+            ".......N.......",
+            "......NNN......",
+            ".....NNNNN.....",
+            "....NNNNNNN....",
+            "...NNNNNNNNN...",
+            "..NNNNNNNNNNN..",
+            ".NNNNNNNNNNNNN.",
+            "......NNN......",
+            "......NNN......",
+            "......NNN......",
+            "......NNN......",
+            "......NNN......",
+            "......NNN......",
+            "......NNN......",
+            "..............."
+        ],
+        spore: [
+            "....M....",
+            "...MMM...",
+            "..MMMMM..",
+            "...MMM...",
+            "....M....",
+            ".........",
+            ".........",
+            ".........",
+            "........."
+        ],
+        firefly: [
+            "....M....",
+            "...MMM...",
+            "..MMWMM..",
+            ".MMWWWMM.",
+            "..MMWMM..",
+            "...MMM...",
+            "....M....",
+            ".........",
+            "........."
+        ]
     };
 
     const SCENERY_COLORS = {
@@ -20856,9 +20954,9 @@ syncSoundUI();
 
     /* The three tools, in cycle order. They differ only in artwork. */
     const TOOL_TABLE = [
-        { key: "scissors", map: CUT_SCISSORS, label: "SCISSORS" },
-        { key: "grab", map: CUT_GRAB_HAND, label: "GRAB-HAND" },
-        { key: "stomp", map: CUT_PUNCH_FIST, label: "PUNCH-FIST" }
+        { key: "scissors", label: "SCISSORS" },
+        { key: "grab", label: "GRAB-HAND" },
+        { key: "stomp", label: "PUNCH-FIST" }
     ];
 
     const STEP_SECONDS = 1 / 60;   // the fixed world step the loop accumulates
@@ -20950,7 +21048,9 @@ syncSoundUI();
     }
 
     // Wipe the per-run counters and prepare the garden's first surfacing.
+    // The TICK is the only feedback the card press used to miss.
     function resetRun() {
+        playSoundCue("TICK");
         moundLayouts = buildMoundLayouts();
         score = 0;
         hitCount = 0;
@@ -21517,7 +21617,7 @@ syncSoundUI();
         paintSpeckles(ctx, terrain, index);
         for (let propIndex = 0; propIndex < terrain.props.length; propIndex++) {
             const prop = terrain.props[propIndex];
-            paintPixels(ctx, SCENERY_MAPS[prop[0]], SCENERY_COLORS, prop[1], prop[2], false, SETTINGS.propScale);
+            paintPixels(ctx, SCENERY_MAPS[prop[0]], SCENERY_COLORS, prop[1], prop[2], false, 1);
         }
         paintTerrainMotion(ctx, index);
         const spots = moundLayouts[index] || MOUND_LAYOUTS[index];
@@ -21622,7 +21722,7 @@ syncSoundUI();
             const offsetX = Math.round(Math.sin(phase) * motion[3]);
             const offsetY = Math.round(Math.cos(phase) * motion[4]);
             paintPixels(ctx, SCENERY_MAPS[motion[0]], SCENERY_COLORS,
-                motion[1] + offsetX, motion[2] + offsetY, false, SETTINGS.propScale);
+                motion[1] + offsetX, motion[2] + offsetY, false, 1);
         }
     }
 
@@ -21680,7 +21780,85 @@ syncSoundUI();
         ctx.globalAlpha = SETTINGS.fullAlpha;
     }
 
-    // Draw Wormy's long body, his bandages and the face his state calls for.
+    // The body's half-width at one row: a rounded head, a straight middle
+    // and a tapered tail, all on the native 200 grid.
+    function wormHalfWidthAt(rowIndex, bodyHeight, maximumHalfWidth) {
+        const ratio = rowIndex / (bodyHeight - 1);
+        if (ratio < 0.14) {
+            return Math.round(maximumHalfWidth *
+                (0.40 + 0.60 * Math.sin((ratio / 0.14) * Math.PI / 2)));
+        }
+        if (ratio > 0.78) {
+            const tail = (ratio - 0.78) / 0.22;
+            return Math.round(maximumHalfWidth *
+                (0.16 + 0.84 * Math.cos(tail * Math.PI / 2)));
+        }
+        return maximumHalfWidth;
+    }
+
+    // Draw one native Wormy body: outline, pink fill, cream belly, a pale
+    // left highlight, a darker right shade and soft segment creases. A
+    // wrapped body swaps the pink middle for cream with pink gaps.
+    function paintWormBody(ctx, drawX, drawY, bodyWidth, bodyHeight, options) {
+        const centreX = drawX + bodyWidth / 2;
+        const maximumHalfWidth = Math.floor(bodyWidth / 2);
+        const outline = SETTINGS.wormOutlinePixels;
+        const bellyStart = Math.round(bodyHeight * SETTINGS.wormBellyStartRatio);
+        const colours = options.colours || WORM_COLORS;
+        const rimColour = options.rim || null;
+        const wrapped = options.wrapped || false;
+        for (let rowIndex = 0; rowIndex < bodyHeight; rowIndex++) {
+            const half = wormHalfWidthAt(rowIndex, bodyHeight, maximumHalfWidth);
+            if (rimColour) {
+                ctx.fillStyle = rimColour;
+                ctx.fillRect(Math.round(centreX - half - outline - 2), drawY + rowIndex,
+                    half * 2 + 1 + (outline + 2) * 2, 1);
+            }
+            ctx.fillStyle = colours.D || PALETTE.ink;
+            ctx.fillRect(Math.round(centreX - half - outline), drawY + rowIndex,
+                half * 2 + 1 + outline * 2, 1);
+            ctx.fillStyle = wrapped ? PALETTE.paper
+                : (rowIndex >= bellyStart ? colours.B : colours.P);
+            ctx.fillRect(Math.round(centreX - half), drawY + rowIndex, half * 2 + 1, 1);
+            if (!wrapped) {
+                ctx.fillStyle = colours.L;
+                ctx.fillRect(Math.round(centreX - half + 2), drawY + rowIndex,
+                    SETTINGS.wormHighlightPixels, 1);
+                ctx.fillStyle = colours.S;
+                ctx.fillRect(Math.round(centreX + half - 1 - SETTINGS.wormShadePixels),
+                    drawY + rowIndex, SETTINGS.wormShadePixels, 1);
+            }
+        }
+        if (wrapped) {
+            const pinkGapRatios = [0.18, 0.42, 0.66];
+            for (let gapIndex = 0; gapIndex < pinkGapRatios.length; gapIndex++) {
+                const gapTop = Math.round(bodyHeight * pinkGapRatios[gapIndex]);
+                const gapHeight = Math.max(4, Math.round(bodyHeight * 0.08));
+                for (let rowIndex = gapTop; rowIndex < gapTop + gapHeight; rowIndex++) {
+                    const half = wormHalfWidthAt(rowIndex, bodyHeight, maximumHalfWidth);
+                    ctx.fillStyle = colours.P;
+                    ctx.fillRect(Math.round(centreX - half + 2), drawY + rowIndex,
+                        half * 2 - 3, 1);
+                }
+            }
+            ctx.fillStyle = PALETTE.paperShade;
+            for (let stitchRow = 4; stitchRow < bodyHeight - 4; stitchRow += 6) {
+                const half = wormHalfWidthAt(stitchRow, bodyHeight, maximumHalfWidth);
+                ctx.fillRect(Math.round(centreX - half + 4), drawY + stitchRow, 2, 1);
+                ctx.fillRect(Math.round(centreX + half - 5), drawY + stitchRow, 2, 1);
+            }
+        } else {
+            ctx.fillStyle = colours.S;
+            for (let rowIndex = SETTINGS.wormBandStartY + 6;
+                    rowIndex < bodyHeight - 4; rowIndex += SETTINGS.wormSegmentStepPixels) {
+                const half = wormHalfWidthAt(rowIndex, bodyHeight, maximumHalfWidth);
+                ctx.fillRect(Math.round(centreX - half + 3), drawY + rowIndex,
+                    half * 2 - 5, 1);
+            }
+        }
+    }
+
+    // Draw Wormy's body, his bandages and the face his state calls for.
     function paintWorm(ctx) {
         if (wormState === WORM_STATE.HIDDEN) {
             return;
@@ -21697,8 +21875,8 @@ syncSoundUI();
                 return;
             }
         }
-        const wormWidth = SETTINGS.wormSpriteWidthPixels * SETTINGS.wormScale;
-        const wormHeight = SETTINGS.wormSpriteHeightPixels * SETTINGS.wormScale;
+        const wormWidth = SETTINGS.wormSpriteWidthPixels;
+        const wormHeight = SETTINGS.wormSpriteHeightPixels;
         let drawX = Math.round(wormX - wormWidth / 2);
         let drawY = Math.round(wormY - wormHeight + SETTINGS.wormDrawOffsetY);
         if (wormState === WORM_STATE.SINK) {
@@ -21724,14 +21902,14 @@ syncSoundUI();
             ctx.clip();
         }
         if (hitCount >= SETTINGS.hitsToCatchWorm) {
-            paintPixels(ctx, CUT_WORM_MUMMY, MUMMY_COLORS, drawX, drawY, false, SETTINGS.wormScale);
+            paintWormBody(ctx, drawX, drawY, wormWidth, wormHeight,
+                { colours: MUMMY_COLORS, wrapped: true });
         } else {
-            if (terrainIndex === TERRAIN_TABLE.length - 1) {
-                paintWormRim(ctx, drawX, drawY);
-            }
-            const bodyColors = terrainIndex === TERRAIN_TABLE.length - 1
-                ? WORM_GROVE_COLORS : WORM_COLORS;
-            paintPixels(ctx, CUT_WORM_BODY, bodyColors, drawX, drawY, false, SETTINGS.wormScale);
+            const onGrove = terrainIndex === TERRAIN_TABLE.length - 1;
+            paintWormBody(ctx, drawX, drawY, wormWidth, wormHeight, {
+                colours: onGrove ? WORM_GROVE_COLORS : WORM_COLORS,
+                rim: onGrove ? PALETTE.paper : null
+            });
             paintBlush(ctx, drawX, drawY);
             paintBandages(ctx, drawX, drawY);
             const idleBlink = wormState === WORM_STATE.UP &&
@@ -21740,18 +21918,6 @@ syncSoundUI();
         }
         if (wormState === WORM_STATE.PEEK) {
             ctx.restore();
-        }
-    }
-
-    // Draw a thin cream rim around Wormy on the dark Glowcap ground. The
-    // same body map is stamped a couple of pixels outward before the body
-    // so his pink shape keeps a soft edge without a second art file.
-    function paintWormRim(ctx, drawX, drawY) {
-        const offsets = [[-2, 0], [2, 0], [0, -2], [0, 2], [-2, -2], [2, -2], [-2, 2], [2, 2]];
-        for (let offsetIndex = 0; offsetIndex < offsets.length; offsetIndex++) {
-            paintPixels(ctx, CUT_WORM_BODY, WORM_RIM_COLORS,
-                drawX + offsets[offsetIndex][0], drawY + offsets[offsetIndex][1],
-                false, SETTINGS.wormScale);
         }
     }
 
@@ -21811,43 +21977,40 @@ syncSoundUI();
         ctx.globalAlpha = SETTINGS.fullAlpha;
     }
 
-    // Draw the two pink cheek pixels under the eyes.
+    // Draw the two pink cheek patches under the eyes.
     function paintBlush(ctx, drawX, drawY) {
         ctx.fillStyle = PALETTE.wormDeep;
-        ctx.fillRect(drawX + SETTINGS.wormBlushLeftX * SETTINGS.wormScale,
-            drawY + SETTINGS.wormBlushY * SETTINGS.wormScale,
-            SETTINGS.wormScale, SETTINGS.wormScale);
-        ctx.fillRect(drawX + SETTINGS.wormBlushRightX * SETTINGS.wormScale,
-            drawY + SETTINGS.wormBlushY * SETTINGS.wormScale,
-            SETTINGS.wormScale, SETTINGS.wormScale);
+        ctx.fillRect(drawX + SETTINGS.wormBlushLeftX, drawY + SETTINGS.wormBlushY,
+            SETTINGS.wormBlushWidthPixels, SETTINGS.wormBlushHeightPixels);
+        ctx.fillRect(drawX + SETTINGS.wormBlushRightX, drawY + SETTINGS.wormBlushY,
+            SETTINGS.wormBlushWidthPixels, SETTINGS.wormBlushHeightPixels);
     }
 
-    // Draw one white wrap per hit, so the bandaging is visible in play.
+    // Draw one cream wrap per hit, so the bandaging is visible in play.
     function paintBandages(ctx, drawX, drawY, bandCount) {
-        const scale = SETTINGS.wormScale;
         const shownBands = typeof bandCount === "number"
             ? bandCount : Math.min(hitCount, SETTINGS.hitsToCatchWorm - 1);
         for (let bandIndex = 0; bandIndex < shownBands; bandIndex++) {
-            const bandY = drawY + (SETTINGS.wormBandStartY + bandIndex * SETTINGS.wormBandStepY) * scale;
+            const bandY = drawY + SETTINGS.wormBandStartY + bandIndex * SETTINGS.wormBandStepY;
             ctx.fillStyle = PALETTE.paper;
-            ctx.fillRect(drawX + SETTINGS.wormBandInsetPixels * scale, bandY,
-                SETTINGS.wormBandWidthPixels * scale, SETTINGS.wormBandHeightPixels * scale);
+            ctx.fillRect(drawX + SETTINGS.wormBandInsetPixels, bandY,
+                SETTINGS.wormBandWidthPixels, SETTINGS.wormBandHeightPixels);
             ctx.fillStyle = PALETTE.wormDeep;
-            ctx.fillRect(drawX + SETTINGS.wormBandInsetPixels * scale, bandY,
-                scale, SETTINGS.wormBandHeightPixels * scale);
-            ctx.fillRect(drawX + (SETTINGS.wormBandInsetPixels + SETTINGS.wormBandWidthPixels) * scale - scale,
-                bandY, scale, SETTINGS.wormBandHeightPixels * scale);
+            ctx.fillRect(drawX + SETTINGS.wormBandInsetPixels, bandY,
+                1, SETTINGS.wormBandHeightPixels);
+            ctx.fillRect(drawX + SETTINGS.wormBandInsetPixels + SETTINGS.wormBandWidthPixels - 1,
+                bandY, 1, SETTINGS.wormBandHeightPixels);
         }
     }
 
     // Draw the eyes, pupils, brows and mouth. The pupils stay clamped inside
     // the white, and the mouth changes from a lazy tongue to a worried "o".
     function paintWormFace(ctx, drawX, drawY, faceState, blink, trackReticle) {
-        const scale = SETTINGS.wormScale;
-        const leftEyeX = drawX + SETTINGS.wormEyeLeftX * scale;
-        const rightEyeX = drawX + SETTINGS.wormEyeRightX * scale;
-        const eyeY = drawY + SETTINGS.wormEyeY * scale;
-        const eyeSize = SETTINGS.wormEyeSizePixels * scale;
+        const leftEyeX = drawX + SETTINGS.wormEyeLeftX;
+        const rightEyeX = drawX + SETTINGS.wormEyeRightX;
+        const eyeY = drawY + SETTINGS.wormEyeY;
+        const eyeSize = SETTINGS.wormEyeSizePixels;
+        const pupilSize = SETTINGS.wormPupilSizePixels;
         const mood = wormMoodFor(faceState);
         let lookX = 0;
         let lookY = 0;
@@ -21855,72 +22018,78 @@ syncSoundUI();
             lookX = Math.max(-1, Math.min(1, Math.round((aimX - wormX) / SETTINGS.wormPupilRangePixels)));
             lookY = Math.max(-1, Math.min(1, Math.round((aimY - wormY) / SETTINGS.wormPupilRangePixels)));
         }
-        const pupilX = Math.max(0, Math.min(eyeSize - scale, scale + lookX * scale));
-        const pupilY = Math.max(0, Math.min(eyeSize - scale, scale + lookY * scale));
+        const pupilBase = Math.floor((eyeSize - pupilSize) / 2);
+        const pupilX = Math.max(0, Math.min(eyeSize - pupilSize,
+            pupilBase + lookX * SETTINGS.wormPupilStepPixels));
+        const pupilY = Math.max(0, Math.min(eyeSize - pupilSize,
+            pupilBase + lookY * SETTINGS.wormPupilStepPixels));
 
         if (mood === "hurt") {
             ctx.fillStyle = PALETTE.ink;
-            ctx.fillRect(leftEyeX, eyeY, scale, scale);
-            ctx.fillRect(leftEyeX + eyeSize - scale, eyeY, scale, scale);
-            ctx.fillRect(leftEyeX + scale, eyeY + scale, scale, scale);
-            ctx.fillRect(leftEyeX, eyeY + eyeSize - scale, scale, scale);
-            ctx.fillRect(leftEyeX + eyeSize - scale, eyeY + eyeSize - scale, scale, scale);
-            ctx.fillRect(rightEyeX, eyeY, scale, scale);
-            ctx.fillRect(rightEyeX + eyeSize - scale, eyeY, scale, scale);
-            ctx.fillRect(rightEyeX + scale, eyeY + scale, scale, scale);
-            ctx.fillRect(rightEyeX, eyeY + eyeSize - scale, scale, scale);
-            ctx.fillRect(rightEyeX + eyeSize - scale, eyeY + eyeSize - scale, scale, scale);
+            for (let eyeIndex = 0; eyeIndex < 2; eyeIndex++) {
+                const eyeX = eyeIndex === 0 ? leftEyeX : rightEyeX;
+                ctx.fillRect(eyeX, eyeY, 2, 2);
+                ctx.fillRect(eyeX + eyeSize - 2, eyeY, 2, 2);
+                ctx.fillRect(eyeX + 2, eyeY + 2, 2, 2);
+                ctx.fillRect(eyeX, eyeY + eyeSize - 2, 2, 2);
+                ctx.fillRect(eyeX + eyeSize - 2, eyeY + eyeSize - 2, 2, 2);
+            }
         } else if (blink || mood === "peek") {
             ctx.fillStyle = PALETTE.ink;
-            ctx.fillRect(leftEyeX, eyeY + scale, eyeSize, scale);
-            ctx.fillRect(rightEyeX, eyeY + scale, eyeSize, scale);
+            ctx.fillRect(leftEyeX, eyeY + 2, eyeSize, 2);
+            ctx.fillRect(rightEyeX, eyeY + 2, eyeSize, 2);
         } else {
+            ctx.fillStyle = PALETTE.ink;
+            ctx.fillRect(leftEyeX - 1, eyeY - 1, eyeSize + 2, eyeSize + 2);
+            ctx.fillRect(rightEyeX - 1, eyeY - 1, eyeSize + 2, eyeSize + 2);
             ctx.fillStyle = PALETTE.paper;
             ctx.fillRect(leftEyeX, eyeY, eyeSize, eyeSize);
             ctx.fillRect(rightEyeX, eyeY, eyeSize, eyeSize);
             ctx.fillStyle = PALETTE.ink;
-            ctx.fillRect(leftEyeX + pupilX, eyeY + pupilY, scale, scale);
-            ctx.fillRect(rightEyeX + pupilX, eyeY + pupilY, scale, scale);
+            ctx.fillRect(leftEyeX + pupilX, eyeY + pupilY, pupilSize, pupilSize);
+            ctx.fillRect(rightEyeX + pupilX, eyeY + pupilY, pupilSize, pupilSize);
         }
 
         if (mood === "worried" || mood === "panic") {
             ctx.fillStyle = PALETTE.ink;
-            ctx.fillRect(leftEyeX, eyeY - 2 * scale, eyeSize - scale, scale);
-            ctx.fillRect(leftEyeX + scale, eyeY - 3 * scale, scale, scale);
-            ctx.fillRect(rightEyeX + scale, eyeY - 2 * scale, eyeSize - scale, scale);
-            ctx.fillRect(rightEyeX, eyeY - 3 * scale, scale, scale);
+            ctx.fillRect(leftEyeX, eyeY - 4, eyeSize - 1, 2);
+            ctx.fillRect(leftEyeX + 1, eyeY - 6, 2, 2);
+            ctx.fillRect(rightEyeX + 1, eyeY - 4, eyeSize - 1, 2);
+            ctx.fillRect(rightEyeX, eyeY - 6, 2, 2);
         }
 
-        const mouthX = drawX + (SETTINGS.wormSpriteWidthPixels * scale - SETTINGS.wormMouthWidthPixels * scale) / 2;
-        const mouthY = drawY + SETTINGS.wormMouthY * scale;
-        const mouthWidth = SETTINGS.wormMouthWidthPixels * scale;
+        const mouthX = drawX + (SETTINGS.wormSpriteWidthPixels - SETTINGS.wormMouthWidthPixels) / 2;
+        const mouthY = drawY + SETTINGS.wormMouthY;
+        const mouthWidth = SETTINGS.wormMouthWidthPixels;
+        const mouthHeight = SETTINGS.wormMouthHeightPixels;
         ctx.fillStyle = PALETTE.ink;
         if (mood === "hurt") {
-            ctx.fillRect(mouthX, mouthY, mouthWidth, scale);
-            ctx.fillRect(mouthX + scale, mouthY + scale, scale, scale);
+            ctx.fillRect(mouthX, mouthY, mouthWidth, mouthHeight);
+            ctx.fillRect(mouthX + mouthWidth / 2 - 1, mouthY + mouthHeight, 2, 2);
         } else if (mood === "worried" || mood === "panic") {
-            ctx.fillRect(mouthX - scale, mouthY - scale, mouthWidth + scale * 2, scale * 3);
+            ctx.fillRect(mouthX - 2, mouthY - 2, mouthWidth + 4, mouthHeight + 6);
             ctx.fillStyle = PALETTE.paper;
-            ctx.fillRect(mouthX, mouthY, mouthWidth, scale);
+            ctx.fillRect(mouthX, mouthY, mouthWidth, 4);
             ctx.fillStyle = PALETTE.danger;
-            ctx.fillRect(mouthX + scale, mouthY + scale, mouthWidth - scale * 2, scale);
+            ctx.fillRect(mouthX + 2, mouthY + 4, mouthWidth - 4, 2);
         } else {
-            ctx.fillRect(mouthX, mouthY, mouthWidth, scale);
+            ctx.fillRect(mouthX, mouthY, mouthWidth, mouthHeight);
             if (mood === "relaxed") {
-                paintWormTongue(ctx, mouthX, mouthY, scale);
+                paintWormTongue(ctx, mouthX, mouthY);
             }
         }
     }
 
     // Draw the little danger-red tongue hanging under a relaxed mouth.
-    function paintWormTongue(ctx, mouthX, mouthY, scale) {
-        const tongueWidth = SETTINGS.wormTongueWidthPixels * scale;
-        const tongueHeight = SETTINGS.wormTongueHeightPixels * scale;
-        const tongueX = mouthX + (SETTINGS.wormMouthWidthPixels * scale - tongueWidth) / 2;
+    function paintWormTongue(ctx, mouthX, mouthY) {
+        const tongueX = mouthX + (SETTINGS.wormMouthWidthPixels -
+            SETTINGS.wormTongueWidthPixels) / 2;
         ctx.fillStyle = PALETTE.danger;
-        ctx.fillRect(tongueX, mouthY + scale, tongueWidth, tongueHeight);
+        ctx.fillRect(tongueX, mouthY + SETTINGS.wormMouthHeightPixels,
+            SETTINGS.wormTongueWidthPixels, SETTINGS.wormTongueHeightPixels);
         ctx.fillStyle = PALETTE.ink;
-        ctx.fillRect(tongueX + scale, mouthY + scale + tongueHeight, tongueWidth, scale);
+        ctx.fillRect(tongueX + 1, mouthY + SETTINGS.wormMouthHeightPixels +
+            SETTINGS.wormTongueHeightPixels, SETTINGS.wormTongueWidthPixels - 2, 1);
     }
 
     // Draw the foreground soil lip that makes Wormy sit inside his hole.
@@ -21958,10 +22127,86 @@ syncSoundUI();
         }
     }
 
+    // Draw one native tool at the given top-left corner. The shadow pass
+    // paints the same shape in ink two pixels lower and to the right.
+    function paintToolArt(ctx, toolKey, x, y, shadow) {
+        const colours = shadow ? TOOL_SHADOW_COLORS : TOOL_COLORS;
+        if (toolKey === "scissors") {
+            for (let step = 0; step < 14; step++) {
+                ctx.fillStyle = colours.T;
+                ctx.fillRect(x + 4 + step, y + 4 + step, 4, 4);
+                ctx.fillStyle = colours.S;
+                ctx.fillRect(x + 4 + step, y + 4 + step, 3, 3);
+                ctx.fillStyle = colours.T;
+                ctx.fillRect(x + 20 - step, y + 4 + step, 4, 4);
+                ctx.fillStyle = colours.S;
+                ctx.fillRect(x + 21 - step, y + 4 + step, 3, 3);
+            }
+            ctx.fillStyle = colours.G;
+            ctx.fillRect(x + 6, y + 24, 2, 6);
+            ctx.fillRect(x + 30, y + 24, 2, 6);
+            ctx.fillRect(x + 8, y + 22, 4, 2);
+            ctx.fillRect(x + 26, y + 22, 4, 2);
+            ctx.fillRect(x + 16, y + 16, 6, 6);
+            ctx.fillStyle = colours.Y;
+            ctx.fillRect(x + 17, y + 17, 2, 2);
+            for (let loopIndex = 0; loopIndex < 2; loopIndex++) {
+                const loopX = x + (loopIndex === 0 ? 6 : 22);
+                ctx.fillStyle = colours.G;
+                ctx.fillRect(loopX, y + 27, 10, 2);
+                ctx.fillRect(loopX, y + 35, 10, 2);
+                ctx.fillRect(loopX, y + 27, 2, 10);
+                ctx.fillRect(loopX + 8, y + 27, 2, 10);
+            }
+            return;
+        }
+        if (toolKey === "grab") {
+            paintRoundBlob(ctx, x + 7, y + 19, 24, 16, colours.K);
+            paintRoundBlob(ctx, x + 8, y + 20, 22, 14, colours.F);
+            for (let fingerIndex = 0; fingerIndex < 4; fingerIndex++) {
+                const fingerX = x + 10 + fingerIndex * 5;
+                ctx.fillStyle = colours.K;
+                ctx.fillRect(fingerX - 1, y + 8, 6, 14);
+                ctx.fillStyle = colours.F;
+                ctx.fillRect(fingerX, y + 9, 4, 13);
+                ctx.fillStyle = colours.L;
+                ctx.fillRect(fingerX, y + 9, 4, 2);
+            }
+            ctx.fillStyle = colours.K;
+            ctx.fillRect(x + 3, y + 17, 7, 12);
+            ctx.fillStyle = colours.F;
+            ctx.fillRect(x + 4, y + 18, 5, 10);
+            ctx.fillStyle = colours.L;
+            ctx.fillRect(x + 9, y + 22, 12, 2);
+            ctx.fillStyle = colours.H;
+            ctx.fillRect(x + 10, y + 31, 18, 2);
+            return;
+        }
+        paintRoundBlob(ctx, x + 7, y + 11, 26, 20, colours.K);
+        paintRoundBlob(ctx, x + 8, y + 12, 24, 18, colours.F);
+        for (let knuckleIndex = 0; knuckleIndex < 4; knuckleIndex++) {
+            const knuckleX = x + 10 + knuckleIndex * 5;
+            paintRoundBlob(ctx, knuckleX - 1, y + 7, 6, 6, colours.K);
+            paintRoundBlob(ctx, knuckleX, y + 8, 4, 4, colours.F);
+        }
+        ctx.fillStyle = colours.K;
+        ctx.fillRect(x + 3, y + 19, 9, 12);
+        ctx.fillStyle = colours.F;
+        ctx.fillRect(x + 4, y + 20, 7, 10);
+        ctx.fillStyle = colours.K;
+        ctx.fillRect(x + 13, y + 29, 14, 9);
+        ctx.fillStyle = colours.F;
+        ctx.fillRect(x + 14, y + 30, 12, 7);
+        ctx.fillStyle = colours.L;
+        ctx.fillRect(x + 9, y + 13, 20, 2);
+        ctx.fillStyle = colours.H;
+        ctx.fillRect(x + 9, y + 26, 20, 2);
+    }
+
     // Draw the same-size tool artwork at one place with an ink drop shadow.
-    function paintToolIcon(ctx, map, x, y, scale) {
-        paintPixels(ctx, map, TOOL_SHADOW_COLORS, x + 2, y + 2, false, scale);
-        paintPixels(ctx, map, TOOL_COLORS, x, y, false, scale);
+    function paintToolIcon(ctx, toolKey, x, y) {
+        paintToolArt(ctx, toolKey, x + 2, y + 2, true);
+        paintToolArt(ctx, toolKey, x, y, false);
     }
 
     // Draw one cursor corner as two arms anchored to the given corner.
@@ -22021,9 +22266,9 @@ syncSoundUI();
         const bob = motionReduced ? 0
             : Math.round(Math.sin(playTime * 2 * Math.PI / SETTINGS.cursorPulsePeriodSeconds) * SETTINGS.toolBobPixels);
         const tool = currentTool();
-        const glyphSize = SETTINGS.toolGlyphSizePixels * SETTINGS.toolGlyphScale;
-        paintToolIcon(ctx, tool.map, Math.round(aimX - glyphSize / 2), Math.round(aimY - glyphSize / 2) + bob - lift + drop,
-            SETTINGS.toolGlyphScale);
+        const glyphSize = SETTINGS.toolGlyphSizePixels;
+        paintToolIcon(ctx, tool.key, Math.round(aimX - glyphSize / 2),
+            Math.round(aimY - glyphSize / 2) + bob - lift + drop);
         if (windupTimer > 0 || swingTimer > 0) {
             paintStrikeRing(ctx);
         }
@@ -22090,8 +22335,8 @@ syncSoundUI();
         }
         const shownTerrainIndex = typeof hudTerrainIndex === "number" ? hudTerrainIndex : terrainIndex;
         const fieldName = TERRAIN_TABLE[shownTerrainIndex].name;
-        paintPixelText(ctx, fieldName, SETTINGS.fieldLabelCentreX,
-            SETTINGS.fieldLabelY, PALETTE.gold, PALETTE.ink, SETTINGS.fieldLabelScale);
+        paintPixelTextOnePixel(ctx, fieldName, SETTINGS.fieldLabelCentreX,
+            SETTINGS.fieldLabelY, PALETTE.gold, PALETTE.ink);
         ctx.fillStyle = PALETTE.gold;
         ctx.fillRect(0, SETTINGS.hudBandHeightPixels - 1, SETTINGS.stageSizePixels, 1);
     }
@@ -22107,10 +22352,10 @@ syncSoundUI();
         paintRoundBlob(ctx, 44, 34, 112, 34, PALETTE.ink);
         paintRoundBlob(ctx, 46, 36, 108, 30, PALETTE.danger);
         ctx.globalAlpha = alpha * 0.92;
-        paintPixelText(ctx, slipFlashSlow ? "TOO SLOW!" : "MISS!",
-            SETTINGS.stageSizePixels / 2, 39, PALETTE.paper, null, SETTINGS.fieldLabelScale);
-        paintPixelText(ctx, "HE DODGED!", SETTINGS.stageSizePixels / 2, 52,
-            PALETTE.ink, null, SETTINGS.fieldLabelScale);
+        paintPixelTextOnePixel(ctx, slipFlashSlow ? "TOO SLOW!" : "MISS!",
+            SETTINGS.stageSizePixels / 2, 39, PALETTE.paper, null);
+        paintPixelTextOnePixel(ctx, "HE DODGED!", SETTINGS.stageSizePixels / 2, 52,
+            PALETTE.ink, null);
         ctx.globalAlpha = SETTINGS.fullAlpha;
     }
 
@@ -22143,18 +22388,18 @@ syncSoundUI();
         paintRoundBlob(ctx, SETTINGS.cardLeftX + 2, SETTINGS.cardTopY + 2,
             SETTINGS.cardWidth - 4, SETTINGS.cardHeight - 4, PALETTE.ink);
         const textCentreX = SETTINGS.cardLeftX + SETTINGS.cardWidth / 2;
-        paintPixelText(ctx, SETTINGS.gameName, textCentreX, SETTINGS.cardTitleY,
-            PALETTE.gold, null, SETTINGS.cardNameScale);
+        paintPixelTitleOnePixel(ctx, SETTINGS.gameName, textCentreX, SETTINGS.cardTitleY,
+            PALETTE.gold, null);
         const cardLines = ["MOVE THE CURSOR", "SPACE OR TAP TO STRIKE", "5 HITS CATCH HIM", "5 SLIPS AND HE ESCAPES"];
         for (let lineIndex = 0; lineIndex < cardLines.length; lineIndex++) {
             const lineY = SETTINGS.cardFirstLineY + lineIndex * SETTINGS.cardLineSpaceY;
             const lineColor = lineIndex === 3 ? PALETTE.danger : PALETTE.paper;
-            paintPixelText(ctx, cardLines[lineIndex], textCentreX, lineY, lineColor, null, SETTINGS.cardTextScale);
+            paintPixelTextOnePixel(ctx, cardLines[lineIndex], textCentreX, lineY, lineColor, null);
         }
         const promptVisible = (stateTime % SETTINGS.promptBlinkSeconds) < SETTINGS.promptBlinkSeconds / 2;
         if (promptVisible) {
-            paintPixelText(ctx, "TAP OR PRESS ANY KEY", textCentreX, SETTINGS.cardPromptY,
-                PALETTE.wormBelly, null, SETTINGS.cardTextScale);
+            paintPixelTextOnePixel(ctx, "TAP OR PRESS ANY KEY", textCentreX, SETTINGS.cardPromptY,
+                PALETTE.wormBelly, null);
         }
     }
 
@@ -22212,79 +22457,16 @@ syncSoundUI();
         paintRoundBlob(ctx, bubbleLeft, bubbleTop,
             SETTINGS.warningBubbleWidthPixels, SETTINGS.warningBubbleHeightPixels, PALETTE.ink);
         ctx.globalAlpha = SETTINGS.fullAlpha;
-        paintPixelText(ctx, plateLineOne, SETTINGS.warningBubbleX, SETTINGS.warningLineOneY,
-            PALETTE.danger, PALETTE.ink, SETTINGS.warningTextScale);
-        paintPixelText(ctx, plateLineTwo, SETTINGS.warningBubbleX, SETTINGS.warningLineTwoY,
-            PALETTE.paper, PALETTE.ink, SETTINGS.warningTextScale);
-        paintPixelText(ctx, plateLineThree, SETTINGS.warningBubbleX, SETTINGS.warningLineThreeY,
-            PALETTE.gold, PALETTE.ink, SETTINGS.warningTextScale);
+        paintPixelTitleOnePixel(ctx, plateLineOne, SETTINGS.warningBubbleX,
+            SETTINGS.warningLineOneY, PALETTE.danger, PALETTE.ink);
+        paintPixelTextOnePixel(ctx, plateLineTwo, SETTINGS.warningBubbleX,
+            SETTINGS.warningLineTwoY, PALETTE.paper, PALETTE.ink);
+        paintPixelTextOnePixel(ctx, plateLineThree, SETTINGS.warningBubbleX,
+            SETTINGS.warningLineThreeY, PALETTE.gold, PALETTE.ink);
         paintHud(ctx, oldIndex);
     }
 
     /* ---------- CUTWORMFUN finales (private) ---------- */
-
-    /* A wider 4 x 6 title font, private to CUTWORMFUN: the shared 3 x 5
-       font lets W and H collide at ending scale. */
-    const CUT_TITLE_FONT = {
-        A: ["0110", "1001", "1111", "1001", "1001", "1001"],
-        B: ["1110", "1001", "1110", "1001", "1001", "1110"],
-        C: ["0111", "1000", "1000", "1000", "1000", "0111"],
-        D: ["1110", "1001", "1001", "1001", "1001", "1110"],
-        E: ["1111", "1000", "1110", "1000", "1000", "1111"],
-        F: ["1111", "1000", "1110", "1000", "1000", "1000"],
-        G: ["0111", "1000", "1011", "1001", "1001", "0111"],
-        H: ["1001", "1001", "1111", "1001", "1001", "1001"],
-        I: ["1111", "0110", "0110", "0110", "0110", "1111"],
-        J: ["0011", "0001", "0001", "1001", "1001", "0110"],
-        K: ["1001", "1010", "1100", "1100", "1010", "1001"],
-        L: ["1000", "1000", "1000", "1000", "1000", "1111"],
-        M: ["1001", "1111", "1111", "1001", "1001", "1001"],
-        N: ["1001", "1101", "1101", "1011", "1011", "1001"],
-        O: ["0110", "1001", "1001", "1001", "1001", "0110"],
-        P: ["1110", "1001", "1001", "1110", "1000", "1000"],
-        Q: ["0110", "1001", "1001", "1011", "1010", "0111"],
-        R: ["1110", "1001", "1001", "1110", "1010", "1001"],
-        S: ["0111", "1000", "0110", "0001", "0001", "1110"],
-        T: ["1111", "0110", "0110", "0110", "0110", "0110"],
-        U: ["1001", "1001", "1001", "1001", "1001", "0110"],
-        V: ["1001", "1001", "1001", "1001", "0110", "0110"],
-        W: ["1001", "1001", "1001", "1011", "1111", "1001"],
-        X: ["1001", "1001", "0110", "0110", "1001", "1001"],
-        Y: ["1001", "1001", "0110", "0110", "0110", "0110"],
-        Z: ["1111", "0001", "0010", "0100", "1000", "1111"],
-        "!": ["0100", "0100", "0100", "0000", "0100", "0100"],
-        " ": ["0000", "0000", "0000", "0000", "0000", "0000"]
-    };
-
-    const CUT_TITLE_CELL = 5;
-
-    // Measure one line of the private 4 x 6 title font at a given scale.
-    function cutTitleWidth(text, scale) {
-        return (text.length * CUT_TITLE_CELL - 1) * scale;
-    }
-
-    // Paint one centred line of the private 4 x 6 title font, one art pixel
-    // per glyph cell, used only on the two ending titles.
-    function paintCutTitle(ctx, text, centreX, centreY, colorName, scale) {
-        const pixelScale = scale || 1;
-        const width = cutTitleWidth(text, pixelScale);
-        const originX = Math.round(centreX - width / 2);
-        const originY = Math.round(centreY);
-        for (let letterIndex = 0; letterIndex < text.length; letterIndex++) {
-            const glyph = CUT_TITLE_FONT[text[letterIndex]] || CUT_TITLE_FONT["!"];
-            for (let glyphY = 0; glyphY < 6; glyphY++) {
-                for (let glyphX = 0; glyphX < 4; glyphX++) {
-                    if (glyph[glyphY][glyphX] !== "1") {
-                        continue;
-                    }
-                    ctx.fillStyle = colorName;
-                    ctx.fillRect(originX + letterIndex * CUT_TITLE_CELL * pixelScale +
-                        glyphX * pixelScale, originY + glyphY * pixelScale,
-                        pixelScale, pixelScale);
-                }
-            }
-        }
-    }
 
     // The one ending banner both finales share: dark ink plate, two-pixel
     // gold frame, a one-pixel cream inner line and no faux text shadows.
@@ -22302,10 +22484,10 @@ syncSoundUI();
         ctx.fillRect(left + 2, top + height - 3, width - 4, 1);
         ctx.fillRect(left + 2, top + 2, 1, height - 4);
         ctx.fillRect(left + width - 3, top + 2, 1, height - 4);
-        paintCutTitle(ctx, title, SETTINGS.stageSizePixels / 2,
-            SETTINGS.endingTitleY, PALETTE.gold, SETTINGS.endingTitleScale);
-        paintPixelText(ctx, subtitle, SETTINGS.stageSizePixels / 2,
-            SETTINGS.endingSubtitleY, PALETTE.paper, null, SETTINGS.endingSubtitleScale);
+        paintPixelTitleOnePixel(ctx, title, SETTINGS.stageSizePixels / 2,
+            SETTINGS.endingTitleY, PALETTE.gold, null);
+        paintPixelTextOnePixel(ctx, subtitle, SETTINGS.stageSizePixels / 2,
+            SETTINGS.endingSubtitleY, PALETTE.paper, null);
     }
 
     // The one cream stats card both finales share, with ink text and the
@@ -22324,22 +22506,22 @@ syncSoundUI();
         ctx.fillRect(left + 2, top + height - 3, width - 4, 1);
         ctx.fillRect(left + 2, top + 2, 1, height - 4);
         ctx.fillRect(left + width - 3, top + 2, 1, height - 4);
-        paintPixelText(ctx, "SCORE " + score, SETTINGS.stageSizePixels / 2,
-            SETTINGS.endingScoreY, PALETTE.ink, null, 2);
-        paintPixelText(ctx, "BEST " + best, SETTINGS.stageSizePixels / 2,
-            SETTINGS.endingBestY, PALETTE.ink, null, 2);
+        paintPixelTextOnePixel(ctx, "SCORE " + score, SETTINGS.stageSizePixels / 2,
+            SETTINGS.endingScoreY, PALETTE.ink, null);
+        paintPixelTextOnePixel(ctx, "BEST " + best, SETTINGS.stageSizePixels / 2,
+            SETTINGS.endingBestY, PALETTE.ink, null);
         const catchLine = hitCount >= SETTINGS.hitsToCatchWorm
             ? "HITS 5  CATCH +200"
             : "HITS " + hitCount + "  NO CATCH";
-        paintPixelText(ctx, catchLine, SETTINGS.stageSizePixels / 2,
-            SETTINGS.endingBreakdownY, PALETTE.ink, null, 2);
-        paintPixelText(ctx, "MISS " + missCount + "  TIMEOUT " + fleeCount,
+        paintPixelTextOnePixel(ctx, catchLine, SETTINGS.stageSizePixels / 2,
+            SETTINGS.endingBreakdownY, PALETTE.ink, null);
+        paintPixelTextOnePixel(ctx, "MISS " + missCount + "  TIMEOUT " + fleeCount,
             SETTINGS.stageSizePixels / 2, SETTINGS.endingFleesY,
-            PALETTE.ink, null, 2);
+            PALETTE.ink, null);
         if (!endingHoldActive() &&
                 (stateTime % SETTINGS.promptBlinkSeconds) < SETTINGS.promptBlinkSeconds / 2) {
-            paintPixelText(ctx, "PRESS R TO PLAY AGAIN", SETTINGS.stageSizePixels / 2,
-                SETTINGS.endingPromptY, PALETTE.ink, null, 2);
+            paintPixelTextOnePixel(ctx, "PRESS R TO PLAY AGAIN", SETTINGS.stageSizePixels / 2,
+                SETTINGS.endingPromptY, PALETTE.ink, null);
         }
     }
 
@@ -22365,8 +22547,9 @@ syncSoundUI();
             SETTINGS.caughtPlaqueWidthPixels, 1);
         ctx.fillRect(SETTINGS.caughtPlaqueX, SETTINGS.caughtPlaqueY + SETTINGS.caughtPlaqueHeightPixels - 1,
             SETTINGS.caughtPlaqueWidthPixels, 1);
-        paintPixelText(ctx, "WORMY", SETTINGS.caughtPlaqueX + SETTINGS.caughtPlaqueWidthPixels / 2,
-            SETTINGS.caughtPlaqueY + 2, PALETTE.ink, null, 1);
+        paintPixelTextOnePixel(ctx, "WORMY",
+            SETTINGS.caughtPlaqueX + SETTINGS.caughtPlaqueWidthPixels / 2,
+            SETTINGS.caughtPlaqueY + 1, PALETTE.ink, null);
     }
 
     // Draw the long resting body, then the front-facing head turned to
@@ -22374,11 +22557,59 @@ syncSoundUI();
     // dark pupils that glance around on a slow loop, a flat closed mouth,
     // blush and a small bandage. Two straps hold the body to the mount.
     function paintRestingWorm(ctx) {
-        const scale = SETTINGS.caughtWormScale;
-        paintPixels(ctx, CUT_WORM_RESTING, RESTING_COLORS,
-            SETTINGS.caughtWormX, SETTINGS.caughtWormY, false, scale);
+        paintRestingBody(ctx);
         paintRestingHead(ctx);
         paintMountStraps(ctx);
+    }
+
+    // Draw the long resting body on the mount as a native one-pixel
+    // horizontal capsule: ink outline, pink back, cream belly, a pale top
+    // highlight, a darker underside, soft segment creases and one cream
+    // wrap where the IV reaches him.
+    function paintRestingBody(ctx) {
+        const left = SETTINGS.caughtWormX;
+        const top = SETTINGS.caughtWormY;
+        const width = SETTINGS.caughtWormWidthPixels;
+        const height = SETTINGS.caughtWormHeightPixels;
+        const centreY = top + height / 2;
+        const maximumHalf = Math.floor(height / 2) - 2;
+        const outline = SETTINGS.wormOutlinePixels;
+        for (let column = 0; column < width; column++) {
+            const ratio = column / (width - 1);
+            let taper = 1;
+            if (ratio < 0.10) {
+                taper = 0.35 + 0.65 * Math.sin((ratio / 0.10) * Math.PI / 2);
+            } else if (ratio > 0.86) {
+                const tailRatio = (ratio - 0.86) / 0.14;
+                taper = 0.22 + 0.78 * Math.cos(Math.min(1, tailRatio) * Math.PI / 2);
+            }
+            const half = Math.max(2, Math.round(maximumHalf * taper));
+            const columnX = left + column;
+            ctx.fillStyle = PALETTE.ink;
+            ctx.fillRect(columnX, Math.round(centreY - half - outline), 1,
+                half * 2 + 1 + outline * 2);
+            ctx.fillStyle = PALETTE.wormPink;
+            ctx.fillRect(columnX, Math.round(centreY - half), 1, half * 2 + 1);
+            ctx.fillStyle = PALETTE.wormBelly;
+            ctx.fillRect(columnX, Math.round(centreY + 2), 1, half - 1);
+            ctx.fillStyle = PALETTE.wormLight;
+            ctx.fillRect(columnX, Math.round(centreY - half + 2), 1, 3);
+            ctx.fillStyle = PALETTE.wormShade;
+            ctx.fillRect(columnX, Math.round(centreY + half - 3), 1, 3);
+        }
+        ctx.fillStyle = PALETTE.wormDeep;
+        for (let crease = 1; crease * SETTINGS.caughtWrapStepPixels < width - 12; crease++) {
+            const creaseX = left + 10 + crease * SETTINGS.caughtWrapStepPixels;
+            ctx.fillRect(creaseX, Math.round(centreY - maximumHalf + 3), 1, maximumHalf * 2 - 5);
+        }
+        // One cream wrap near the right third with worm-deep stitches.
+        const wrapLeft = left + 78;
+        const wrapWidth = SETTINGS.caughtWrapWidthPixels;
+        ctx.fillStyle = PALETTE.paper;
+        ctx.fillRect(wrapLeft, Math.round(centreY - maximumHalf + 2), wrapWidth, maximumHalf * 2 - 3);
+        ctx.fillStyle = PALETTE.wormDeep;
+        ctx.fillRect(wrapLeft, Math.round(centreY - maximumHalf + 2), 1, maximumHalf * 2 - 3);
+        ctx.fillRect(wrapLeft + wrapWidth - 1, Math.round(centreY - maximumHalf + 2), 1, maximumHalf * 2 - 3);
     }
 
     // Draw the front-facing head at the left end of the resting body: white
@@ -22525,8 +22756,8 @@ syncSoundUI();
         ctx.fillStyle = PALETTE.screen;
         ctx.fillRect(SETTINGS.caughtEkgX + 3, SETTINGS.caughtEkgY + 3,
             SETTINGS.caughtEkgWidthPixels - 6, SETTINGS.caughtEkgHeightPixels - 9);
-        paintPixelText(ctx, "EKG", SETTINGS.caughtEkgX + 13, SETTINGS.caughtEkgY + 5,
-            PALETTE.screenLine, null, 1);
+        paintPixelTextOnePixel(ctx, "EKG", SETTINGS.caughtEkgX + 13,
+            SETTINGS.caughtEkgY + 5, PALETTE.screenLine, null);
         const screenLeft = SETTINGS.caughtEkgX + 4;
         const screenWidth = SETTINGS.caughtEkgWidthPixels - 8;
         const baseline = SETTINGS.caughtEkgY + SETTINGS.caughtEkgHeightPixels - 12;
@@ -22587,15 +22818,15 @@ syncSoundUI();
         ctx.fillRect(0, 0, SETTINGS.stageSizePixels, SETTINGS.skyBandHeightPixels);
         paintSunRays(ctx);
         paintPixels(ctx, SCENERY_MAPS.sun, SCENERY_COLORS,
-            SETTINGS.escapedSunX, SETTINGS.escapedSunY, false, SETTINGS.escapedSunScale);
+            SETTINGS.escapedSunX, SETTINGS.escapedSunY, false, 1);
         const cloudShift = motionReduced ? 0
             : (stateTime * SETTINGS.escapedCloudSpeedPixelsPerSecond) % SETTINGS.escapedCloudWrapPixels;
         paintPixels(ctx, SCENERY_MAPS.cloud, SCENERY_COLORS,
             Math.round((SETTINGS.escapedCloudOneX + cloudShift) % SETTINGS.escapedCloudWrapPixels) - 24,
-            SETTINGS.escapedCloudOneY, false, SETTINGS.escapedCloudScale);
+            SETTINGS.escapedCloudOneY, false, 1);
         paintPixels(ctx, SCENERY_MAPS.cloud, SCENERY_COLORS,
             Math.round((SETTINGS.escapedCloudTwoX + cloudShift * 0.7) % SETTINGS.escapedCloudWrapPixels) - 24,
-            SETTINGS.escapedCloudTwoY, false, SETTINGS.escapedCloudScale);
+            SETTINGS.escapedCloudTwoY, false, 1);
         ctx.fillStyle = PALETTE.sea;
         ctx.fillRect(0, SETTINGS.skyBandHeightPixels, SETTINGS.stageSizePixels, SETTINGS.seaBandHeightPixels);
         const waveShift = motionReduced ? 0 : Math.round(Math.sin(stateTime * 2) * 4);
@@ -22609,8 +22840,7 @@ syncSoundUI();
         ctx.fillStyle = PALETTE.sand;
         ctx.fillRect(0, SETTINGS.beachSandStartY, SETTINGS.stageSizePixels,
             SETTINGS.stageSizePixels - SETTINGS.beachSandStartY);
-        paintPixels(ctx, CUT_DRINK, DRINK_COLORS,
-            SETTINGS.escapedDrinkX, SETTINGS.escapedDrinkY, false, SETTINGS.escapedDrinkScale);
+        paintDrink(ctx);
         paintDrinkBubbles(ctx);
         paintEscapedWorm(ctx);
         paintEscapedFrame(ctx);
@@ -22647,64 +22877,104 @@ syncSoundUI();
         ctx.fillRect(SETTINGS.stageSizePixels - 2, 0, 2, SETTINGS.stageSizePixels);
     }
 
+    // Draw the tall tropical drink at native one-pixel size: a tapered
+    // glass with an ink outline, juice, ice, a citrus wheel, a red straw
+    // and a mint leaf.
+    function paintDrink(ctx) {
+        const left = SETTINGS.escapedDrinkX;
+        const top = SETTINGS.escapedDrinkY;
+        const width = SETTINGS.escapedDrinkWidthPixels;
+        const height = SETTINGS.escapedDrinkHeightPixels;
+        const liquidTop = top + 24;
+        for (let rowIndex = 0; rowIndex < height - 4; rowIndex++) {
+            const ratio = rowIndex / (height - 5);
+            const half = Math.round(13 - ratio * 4);
+            const rowY = top + rowIndex;
+            ctx.fillStyle = DRINK_COLORS.K;
+            ctx.fillRect(left + 21 - half - 2, rowY, half * 2 + 5, 1);
+            ctx.fillStyle = DRINK_COLORS.W;
+            ctx.fillRect(left + 21 - half, rowY, half * 2 + 1, 1);
+            if (rowY >= liquidTop) {
+                ctx.fillStyle = DRINK_COLORS.J;
+                ctx.fillRect(left + 21 - half + 2, rowY, half * 2 - 3, 1);
+            }
+        }
+        ctx.fillStyle = DRINK_COLORS.K;
+        ctx.fillRect(left + 19, top + height - 4, 5, 4);
+        ctx.fillStyle = DRINK_COLORS.S;
+        for (let step = 0; step < 16; step++) {
+            ctx.fillRect(left + 26 + Math.round(step * 0.35), top + 30 - step, 3, 1);
+        }
+        ctx.fillStyle = DRINK_COLORS.I;
+        ctx.fillRect(left + 14, top + 29, 6, 6);
+        ctx.fillRect(left + 21, top + 35, 5, 5);
+        ctx.fillRect(left + 16, top + 38, 4, 4);
+        ctx.fillStyle = DRINK_COLORS.C;
+        ctx.fillRect(left + 27, top + 10, 10, 10);
+        ctx.fillRect(left + 29, top + 8, 6, 14);
+        ctx.fillRect(left + 25, top + 12, 14, 6);
+        ctx.fillStyle = DRINK_COLORS.R;
+        ctx.fillRect(left + 29, top + 10, 6, 10);
+        ctx.fillRect(left + 27, top + 12, 10, 6);
+        ctx.fillStyle = DRINK_COLORS.G;
+        ctx.fillRect(left + 8, top + 18, 9, 4);
+        ctx.fillRect(left + 5, top + 14, 8, 4);
+        ctx.fillRect(left + 11, top + 21, 6, 2);
+    }
+
     // Bubble a few pale spheres up through the juice and stop them at the
     // bright liquid surface, so the drink reads as carbonated.
     function paintDrinkBubbles(ctx) {
-        const scale = SETTINGS.escapedDrinkScale;
         const period = SETTINGS.escapedDrinkBubblePeriodSeconds;
-        const spanX = SETTINGS.escapedDrinkBubbleMaxMapX - SETTINGS.escapedDrinkBubbleMinMapX;
-        const spanY = SETTINGS.escapedDrinkBubbleBottomMapY - SETTINGS.escapedDrinkBubbleTopMapY;
+        const spanX = SETTINGS.escapedDrinkBubbleMaxX - SETTINGS.escapedDrinkBubbleMinX;
+        const spanY = SETTINGS.escapedDrinkBubbleBottomY - SETTINGS.escapedDrinkBubbleTopY;
         for (let bubbleIndex = 0; bubbleIndex < SETTINGS.escapedDrinkBubbleCount; bubbleIndex++) {
             const phase = ((stateTime + bubbleIndex * period / SETTINGS.escapedDrinkBubbleCount) % period) / period;
-            const bubbleMapX = SETTINGS.escapedDrinkBubbleMinMapX +
+            const bubbleX = SETTINGS.escapedDrinkBubbleMinX +
                 ((bubbleIndex * 3 + Math.floor(phase * 3)) % (spanX + 1));
-            const bubbleMapY = SETTINGS.escapedDrinkBubbleBottomMapY - spanY * phase;
+            const bubbleY = SETTINGS.escapedDrinkBubbleBottomY - spanY * phase;
             ctx.fillStyle = PALETTE.paper;
-            ctx.fillRect(SETTINGS.escapedDrinkX + bubbleMapX * scale,
-                SETTINGS.escapedDrinkY + Math.round(bubbleMapY * scale), 2, 2);
+            ctx.fillRect(SETTINGS.escapedDrinkX + bubbleX,
+                SETTINGS.escapedDrinkY + Math.round(bubbleY), 2, 2);
         }
     }
 
     // Draw Wormy on the sand in proper sunglasses, with a striped towel.
     function paintEscapedWorm(ctx) {
-        const scale = SETTINGS.escapedWormScale;
         const drawX = SETTINGS.escapedWormX;
         const drawY = SETTINGS.escapedWormY;
-        const towelLeft = drawX - 3 * scale;
-        const towelTop = drawY + 21 * scale;
-        const towelWidth = 23 * scale;
-        paintRoundBlob(ctx, towelLeft, towelTop, towelWidth, 4 * scale, PALETTE.towel);
+        const bodyWidth = SETTINGS.escapedWormWidthPixels;
+        const bodyHeight = SETTINGS.escapedWormHeightPixels;
+        paintRoundBlob(ctx, drawX - 6, drawY + 42, 46, 8, PALETTE.towel);
         ctx.fillStyle = PALETTE.paper;
-        ctx.fillRect(towelLeft, towelTop + 2 * scale, towelWidth, scale);
+        ctx.fillRect(drawX - 6, drawY + 46, 46, 2);
         ctx.fillStyle = PALETTE.danger;
-        ctx.fillRect(towelLeft, towelTop + scale, towelWidth, scale);
-        paintPixels(ctx, CUT_WORM_BODY, WORM_COLORS, drawX, drawY, false, scale);
-        const eyeY = drawY + SETTINGS.wormEyeY * scale;
-        const leftLensX = drawX + SETTINGS.wormEyeLeftX * scale - scale * 2;
-        const rightLensX = drawX + SETTINGS.wormEyeRightX * scale - scale * 2;
-        const lensWidth = scale * 4;
-        const lensHeight = scale * 3;
-        const lensY = eyeY - scale;
+        ctx.fillRect(drawX - 6, drawY + 44, 46, 2);
+        paintWormBody(ctx, drawX, drawY, bodyWidth, bodyHeight, { colours: WORM_COLORS });
+        const lensWidth = 9;
+        const lensHeight = 8;
+        const lensY = drawY + 10;
+        const leftLensX = drawX + 5;
+        const rightLensX = drawX + 19;
         ctx.fillStyle = PALETTE.ink;
         ctx.fillRect(leftLensX - 1, lensY - 1, lensWidth + 2, lensHeight + 2);
         ctx.fillRect(rightLensX - 1, lensY - 1, lensWidth + 2, lensHeight + 2);
-        ctx.fillRect(leftLensX + lensWidth, lensY + scale, rightLensX - leftLensX - lensWidth, scale);
-        ctx.fillRect(leftLensX - 3, lensY + scale, 3, scale);
-        ctx.fillRect(rightLensX + lensWidth, lensY + scale, 3, scale);
+        ctx.fillRect(leftLensX + lensWidth, lensY + 2, rightLensX - leftLensX - lensWidth, 2);
+        ctx.fillRect(leftLensX - 2, lensY + 2, 2, 2);
+        ctx.fillRect(rightLensX + lensWidth, lensY + 2, 2, 2);
         ctx.fillStyle = PALETTE.lens;
         ctx.fillRect(leftLensX, lensY, lensWidth, lensHeight);
         ctx.fillRect(rightLensX, lensY, lensWidth, lensHeight);
         ctx.fillStyle = PALETTE.paper;
         ctx.fillRect(leftLensX + 2, lensY + 2, 2, 2);
         ctx.fillRect(rightLensX + 2, lensY + 2, 2, 2);
-        const mouthX = drawX + (SETTINGS.wormSpriteWidthPixels * scale - SETTINGS.wormMouthWidthPixels * scale) / 2;
-        const mouthY = drawY + SETTINGS.wormMouthY * scale;
+        const mouthX = drawX + 10;
+        const mouthY = drawY + 22;
         ctx.fillStyle = PALETTE.ink;
-        ctx.fillRect(mouthX, mouthY, SETTINGS.wormMouthWidthPixels * scale, scale);
+        ctx.fillRect(mouthX, mouthY, 12, 2);
         ctx.fillStyle = PALETTE.danger;
-        ctx.fillRect(mouthX + scale, mouthY + scale, scale * 2, scale);
+        ctx.fillRect(mouthX + 4, mouthY + 2, 4, 3);
     }
-
 
     /* ---------- CUTWORMFUN screen dispatch (private) ---------- */
 
@@ -22731,23 +23001,22 @@ syncSoundUI();
 
     /* ---------- CUTWORMFUN shelf card preview (private) ---------- */
 
-    // Draw the preview Wormy at a chosen scale, with simple face pixels.
-    function paintPreviewWorm(ctx, drawX, drawY, scale) {
-        paintPixels(ctx, CUT_WORM_BODY, WORM_COLORS, drawX, drawY, false, scale);
-        ctx.fillStyle = PALETTE.ink;
-        ctx.fillRect(drawX + SETTINGS.wormBlushLeftX * scale,
-            drawY + SETTINGS.wormBlushY * scale, scale, scale);
-        ctx.fillRect(drawX + SETTINGS.wormBlushRightX * scale,
-            drawY + SETTINGS.wormBlushY * scale, scale, scale);
-        const eyeY = drawY + SETTINGS.wormEyeY * scale;
+    // Draw the preview Wormy at native one-pixel size with simple face pixels.
+    function paintPreviewWorm(ctx, drawX, drawY) {
+        const bodyWidth = SETTINGS.escapedWormWidthPixels;
+        const bodyHeight = SETTINGS.escapedWormHeightPixels;
+        paintWormBody(ctx, drawX, drawY, bodyWidth, bodyHeight, { colours: WORM_COLORS });
+        ctx.fillStyle = PALETTE.wormDeep;
+        ctx.fillRect(drawX + 3, drawY + 22, 4, 3);
+        ctx.fillRect(drawX + 25, drawY + 22, 4, 3);
         ctx.fillStyle = PALETTE.paper;
-        ctx.fillRect(drawX + SETTINGS.wormEyeLeftX * scale, eyeY,
-            SETTINGS.wormEyeSizePixels * scale, SETTINGS.wormEyeSizePixels * scale);
-        ctx.fillRect(drawX + SETTINGS.wormEyeRightX * scale, eyeY,
-            SETTINGS.wormEyeSizePixels * scale, SETTINGS.wormEyeSizePixels * scale);
+        ctx.fillRect(drawX + 8, drawY + 12, 5, 5);
+        ctx.fillRect(drawX + 19, drawY + 12, 5, 5);
         ctx.fillStyle = PALETTE.ink;
-        ctx.fillRect(drawX + SETTINGS.wormEyeLeftX * scale + scale, eyeY + scale, scale, scale);
-        ctx.fillRect(drawX + SETTINGS.wormEyeRightX * scale + scale, eyeY + scale, scale, scale);
+        ctx.fillRect(drawX + 10, drawY + 14, 2, 2);
+        ctx.fillRect(drawX + 21, drawY + 14, 2, 2);
+        ctx.fillStyle = PALETTE.ink;
+        ctx.fillRect(drawX + 11, drawY + 22, 10, 2);
     }
 
     // Paint the 200 x 96 shelf card: Wormy in his hole under the grab hand.
@@ -22759,21 +23028,21 @@ syncSoundUI();
             ctx.fillRect(0, 20 + rowIndex * SETTINGS.previewRowSpacePixels, 200, 2);
         }
         paintPixels(ctx, SCENERY_MAPS.seedling, SCENERY_COLORS,
-            SETTINGS.previewSeedlingOneX, SETTINGS.previewSeedlingOneY, false, SETTINGS.propScale);
+            SETTINGS.previewSeedlingOneX, SETTINGS.previewSeedlingOneY, false, 1);
         paintPixels(ctx, SCENERY_MAPS.seedling, SCENERY_COLORS,
-            SETTINGS.previewSeedlingTwoX, SETTINGS.previewSeedlingTwoY, false, SETTINGS.propScale);
+            SETTINGS.previewSeedlingTwoX, SETTINGS.previewSeedlingTwoY, false, 1);
         paintPixels(ctx, SCENERY_MAPS.grass, SCENERY_COLORS,
-            SETTINGS.previewGrassOneX, SETTINGS.previewGrassOneY, false, SETTINGS.propScale);
+            SETTINGS.previewGrassOneX, SETTINGS.previewGrassOneY, false, 1);
         paintPixels(ctx, SCENERY_MAPS.grass, SCENERY_COLORS,
-            SETTINGS.previewGrassTwoX, SETTINGS.previewGrassTwoY, false, SETTINGS.propScale);
+            SETTINGS.previewGrassTwoX, SETTINGS.previewGrassTwoY, false, 1);
         paintRoundBlob(ctx, SETTINGS.previewMoundX - SETTINGS.previewMoundWidthPixels / 2, SETTINGS.previewMoundY,
             SETTINGS.previewMoundWidthPixels, SETTINGS.previewMoundHeightPixels, "#6B4A32");
         paintRoundBlob(ctx, SETTINGS.previewMoundX - SETTINGS.holeWidthPixels / 2,
             SETTINGS.previewMoundY - SETTINGS.holeRisePixels,
             SETTINGS.holeWidthPixels, SETTINGS.holeHeightPixels, PALETTE.ink);
-        paintPreviewWorm(ctx, SETTINGS.previewWormX, SETTINGS.previewWormY, 2);
-        paintToolIcon(ctx, CUT_GRAB_HAND, SETTINGS.previewToolX, SETTINGS.previewToolY, SETTINGS.toolGlyphScale);
-        paintPixelText(ctx, SETTINGS.gameName, 100, 6, PALETTE.gold, null, 1);
+        paintPreviewWorm(ctx, SETTINGS.previewWormX, SETTINGS.previewWormY);
+        paintToolIcon(ctx, "grab", SETTINGS.previewToolX, SETTINGS.previewToolY);
+        paintPixelTextOnePixel(ctx, SETTINGS.gameName, 100, 6, PALETTE.gold, null);
     }
 
     /* ---------- CUTWORMFUN chrome sync ---------- */
@@ -22842,10 +23111,15 @@ syncSoundUI();
         clearHeldDirections();
     }
 
-    // R press: skip the card or restart a finished or running chase.
+    // R returns a playing or ended chase to the first-open how-to card;
+    // a press on that card starts play instead.
     function restart() {
         clearHeldDirections();
-        resetRun();
+        if (state === STATE.CARD) {
+            resetRun();
+            return;
+        }
+        start();
     }
 
     // A direction key or pad edge: track it, and let it start the card.
