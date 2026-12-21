@@ -13,6 +13,16 @@ A short record of every build, newest first. Each entry gives the build ID, the 
 - **Corrected 2026-12-02:** the 054 and 055 entries first said the session exposed no token meter. The OpenCode session does keep per-message token counts; build 055 now records the measured build window. The 054 row is left as written and its reading is not reconstructed.
 
 <!-- NEW ENTRIES: paste the newest short entry on the line below this comment, above the previous newest. Never edit older entries except to add a dated correction line in the header. -->
+## 085-20261221 — 2026-12-21 (CUTWORMFUN v10: slimmer Wormy, redrawn cycling tools with action poses, a closed-base drink and a rayed sun)
+
+Built from prompt: P-085 (`prompts/P-085_cutwormfun-v10-art.txt`); prompt author Owner, effort High
+Tool and model: **DeepSeek V4.1 Flash 1214 Free** (OpenCode); effort High
+What changed: CUTWORMFUN v10 only, from the owner's `GO -UNFREEZE UNWORMFUN - v10` (read as CUTWORMFUN; see the assumption note in `plans/buildlog/085-20261221.md`). Wormy is a slimmer 36 x 72 body with a rounded head, a gentle taper and a real tail, keeping his eyes, brows, pupils, blush and tongue; the escaped Wormy and towel are slimmed to match. The three tools are redrawn at 38 x 38 with aligned scissor blades and gold ring handles, a natural grab hand and a fist, and they now cycle scissors, grab hand and punch fist on every swing, hit or miss, while a timeout keeps the tool; the windup opens each tool and the swing cuts, squeezes and presses the fist down. The escape-card drink is closed at the base with a solid five-row foot, one-pixel walls and a visible juice surface, and the sun is a disc with a highlight and a shade plus eight separate long and short rays that stand still under reduced motion. Gameplay timing, scores, the 5-3-5 ladder, the three fields, five fixed holes per field, the HUD structure, the shelf guide, the hint and `CONTROLS.md` are unchanged; the design sheet, rules, plans, checker and fault anchors are updated, and the other twelve modules stay byte-identical.
+Games changed: CUTWORMFUN v10 (085-20261221, `cad692c951f9e5ee`).
+Checked: 45 rule checks, check-project.py, both inline scripts and 136 fault cases (0 unexpected) PASS on the refreshed mirror and again on the live tree after the one-step swap; node --check clean; headless Chrome screenshots of the how-to card, each tool idle and mid-swing, the caught and escaped cards and the field transition; the twelve other module hashes are unchanged.
+Not checked: the owner playtest; a physical iPhone 16 Pro Max or a computer; the live Cloudflare page; the real look of the new art at phone size (headless Chrome screenshots only).
+Time and usage: not recorded as a build delta (session-spanning across 2026-12-19 to 2026-12-21; the build started 11:11:18 +0800 and the two-day stats window's start moved at midnight, so no delta is claimed).
+
 ## 084-20261220 — 2026-12-20 (CUTWORMFUN v9: native 200 x 200 one-pixel art, card-return restart and a TICK cue)
 
 Built from prompt: P-084 (`prompts/P-084_cutwormfun-v9-one-pixel.txt`); prompt author Owner, effort High

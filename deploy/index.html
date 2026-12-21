@@ -6,10 +6,12 @@
   Repository : https://github.com/lohyapkant/KANTMICROGAMES
   Play online: https://kantmicrogames.lohyapkant.workers.dev/
   Hosting    : Cloudflare Workers (https://workers.cloudflare.com/)
-  Current    : build 084-20261220 — CUTWORMFUN v9: native 200 x 200 one-pixel
-               art and shell one-pixel text, card-return restart and a TICK
-               cue when a run starts from the card; gameplay, scores and both
-               endings unchanged; the other twelve games stay byte-identical
+  Current    : build 085-20261221 — CUTWORMFUN v10: art and feel pass — a clean
+               rayed sun, a beach glass whose base closes the silhouette, a
+               slimmer 36 x 72 Wormy, redesigned tools with cut, squeeze and
+               punch poses, and a tool that cycles on every strike; gameplay,
+               scores and both endings unchanged; the other twelve games stay
+               byte-identical
   Names      : project and on-screen brand KANTMICROGAMES ·
                save keys and the console tag use the KANTMICROGAMES prefix
   Build log  : build 028-20261114, DeepSeek V4.1 Flash Free (OpenCode) — a short
@@ -2059,7 +2061,7 @@
 
 const APP = {
     name: "KANTMICROGAMES",
-    fileVersion: "084-20261220",       // build number of THIS one-file app
+    fileVersion: "085-20261221",       // build number of THIS one-file app
     savePrefix: "KANTMICROGAMES."      // best scores live at prefix + GAMEID + ".best"
 };
 
@@ -3138,7 +3140,7 @@ function paintPandaSnackPreview(ctx) {
    the module's own versionNumber, the build where its content last changed.
    Keep this table in step with plans/game-versions.txt; the check script,
    tests/check-project.py, compares them. */
-const GAME_REVISIONS = { PANDASNACK: { revision: 2, frozen: true }, BOOPEEK: { revision: 3, frozen: true }, DUCKLINE: { revision: 1, frozen: true }, SPROUTUP: { revision: 2, frozen: true }, SLIMEHOP: { revision: 1, frozen: true }, SNAILRACE: { revision: 1, frozen: true }, HUGPARADE: { revision: 3, frozen: true }, CATNAPCATCH: { revision: 2, frozen: true }, PENGUINSLIDE: { revision: 10, frozen: true }, CHASEKILLKANT: { revision: 5, frozen: true }, HESHETHEYIT: { revision: 5, frozen: true }, SIMONENUTS: { revision: 2, frozen: true }, CUTWORMFUN: { revision: 9, frozen: true } };
+const GAME_REVISIONS = { PANDASNACK: { revision: 2, frozen: true }, BOOPEEK: { revision: 3, frozen: true }, DUCKLINE: { revision: 1, frozen: true }, SPROUTUP: { revision: 2, frozen: true }, SLIMEHOP: { revision: 1, frozen: true }, SNAILRACE: { revision: 1, frozen: true }, HUGPARADE: { revision: 3, frozen: true }, CATNAPCATCH: { revision: 2, frozen: true }, PENGUINSLIDE: { revision: 10, frozen: true }, CHASEKILLKANT: { revision: 5, frozen: true }, HESHETHEYIT: { revision: 5, frozen: true }, SIMONENUTS: { revision: 2, frozen: true }, CUTWORMFUN: { revision: 10, frozen: true } };
 
 /* The identity line's sizes, named so the code below has no loose numbers.
    The height is only a fallback: the real height comes from the CSS. */
@@ -4036,9 +4038,9 @@ const FRAME_MAX_STEP_SECONDS = 0.25;  // cap catch-up after a hidden-tab stall
 const DEFAULT_ART_SIZE = 100;   // legacy games draw on the old 100 x 100 grid
 const GAME_ART_SIZES = {
     // A 200-art game names its id here. Build 075 put CUTWORMFUN on the
-    // native 200 grid, build 081 moved HESHETHEYIT there, and build 084
-    // finished CUTWORMFUN's one-pixel pass; the other eleven legacy games
-    // stay on the 100 grid at 2x.
+    // native 200 grid, build 081 moved HESHETHEYIT there, build 084
+    // finished CUTWORMFUN's one-pixel pass and build 085 shipped its v10
+    // art pass; the other eleven legacy games stay on the 100 grid at 2x.
     CUTWORMFUN: 200,
     HESHETHEYIT: 200
 };
@@ -19986,7 +19988,7 @@ syncSoundUI();
 
 
 /* ==================================================================
-   PART 5-M — CUTWORMFUN module (content 084-20261220)
+   PART 5-M — CUTWORMFUN module (content 085-20261221)
    PRIVATE to CUTWORMFUN. Shared: the contract, the PART 1 pixel
    helpers, the one-pixel fonts, readBest / saveBest, playSoundCue with
    a registered cue name, motionIsReduced, holdEnding /
@@ -19998,10 +20000,12 @@ syncSoundUI();
      Garden, Flowerbed and Glowcap Grove. Move the cursor with W A S D,
      the arrows or the D-pad, then STRIKE with SPACE, the action pad or
      a stage tap.
-   - One verb, STRIKE. The tool cycles by itself on every new field:
-     open scissors, the open grab hand and the clenched punch fist. All
-     three share one reach, one windup, one cooldown and one area of
-     effect; only the artwork and the swing animation differ.
+   - One verb, STRIKE. The tool cycles after every swing, hit or miss:
+     open scissors, the open grab hand and the clenched punch fist. A
+     timeout does not change the tool. All three share one reach, one
+     windup, one cooldown and one area of effect; only the artwork and
+     the swing pose differ: the scissors cut shut, the hand squeezes
+     and the fist drives down.
    - Five clean hits catch Wormy. Five misses or expired rings let him
      escape to the beach. The hit split is 2 + 2 + 1: the second and
      fourth bandages bolt him to the next field, and the fifth catches
@@ -20039,7 +20043,7 @@ syncSoundUI();
 
     const SETTINGS = {
         gameName: "CUTWORMFUN",
-        versionNumber: "084-20261220",
+        versionNumber: "085-20261221",
         stageSizePixels: 200,                  // the shared square stage, native art
         saveKey: "KANTMICROGAMES.CUTWORMFUN.best", // label only; the shell builds the real key
 
@@ -20134,21 +20138,21 @@ syncSoundUI();
         cardGuardSeconds: 0.35,                // ignore the press that opened the game for this long
 
         /* ----- Wormy's body, face and bandages ----- */
-        wormSpriteWidthPixels: 48,             // the play worm's body width in stage pixels
+        wormSpriteWidthPixels: 36,             // the play worm's body width in stage pixels
         wormSpriteHeightPixels: 72,            // the play worm's body height in stage pixels
         wormDrawOffsetY: 4,                    // how far the body sits below the mound centre
         wormOutlinePixels: 1,                  // ink outline thickness around the body
-        wormHighlightPixels: 3,                // pale highlight down the left side
-        wormShadePixels: 3,                    // darker shade down the right side
+        wormHighlightPixels: 2,                // pale highlight down the left side
+        wormShadePixels: 2,                    // darker shade down the right side
         wormBellyStartRatio: 0.46,             // the cream belly starts this far down the body
         wormSegmentStepPixels: 8,              // one soft segment crease every this many rows
-        wormShadowWidthPixels: 36,             // soft shadow width under the worm
+        wormShadowWidthPixels: 28,             // soft shadow width under the worm
         wormShadowHeightPixels: 4,             // soft shadow height
         wormShadowYOffset: 2,                  // shadow row below the mound centre
         wormSinkPixels: 60,                    // how far the body drops when it dives
         wormPeekClipPixels: 34,                // clip line that hides all but the peeking head
-        wormEyeLeftX: 12,                      // left eye column on the body
-        wormEyeRightX: 30,                     // right eye column on the body
+        wormEyeLeftX: 8,                       // left eye column on the body
+        wormEyeRightX: 22,                     // right eye column on the body
         wormEyeY: 18,                          // eye row on the body
         wormEyeSizePixels: 6,                  // eye white size in stage pixels
         wormPupilSizePixels: 3,                // pupil width and height
@@ -20162,16 +20166,16 @@ syncSoundUI();
         wormMouthY: 27,                        // mouth row on the body
         wormMouthWidthPixels: 12,              // mouth width on the body
         wormMouthHeightPixels: 2,              // flat mouth thickness
-        wormBlushLeftX: 6,                     // left blush column on the body
-        wormBlushRightX: 36,                   // right blush column on the body
+        wormBlushLeftX: 4,                     // left blush column on the body
+        wormBlushRightX: 28,                   // right blush column on the body
         wormBlushY: 33,                        // blush row on the body
         wormBlushWidthPixels: 4,               // blush width
         wormBlushHeightPixels: 3,              // blush height
         wormBandStartY: 36,                    // first bandage row below the face
         wormBandStepY: 3,                      // rows between bandages
         wormBandHeightPixels: 3,               // bandage height
-        wormBandWidthPixels: 36,               // bandage width
-        wormBandInsetPixels: 6,                // bandage left inset
+        wormBandWidthPixels: 26,               // bandage width
+        wormBandInsetPixels: 5,                // bandage left inset
         wormRingRadiusStartPixels: 30,         // gold dive ring at full life
         wormRingRadiusEndPixels: 14,           // gold dive ring when almost spent
         wormRingWarningSeconds: 0.65,          // the ring turns danger red this close to empty
@@ -20204,6 +20208,8 @@ syncSoundUI();
         toolBobPixels: 1,                      // the tool's idle bob
         toolWindupLiftPixels: 6,               // how far the tool pulls back while raising
         toolSwingDropPixels: 10,               // how far the tool follows through on a swing
+        toolWindupOpenPose: 0.35,              // how far the tool opens while raising
+        toolFistPressPixels: 2,                // how far the fist squashes down at the punch peak
         strikeRingRadiusPixels: 36,            // the visible area of effect (same for all tools)
         strikeRingAlpha: 0.35,                 // impact ring alpha
 
@@ -20278,22 +20284,29 @@ syncSoundUI();
         /* ----- the ESCAPED beach layout (moving sky, big drink) ----- */
         escapedWormX: 24,                      // Wormy's spot on the sand
         escapedWormY: 88,                      // Wormy's row on the sand
-        escapedWormWidthPixels: 32,            // Wormy's width on the postcard
+        escapedWormWidthPixels: 24,            // Wormy's width on the postcard
         escapedWormHeightPixels: 48,           // Wormy's height on the postcard
         escapedDrinkX: 138,                    // slim tropical drink column
         escapedDrinkY: 74,                     // slim tropical drink row
         escapedDrinkWidthPixels: 42,           // slim tropical drink width
         escapedDrinkHeightPixels: 60,          // slim tropical drink height
+        escapedDrinkRimHalfPixels: 17,         // half the glass width at the rim
+        escapedDrinkBaseHalfPixels: 12,        // half the glass width at the base
+        escapedDrinkBaseHeightPixels: 5,       // solid glass base rows that close the shape
+        escapedDrinkWallPixels: 1,             // ink wall thickness down each side
+        escapedDrinkHighlightPixels: 2,        // pale glint down the left wall
+        escapedDrinkStrawWidthPixels: 3,       // red straw thickness
         escapedDrinkBubbleCount: 6,            // bubbles rising in the juice
-        escapedDrinkBubbleMinX: 12,            // left edge of the bubble column
+        escapedDrinkBubbleMinX: 15,            // left edge of the bubble column
         escapedDrinkBubbleMaxX: 27,            // right edge of the bubble column
-        escapedDrinkBubbleTopY: 24,            // bubbles pop at the liquid surface
-        escapedDrinkBubbleBottomY: 45,         // bubbles start near the glass base
+        escapedDrinkBubbleTopY: 24,            // the juice surface, where bubbles pop
+        escapedDrinkBubbleBottomY: 48,         // bubbles start near the glass base
         escapedDrinkBubblePeriodSeconds: 2.20, // one bubble's full rise
-        escapedSunX: 172,                      // sun column, clear of the banner
-        escapedSunY: 42,                       // sun row, below the shared banner
-        escapedSunRayInnerPixels: 12,          // sun ray inner radius
-        escapedSunRayOuterPixels: 19,          // sun ray outer radius
+        escapedSunX: 169,                      // sun column, clear of the banner
+        escapedSunY: 44,                       // sun row, below the shared banner
+        escapedSunRayInnerPixels: 11,          // sun ray inner radius, clear of the disc
+        escapedSunRayLongPixels: 18,           // length of the four long rays
+        escapedSunRayShortPixels: 15,          // length of the four short rays
         escapedSunRayCount: 8,                 // rays around the sun
         escapedSunRaySpeed: 0.55,              // radians per second
         escapedCloudOneX: 24,                  // first cloud start column
@@ -20321,7 +20334,7 @@ syncSoundUI();
         previewMoundY: 76,                     // preview mound row
         previewMoundWidthPixels: 46,           // preview mound width
         previewMoundHeightPixels: 14,          // preview mound height
-        previewWormX: 64,                      // preview Wormy column
+        previewWormX: 76,                      // preview Wormy column, centred on the hole
         previewWormY: 46,                      // preview Wormy row
         previewToolX: 124,                     // preview tool column
         previewToolY: 30,                      // preview tool row
@@ -20683,21 +20696,21 @@ syncSoundUI();
             "........................"
         ],
         sun: [
-            ".......Y.......",
-            "..Y....Y....Y..",
-            "...Y.......Y...",
-            "....YYYYYYY....",
-            "...YYYYYYYYY...",
-            "..YYYYYYYYYYY..",
+            ".....YYYYY.....",
+            "...YWWYYYYYY...",
+            "..YYWWYYYYYYY..",
+            ".YYYWYYYYYYYYY.",
             ".YYYYYYYYYYYYY.",
             "YYYYYYYYYYYYYYY",
-            ".YYYYYYYYYYYYY.",
-            "..YYYYYYYYYYY..",
-            "...YYYYYYYYY...",
-            "....YYYYYYY....",
-            "...Y.......Y...",
-            "..Y....Y....Y..",
-            ".......Y......."
+            "YYYYYYYYYYYYYYY",
+            "YYYYYYYYYYYYYYY",
+            "YYYYYYYYYYYYYYY",
+            "YYYYYYYYYYYYYYY",
+            ".YYYYYYYYYYYEE.",
+            ".YYYYYYYYYYYEE.",
+            "..YYYYYYYYYEE..",
+            "...YYYYYYYEE...",
+            ".....YYYYY....."
         ],
         palm: [
             "....G...G......",
@@ -20831,6 +20844,7 @@ syncSoundUI();
         O: PALETTE.ink,
         W: PALETTE.paper,
         Y: PALETTE.gold,
+        E: PALETTE.goldDeep,
         B: PALETTE.sea,
         K: PALETTE.ink,
         C: PALETTE.coral,
@@ -20970,7 +20984,8 @@ syncSoundUI();
     let missCount = 0;             // empty swings this run
     let fleeCount = 0;             // dive rings that ran out this run
     let terrainIndex = 0;          // which row of TERRAIN_TABLE is under play
-    let toolIndex = 0;             // which tool the cycle offers on this pop
+    let toolIndex = 0;             // which tool the next swing uses
+    let swingToolKey = null;       // the tool drawn through the current follow-through
     let windupTimer = 0;           // counts down the shared strike windup
     let cooldownTimer = 0;         // counts down the shared strike cooldown
     let swingTimer = 0;            // counts down the artwork's follow-through
@@ -21058,6 +21073,7 @@ syncSoundUI();
         fleeCount = 0;
         terrainIndex = 0;
         toolIndex = 0;
+        swingToolKey = null;
         windupTimer = 0;
         cooldownTimer = 0;
         swingTimer = 0;
@@ -21284,7 +21300,6 @@ syncSoundUI();
         boltSpotX = wormX;
         boltSpotY = wormY;
         terrainIndex = (terrainIndex + 1) % TERRAIN_TABLE.length;
-        toolIndex = (toolIndex + 1) % TOOL_TABLE.length;
         fieldTightened = false;
         wormState = WORM_STATE.HIDDEN;
         lastMoundIndex = -1;
@@ -21450,6 +21465,10 @@ syncSoundUI();
             return;
         }
         surfaceSwingUsed = true;
+        // The tool used for this swing stays on screen through the
+        // follow-through, then the next swing gets the next tool.
+        swingToolKey = currentTool().key;
+        toolIndex = (toolIndex + 1) % TOOL_TABLE.length;
         if (reticleWormDistance() <= SETTINGS.strikeReachPixels) {
             hitCount += 1;
             score = Math.min(SETTINGS.scoreCeilingPoints, score + SETTINGS.hitScorePoints);
@@ -21780,20 +21799,21 @@ syncSoundUI();
         ctx.globalAlpha = SETTINGS.fullAlpha;
     }
 
-    // The body's half-width at one row: a rounded head, a straight middle
-    // and a tapered tail, all on the native 200 grid.
+    // The body's half-width at one row: a rounded head, a gently tapered
+    // middle and a real tapered tail, all on the native 200 grid.
     function wormHalfWidthAt(rowIndex, bodyHeight, maximumHalfWidth) {
         const ratio = rowIndex / (bodyHeight - 1);
-        if (ratio < 0.14) {
+        if (ratio < 0.16) {
             return Math.round(maximumHalfWidth *
-                (0.40 + 0.60 * Math.sin((ratio / 0.14) * Math.PI / 2)));
+                (0.42 + 0.58 * Math.sin((ratio / 0.16) * Math.PI / 2)));
         }
-        if (ratio > 0.78) {
-            const tail = (ratio - 0.78) / 0.22;
+        if (ratio > 0.80) {
+            const tail = (ratio - 0.80) / 0.20;
             return Math.round(maximumHalfWidth *
-                (0.16 + 0.84 * Math.cos(tail * Math.PI / 2)));
+                (0.14 + 0.72 * Math.cos(tail * Math.PI / 2)));
         }
-        return maximumHalfWidth;
+        const taper = (ratio - 0.16) / 0.64;
+        return Math.round(maximumHalfWidth * (1 - 0.14 * taper));
     }
 
     // Draw one native Wormy body: outline, pink fill, cream belly, a pale
@@ -22127,86 +22147,164 @@ syncSoundUI();
         }
     }
 
-    // Draw one native tool at the given top-left corner. The shadow pass
-    // paints the same shape in ink two pixels lower and to the right.
-    function paintToolArt(ctx, toolKey, x, y, shadow) {
-        const colours = shadow ? TOOL_SHADOW_COLORS : TOOL_COLORS;
-        if (toolKey === "scissors") {
-            for (let step = 0; step < 14; step++) {
-                ctx.fillStyle = colours.T;
-                ctx.fillRect(x + 4 + step, y + 4 + step, 4, 4);
-                ctx.fillStyle = colours.S;
-                ctx.fillRect(x + 4 + step, y + 4 + step, 3, 3);
-                ctx.fillStyle = colours.T;
-                ctx.fillRect(x + 20 - step, y + 4 + step, 4, 4);
-                ctx.fillStyle = colours.S;
-                ctx.fillRect(x + 21 - step, y + 4 + step, 3, 3);
+    // Draw one straight tool stroke with a square brush: used for the scissor
+    // tangs and for the hand's thumb.
+    function paintToolStroke(ctx, startX, startY, endX, endY, size, colour) {
+        const steps = Math.max(Math.abs(endX - startX), Math.abs(endY - startY));
+        ctx.fillStyle = colour;
+        for (let step = 0; step <= steps; step++) {
+            const ratio = steps === 0 ? 0 : step / steps;
+            const strokeX = Math.round(startX + (endX - startX) * ratio);
+            const strokeY = Math.round(startY + (endY - startY) * ratio);
+            ctx.fillRect(strokeX, strokeY, size, size);
+        }
+    }
+
+    // Draw one gold finger loop: an ink-edged gold band with a clear hole in
+    // the middle, so the ground shows through the handle.
+    function paintToolLoop(ctx, centreX, centreY, radius, colours) {
+        const holeRadius = radius - 2;
+        for (let rowOffset = -radius; rowOffset <= radius; rowOffset++) {
+            const outerHalf = Math.floor(Math.sqrt(
+                radius * radius - rowOffset * rowOffset));
+            const innerHalf = Math.abs(rowOffset) <= holeRadius
+                ? Math.floor(Math.sqrt(holeRadius * holeRadius - rowOffset * rowOffset))
+                : -1;
+            const bandStart = innerHalf + 1;
+            const bandWidth = outerHalf - bandStart + 1;
+            if (bandWidth <= 0) {
+                continue;
             }
+            const rowY = centreY + rowOffset;
             ctx.fillStyle = colours.G;
-            ctx.fillRect(x + 6, y + 24, 2, 6);
-            ctx.fillRect(x + 30, y + 24, 2, 6);
-            ctx.fillRect(x + 8, y + 22, 4, 2);
-            ctx.fillRect(x + 26, y + 22, 4, 2);
-            ctx.fillRect(x + 16, y + 16, 6, 6);
-            ctx.fillStyle = colours.Y;
-            ctx.fillRect(x + 17, y + 17, 2, 2);
-            for (let loopIndex = 0; loopIndex < 2; loopIndex++) {
-                const loopX = x + (loopIndex === 0 ? 6 : 22);
-                ctx.fillStyle = colours.G;
-                ctx.fillRect(loopX, y + 27, 10, 2);
-                ctx.fillRect(loopX, y + 35, 10, 2);
-                ctx.fillRect(loopX, y + 27, 2, 10);
-                ctx.fillRect(loopX + 8, y + 27, 2, 10);
-            }
+            ctx.fillRect(centreX - outerHalf, rowY, bandWidth, 1);
+            ctx.fillRect(centreX + bandStart, rowY, bandWidth, 1);
+            ctx.fillStyle = colours.K;
+            ctx.fillRect(centreX - outerHalf, rowY, 1, 1);
+            ctx.fillRect(centreX + outerHalf, rowY, 1, 1);
+        }
+    }
+
+    // Scissors: two straight blades in a narrow V, a clear rivet and two
+    // aligned gold loops. The pose closes the blades for the cut.
+    function paintScissors(ctx, x, y, pose, colours) {
+        const close = Math.round(Math.max(-1, Math.min(1, pose)) * 4);
+        paintToolLoop(ctx, x + 13, y + 32, 4, colours);
+        paintToolLoop(ctx, x + 25, y + 32, 4, colours);
+        paintToolStroke(ctx, x + 19, y + 24, x + 14, y + 29, 2, colours.G);
+        paintToolStroke(ctx, x + 19, y + 24, x + 24, y + 29, 2, colours.G);
+        for (let step = 0; step <= 20; step++) {
+            const leftX = Math.round(x + 10 + close + (9 - close) * step / 20);
+            const rightX = Math.round(x + 28 - close - (9 - close) * step / 20);
+            const bladeY = y + 3 + step;
+            ctx.fillStyle = colours.T;
+            ctx.fillRect(leftX, bladeY, 3, 1);
+            ctx.fillRect(rightX, bladeY, 3, 1);
+            ctx.fillStyle = colours.S;
+            ctx.fillRect(leftX + 1, bladeY, 1, 1);
+            ctx.fillRect(rightX + 1, bladeY, 1, 1);
+        }
+        ctx.fillStyle = colours.K;
+        ctx.fillRect(x + 16, y + 20, 7, 7);
+        ctx.fillStyle = colours.G;
+        ctx.fillRect(x + 17, y + 21, 5, 5);
+        ctx.fillStyle = colours.Y;
+        ctx.fillRect(x + 18, y + 22, 2, 2);
+    }
+
+    // Grab hand: an open palm with four rounded fingers, an angled thumb and
+    // a wrist stub. The pose curls the fingers and swings the thumb inward
+    // for the squeeze.
+    function paintGrabHand(ctx, x, y, pose, colours) {
+        const curl = Math.round(Math.max(0, Math.min(1, pose)) * 5);
+        ctx.fillStyle = colours.K;
+        ctx.fillRect(x + 12, y + 28, 14, 10);
+        ctx.fillStyle = colours.F;
+        ctx.fillRect(x + 13, y + 29, 12, 8);
+        ctx.fillStyle = colours.H;
+        ctx.fillRect(x + 13, y + 35, 12, 2);
+        paintRoundBlob(ctx, x + 8, y + 15, 22, 18, colours.K);
+        paintRoundBlob(ctx, x + 9, y + 16, 20, 16, colours.F);
+        const fingerX = [10, 14, 18, 22];
+        const fingerTop = [8, 5, 6, 9];
+        for (let fingerIndex = 0; fingerIndex < 4; fingerIndex++) {
+            const topY = y + fingerTop[fingerIndex] + curl;
+            const fingerHeight = y + 18 - topY;
+            ctx.fillStyle = colours.K;
+            ctx.fillRect(x + fingerX[fingerIndex] - 1, topY - 1, 6, fingerHeight + 1);
+            ctx.fillStyle = colours.F;
+            ctx.fillRect(x + fingerX[fingerIndex], topY, 4, fingerHeight);
+            ctx.fillStyle = colours.L;
+            ctx.fillRect(x + fingerX[fingerIndex], topY, 4, 2);
+            ctx.fillStyle = colours.K;
+            ctx.fillRect(x + fingerX[fingerIndex] - 1, y + 17, 6, 1);
+        }
+        paintToolStroke(ctx, x + 10, y + 24, x + 3 + curl, y + 14 + curl, 5, colours.K);
+        paintToolStroke(ctx, x + 10, y + 24, x + 4 + curl, y + 15 + curl, 3, colours.F);
+        ctx.fillStyle = colours.H;
+        ctx.fillRect(x + 8 + curl, y + 19 + curl, 2, 4);
+        ctx.fillStyle = colours.L;
+        ctx.fillRect(x + 12, y + 17, 8, 2);
+        ctx.fillStyle = colours.H;
+        ctx.fillRect(x + 11, y + 26, 14, 2);
+    }
+
+    // Punch fist: a clenched block with four knuckles, a thumb folded over
+    // the left side and a short forearm. The pose presses the fist down.
+    function paintPunchFist(ctx, x, y, pose, colours) {
+        const press = Math.round(Math.max(0, Math.min(1, pose)) *
+            SETTINGS.toolFistPressPixels);
+        ctx.fillStyle = colours.K;
+        ctx.fillRect(x + 11, y + 25, 16, 13);
+        ctx.fillStyle = colours.F;
+        ctx.fillRect(x + 12, y + 26, 14, 11);
+        ctx.fillStyle = colours.H;
+        ctx.fillRect(x + 12, y + 35, 14, 2);
+        paintRoundBlob(ctx, x + 6, y + 10 + press, 26, 18, colours.K);
+        paintRoundBlob(ctx, x + 7, y + 11 + press, 24, 16, colours.F);
+        for (let knuckleIndex = 0; knuckleIndex < 4; knuckleIndex++) {
+            const knuckleX = x + 8 + knuckleIndex * 5;
+            paintRoundBlob(ctx, knuckleX, y + 6 + press, 7, 7, colours.K);
+            paintRoundBlob(ctx, knuckleX + 1, y + 7 + press, 5, 5, colours.F);
+            ctx.fillStyle = colours.L;
+            ctx.fillRect(knuckleX + 1, y + 7 + press, 5, 1);
+            ctx.fillStyle = colours.H;
+            ctx.fillRect(knuckleX + 1, y + 11 + press, 5, 1);
+        }
+        paintRoundBlob(ctx, x + 6, y + 15 + press, 9, 14, colours.K);
+        paintRoundBlob(ctx, x + 7, y + 16 + press, 7, 12, colours.F);
+        ctx.fillStyle = colours.L;
+        ctx.fillRect(x + 8, y + 17 + press, 2, 6);
+        ctx.fillStyle = colours.H;
+        ctx.fillRect(x + 12, y + 17 + press, 1, 9);
+        ctx.fillStyle = colours.L;
+        ctx.fillRect(x + 10, y + 12 + press, 10, 2);
+        ctx.fillStyle = colours.H;
+        ctx.fillRect(x + 26, y + 13 + press, 3, 6);
+    }
+
+    // Draw one native tool at the given top-left corner. The pose runs from
+    // 0 (idle) through the windup's open pose to 1 (the swing's peak), so the
+    // scissors cut, the hand squeezes and the fist presses down. The shadow
+    // pass paints the same shape in ink two pixels lower and to the right.
+    function paintToolArt(ctx, toolKey, x, y, shadow, pose) {
+        const colours = shadow ? TOOL_SHADOW_COLORS : TOOL_COLORS;
+        const toolPose = typeof pose === "number" ? pose : 0;
+        if (toolKey === "scissors") {
+            paintScissors(ctx, x, y, toolPose, colours);
             return;
         }
         if (toolKey === "grab") {
-            paintRoundBlob(ctx, x + 7, y + 19, 24, 16, colours.K);
-            paintRoundBlob(ctx, x + 8, y + 20, 22, 14, colours.F);
-            for (let fingerIndex = 0; fingerIndex < 4; fingerIndex++) {
-                const fingerX = x + 10 + fingerIndex * 5;
-                ctx.fillStyle = colours.K;
-                ctx.fillRect(fingerX - 1, y + 8, 6, 14);
-                ctx.fillStyle = colours.F;
-                ctx.fillRect(fingerX, y + 9, 4, 13);
-                ctx.fillStyle = colours.L;
-                ctx.fillRect(fingerX, y + 9, 4, 2);
-            }
-            ctx.fillStyle = colours.K;
-            ctx.fillRect(x + 3, y + 17, 7, 12);
-            ctx.fillStyle = colours.F;
-            ctx.fillRect(x + 4, y + 18, 5, 10);
-            ctx.fillStyle = colours.L;
-            ctx.fillRect(x + 9, y + 22, 12, 2);
-            ctx.fillStyle = colours.H;
-            ctx.fillRect(x + 10, y + 31, 18, 2);
+            paintGrabHand(ctx, x, y, toolPose, colours);
             return;
         }
-        paintRoundBlob(ctx, x + 7, y + 11, 26, 20, colours.K);
-        paintRoundBlob(ctx, x + 8, y + 12, 24, 18, colours.F);
-        for (let knuckleIndex = 0; knuckleIndex < 4; knuckleIndex++) {
-            const knuckleX = x + 10 + knuckleIndex * 5;
-            paintRoundBlob(ctx, knuckleX - 1, y + 7, 6, 6, colours.K);
-            paintRoundBlob(ctx, knuckleX, y + 8, 4, 4, colours.F);
-        }
-        ctx.fillStyle = colours.K;
-        ctx.fillRect(x + 3, y + 19, 9, 12);
-        ctx.fillStyle = colours.F;
-        ctx.fillRect(x + 4, y + 20, 7, 10);
-        ctx.fillStyle = colours.K;
-        ctx.fillRect(x + 13, y + 29, 14, 9);
-        ctx.fillStyle = colours.F;
-        ctx.fillRect(x + 14, y + 30, 12, 7);
-        ctx.fillStyle = colours.L;
-        ctx.fillRect(x + 9, y + 13, 20, 2);
-        ctx.fillStyle = colours.H;
-        ctx.fillRect(x + 9, y + 26, 20, 2);
+        paintPunchFist(ctx, x, y, toolPose, colours);
     }
 
     // Draw the same-size tool artwork at one place with an ink drop shadow.
-    function paintToolIcon(ctx, toolKey, x, y) {
-        paintToolArt(ctx, toolKey, x + 2, y + 2, true);
-        paintToolArt(ctx, toolKey, x, y, false);
+    function paintToolIcon(ctx, toolKey, x, y, pose) {
+        paintToolArt(ctx, toolKey, x + 2, y + 2, true, pose);
+        paintToolArt(ctx, toolKey, x, y, false, pose);
     }
 
     // Draw one cursor corner as two arms anchored to the given corner.
@@ -22240,7 +22338,8 @@ syncSoundUI();
     }
 
     // Draw the prominent cursor: a dark plate, a breathing bracket box and
-    // the current weapon in the middle. Windup lifts it; the swing drops it.
+    // the current weapon in the middle. Windup lifts and opens it; the swing
+    // drops it through its pose, then it settles back to idle.
     function paintCursor(ctx) {
         const pulse = motionReduced ? 0
             : Math.round(Math.sin(playTime * 2 * Math.PI / SETTINGS.cursorPulsePeriodSeconds) * SETTINGS.cursorPulsePixels);
@@ -22255,20 +22354,23 @@ syncSoundUI();
             SETTINGS.cursorThickPixels, PALETTE.gold, 0, 0);
         let lift = 0;
         let drop = 0;
+        let pose = 0;
         if (windupTimer > 0) {
             const raiseProgress = 1 - windupTimer / SETTINGS.strikeWindupSeconds;
             lift = Math.round(raiseProgress * SETTINGS.toolWindupLiftPixels);
+            pose = -SETTINGS.toolWindupOpenPose * raiseProgress;
         }
         if (swingTimer > 0) {
             const swingProgress = 1 - swingTimer / SETTINGS.strikeSwingSeconds;
             drop = Math.round(Math.sin(swingProgress * Math.PI) * SETTINGS.toolSwingDropPixels);
+            pose = Math.sin(swingProgress * Math.PI);
         }
         const bob = motionReduced ? 0
             : Math.round(Math.sin(playTime * 2 * Math.PI / SETTINGS.cursorPulsePeriodSeconds) * SETTINGS.toolBobPixels);
-        const tool = currentTool();
+        const toolKey = swingTimer > 0 && swingToolKey ? swingToolKey : currentTool().key;
         const glyphSize = SETTINGS.toolGlyphSizePixels;
-        paintToolIcon(ctx, tool.key, Math.round(aimX - glyphSize / 2),
-            Math.round(aimY - glyphSize / 2) + bob - lift + drop);
+        paintToolIcon(ctx, toolKey, Math.round(aimX - glyphSize / 2),
+            Math.round(aimY - glyphSize / 2) + bob - lift + drop, pose);
         if (windupTimer > 0 || swingTimer > 0) {
             paintStrikeRing(ctx);
         }
@@ -22816,9 +22918,6 @@ syncSoundUI();
     function paintEscapedFinale(ctx) {
         ctx.fillStyle = PALETTE.sky;
         ctx.fillRect(0, 0, SETTINGS.stageSizePixels, SETTINGS.skyBandHeightPixels);
-        paintSunRays(ctx);
-        paintPixels(ctx, SCENERY_MAPS.sun, SCENERY_COLORS,
-            SETTINGS.escapedSunX, SETTINGS.escapedSunY, false, 1);
         const cloudShift = motionReduced ? 0
             : (stateTime * SETTINGS.escapedCloudSpeedPixelsPerSecond) % SETTINGS.escapedCloudWrapPixels;
         paintPixels(ctx, SCENERY_MAPS.cloud, SCENERY_COLORS,
@@ -22840,6 +22939,11 @@ syncSoundUI();
         ctx.fillStyle = PALETTE.sand;
         ctx.fillRect(0, SETTINGS.beachSandStartY, SETTINGS.stageSizePixels,
             SETTINGS.stageSizePixels - SETTINGS.beachSandStartY);
+        // The sun sits low over the water, so it is painted after the bands
+        // and its lower rays stay visible across the sea.
+        paintSunRays(ctx);
+        paintPixels(ctx, SCENERY_MAPS.sun, SCENERY_COLORS,
+            SETTINGS.escapedSunX, SETTINGS.escapedSunY, false, 1);
         paintDrink(ctx);
         paintDrinkBubbles(ctx);
         paintEscapedWorm(ctx);
@@ -22848,21 +22952,22 @@ syncSoundUI();
         paintSharedStatsCard(ctx);
     }
 
-    // Draw eight gold rays that slowly turn around the sun.
+    // Draw eight straight gold rays around the sun disc: four long rays and
+    // four short ones, with a clear gap between the disc and every ray. The
+    // rays turn slowly, and stand still under reduced motion.
     function paintSunRays(ctx) {
-        if (motionReduced) {
-            return;
-        }
-        const centreX = SETTINGS.escapedSunX + 7.5;
-        const centreY = SETTINGS.escapedSunY + 7.5;
-        const rotation = stateTime * SETTINGS.escapedSunRaySpeed;
+        const centreX = SETTINGS.escapedSunX + 7;
+        const centreY = SETTINGS.escapedSunY + 7;
+        const rotation = motionReduced ? 0 : stateTime * SETTINGS.escapedSunRaySpeed;
         for (let rayIndex = 0; rayIndex < SETTINGS.escapedSunRayCount; rayIndex++) {
             const angle = rotation + rayIndex * Math.PI * 2 / SETTINGS.escapedSunRayCount;
+            const outer = rayIndex % 2 === 0
+                ? SETTINGS.escapedSunRayLongPixels : SETTINGS.escapedSunRayShortPixels;
             for (let rayStep = SETTINGS.escapedSunRayInnerPixels;
-                    rayStep <= SETTINGS.escapedSunRayOuterPixels; rayStep += 3) {
+                    rayStep <= outer; rayStep++) {
                 const rayX = Math.round(centreX + Math.cos(angle) * rayStep);
                 const rayY = Math.round(centreY + Math.sin(angle) * rayStep);
-                ctx.fillStyle = rayStep % 2 === 0 ? PALETTE.gold : PALETTE.goldDeep;
+                ctx.fillStyle = rayStep >= outer - 1 ? PALETTE.goldDeep : PALETTE.gold;
                 ctx.fillRect(rayX, rayY, 2, 2);
             }
         }
@@ -22877,49 +22982,81 @@ syncSoundUI();
         ctx.fillRect(SETTINGS.stageSizePixels - 2, 0, 2, SETTINGS.stageSizePixels);
     }
 
-    // Draw the tall tropical drink at native one-pixel size: a tapered
-    // glass with an ink outline, juice, ice, a citrus wheel, a red straw
-    // and a mint leaf.
+    // Draw the tall tropical drink at native one-pixel size. The glass is a
+    // symmetric tapered tumbler: a closed rim, an ink wall down each side, a
+    // juice line across the lower half and a solid base that closes the
+    // silhouette. Ice, a citrus wheel, a straw and mint sit on top.
     function paintDrink(ctx) {
         const left = SETTINGS.escapedDrinkX;
         const top = SETTINGS.escapedDrinkY;
         const width = SETTINGS.escapedDrinkWidthPixels;
         const height = SETTINGS.escapedDrinkHeightPixels;
-        const liquidTop = top + 24;
-        for (let rowIndex = 0; rowIndex < height - 4; rowIndex++) {
-            const ratio = rowIndex / (height - 5);
-            const half = Math.round(13 - ratio * 4);
+        const centreX = left + Math.floor(width / 2);
+        const rimHalf = SETTINGS.escapedDrinkRimHalfPixels;
+        const baseHalf = SETTINGS.escapedDrinkBaseHalfPixels;
+        const wall = SETTINGS.escapedDrinkWallPixels;
+        const baseRows = SETTINGS.escapedDrinkBaseHeightPixels;
+        const liquidRow = SETTINGS.escapedDrinkBubbleTopY;
+        const bodyRows = height - baseRows;
+        for (let rowIndex = 0; rowIndex < bodyRows; rowIndex++) {
+            const ratio = rowIndex / (bodyRows - 1);
+            const half = Math.round(rimHalf - (rimHalf - baseHalf) * ratio);
             const rowY = top + rowIndex;
-            ctx.fillStyle = DRINK_COLORS.K;
-            ctx.fillRect(left + 21 - half - 2, rowY, half * 2 + 5, 1);
-            ctx.fillStyle = DRINK_COLORS.W;
-            ctx.fillRect(left + 21 - half, rowY, half * 2 + 1, 1);
-            if (rowY >= liquidTop) {
+            if (rowIndex >= liquidRow) {
                 ctx.fillStyle = DRINK_COLORS.J;
-                ctx.fillRect(left + 21 - half + 2, rowY, half * 2 - 3, 1);
+                ctx.fillRect(centreX - half, rowY, half * 2 + 1, 1);
+            }
+            ctx.fillStyle = DRINK_COLORS.K;
+            ctx.fillRect(centreX - half - wall, rowY, wall, 1);
+            ctx.fillRect(centreX + half + 1, rowY, wall, 1);
+            if (rowIndex < liquidRow) {
+                ctx.fillStyle = DRINK_COLORS.W;
+                ctx.fillRect(centreX - half + 1, rowY,
+                    SETTINGS.escapedDrinkHighlightPixels, 1);
             }
         }
         ctx.fillStyle = DRINK_COLORS.K;
-        ctx.fillRect(left + 19, top + height - 4, 5, 4);
-        ctx.fillStyle = DRINK_COLORS.S;
-        for (let step = 0; step < 16; step++) {
-            ctx.fillRect(left + 26 + Math.round(step * 0.35), top + 30 - step, 3, 1);
-        }
+        ctx.fillRect(centreX - rimHalf - wall, top, rimHalf * 2 + wall * 2 + 1, 1);
+        ctx.fillStyle = DRINK_COLORS.W;
+        ctx.fillRect(centreX - rimHalf, top, 6, 1);
+        ctx.fillStyle = DRINK_COLORS.K;
+        ctx.fillRect(centreX - baseHalf - wall, top + bodyRows,
+            baseHalf * 2 + wall * 2 + 1, baseRows);
+        ctx.fillStyle = DRINK_COLORS.W;
+        ctx.fillRect(centreX - baseHalf, top + bodyRows + 1, 6, 1);
         ctx.fillStyle = DRINK_COLORS.I;
-        ctx.fillRect(left + 14, top + 29, 6, 6);
-        ctx.fillRect(left + 21, top + 35, 5, 5);
-        ctx.fillRect(left + 16, top + 38, 4, 4);
+        ctx.fillRect(centreX - 9, top + 30, 6, 6);
+        ctx.fillRect(centreX + 2, top + 36, 5, 5);
+        ctx.fillRect(centreX - 5, top + 43, 4, 4);
+        ctx.fillStyle = DRINK_COLORS.W;
+        ctx.fillRect(centreX - 9, top + 30, 6, 1);
+        ctx.fillRect(centreX + 2, top + 36, 5, 1);
+        ctx.fillRect(centreX - 5, top + 43, 4, 1);
+        ctx.fillStyle = DRINK_COLORS.S;
+        for (let step = 0; step < 46; step++) {
+            ctx.fillRect(centreX + 3 + Math.round(step * 0.2), top + 38 - step,
+                SETTINGS.escapedDrinkStrawWidthPixels, 1);
+        }
+        const wheelX = centreX + 7;
+        const wheelY = top;
+        const wheelRadius = 5;
+        for (let rowOffset = -wheelRadius; rowOffset <= wheelRadius; rowOffset++) {
+            const halfWidth = Math.floor(Math.sqrt(
+                wheelRadius * wheelRadius - rowOffset * rowOffset));
+            ctx.fillStyle = DRINK_COLORS.C;
+            ctx.fillRect(wheelX - halfWidth, wheelY + rowOffset, halfWidth * 2 + 1, 1);
+        }
+        for (let rowOffset = -3; rowOffset <= 3; rowOffset++) {
+            const halfWidth = Math.floor(Math.sqrt(9 - rowOffset * rowOffset));
+            ctx.fillStyle = DRINK_COLORS.R;
+            ctx.fillRect(wheelX - halfWidth, wheelY + rowOffset, halfWidth * 2 + 1, 1);
+        }
         ctx.fillStyle = DRINK_COLORS.C;
-        ctx.fillRect(left + 27, top + 10, 10, 10);
-        ctx.fillRect(left + 29, top + 8, 6, 14);
-        ctx.fillRect(left + 25, top + 12, 14, 6);
-        ctx.fillStyle = DRINK_COLORS.R;
-        ctx.fillRect(left + 29, top + 10, 6, 10);
-        ctx.fillRect(left + 27, top + 12, 10, 6);
+        ctx.fillRect(wheelX - 1, wheelY - 1, 3, 3);
         ctx.fillStyle = DRINK_COLORS.G;
-        ctx.fillRect(left + 8, top + 18, 9, 4);
-        ctx.fillRect(left + 5, top + 14, 8, 4);
-        ctx.fillRect(left + 11, top + 21, 6, 2);
+        ctx.fillRect(centreX - 12, top - 1, 6, 3);
+        ctx.fillRect(centreX - 9, top - 3, 5, 3);
+        ctx.fillRect(centreX - 7, top + 1, 4, 2);
     }
 
     // Bubble a few pale spheres up through the juice and stop them at the
@@ -22945,17 +23082,17 @@ syncSoundUI();
         const drawY = SETTINGS.escapedWormY;
         const bodyWidth = SETTINGS.escapedWormWidthPixels;
         const bodyHeight = SETTINGS.escapedWormHeightPixels;
-        paintRoundBlob(ctx, drawX - 6, drawY + 42, 46, 8, PALETTE.towel);
+        paintRoundBlob(ctx, drawX - 7, drawY + 42, 38, 8, PALETTE.towel);
         ctx.fillStyle = PALETTE.paper;
-        ctx.fillRect(drawX - 6, drawY + 46, 46, 2);
+        ctx.fillRect(drawX - 7, drawY + 46, 38, 2);
         ctx.fillStyle = PALETTE.danger;
-        ctx.fillRect(drawX - 6, drawY + 44, 46, 2);
+        ctx.fillRect(drawX - 7, drawY + 44, 38, 2);
         paintWormBody(ctx, drawX, drawY, bodyWidth, bodyHeight, { colours: WORM_COLORS });
-        const lensWidth = 9;
-        const lensHeight = 8;
-        const lensY = drawY + 10;
-        const leftLensX = drawX + 5;
-        const rightLensX = drawX + 19;
+        const lensWidth = 7;
+        const lensHeight = 6;
+        const lensY = drawY + 11;
+        const leftLensX = drawX + 3;
+        const rightLensX = drawX + 14;
         ctx.fillStyle = PALETTE.ink;
         ctx.fillRect(leftLensX - 1, lensY - 1, lensWidth + 2, lensHeight + 2);
         ctx.fillRect(rightLensX - 1, lensY - 1, lensWidth + 2, lensHeight + 2);
@@ -22966,9 +23103,9 @@ syncSoundUI();
         ctx.fillRect(leftLensX, lensY, lensWidth, lensHeight);
         ctx.fillRect(rightLensX, lensY, lensWidth, lensHeight);
         ctx.fillStyle = PALETTE.paper;
-        ctx.fillRect(leftLensX + 2, lensY + 2, 2, 2);
-        ctx.fillRect(rightLensX + 2, lensY + 2, 2, 2);
-        const mouthX = drawX + 10;
+        ctx.fillRect(leftLensX + 2, lensY + 1, 2, 2);
+        ctx.fillRect(rightLensX + 2, lensY + 1, 2, 2);
+        const mouthX = drawX + 6;
         const mouthY = drawY + 22;
         ctx.fillStyle = PALETTE.ink;
         ctx.fillRect(mouthX, mouthY, 12, 2);
@@ -23007,16 +23144,16 @@ syncSoundUI();
         const bodyHeight = SETTINGS.escapedWormHeightPixels;
         paintWormBody(ctx, drawX, drawY, bodyWidth, bodyHeight, { colours: WORM_COLORS });
         ctx.fillStyle = PALETTE.wormDeep;
-        ctx.fillRect(drawX + 3, drawY + 22, 4, 3);
-        ctx.fillRect(drawX + 25, drawY + 22, 4, 3);
+        ctx.fillRect(drawX + 2, drawY + 22, 4, 3);
+        ctx.fillRect(drawX + 18, drawY + 22, 4, 3);
         ctx.fillStyle = PALETTE.paper;
-        ctx.fillRect(drawX + 8, drawY + 12, 5, 5);
-        ctx.fillRect(drawX + 19, drawY + 12, 5, 5);
+        ctx.fillRect(drawX + 5, drawY + 12, 5, 5);
+        ctx.fillRect(drawX + 14, drawY + 12, 5, 5);
         ctx.fillStyle = PALETTE.ink;
-        ctx.fillRect(drawX + 10, drawY + 14, 2, 2);
-        ctx.fillRect(drawX + 21, drawY + 14, 2, 2);
+        ctx.fillRect(drawX + 7, drawY + 14, 2, 2);
+        ctx.fillRect(drawX + 16, drawY + 14, 2, 2);
         ctx.fillStyle = PALETTE.ink;
-        ctx.fillRect(drawX + 11, drawY + 22, 10, 2);
+        ctx.fillRect(drawX + 7, drawY + 22, 10, 2);
     }
 
     // Paint the 200 x 96 shelf card: Wormy in his hole under the grab hand.
@@ -23085,6 +23222,8 @@ syncSoundUI();
         missCount = 0;
         fleeCount = 0;
         terrainIndex = 0;
+        toolIndex = 0;
+        swingToolKey = null;
         windupTimer = 0;
         cooldownTimer = 0;
         swingTimer = 0;
