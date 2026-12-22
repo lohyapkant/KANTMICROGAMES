@@ -1,10 +1,10 @@
-<!-- Applies to: build 071-20261206 · thirteen games · changes to controls are recorded in CHANGELOG.md -->
+<!-- Applies to: build 086-20261222 · fourteen games · changes to controls are recorded in CHANGELOG.md -->
 # KANTMICROGAMES — Controls
 
 Which controls exist, how they behave on each kind of device, and why.
-This guide applies to all thirteen games, on every kind of device.
+This guide applies to all fourteen games, on every kind of device.
 
-## One table for all thirteen games
+## One table for all fourteen games
 
 | Game | Move | Action (`SPACE`, action button, stage tap) | Goal |
 |---|---|---|---|
@@ -21,8 +21,9 @@ This guide applies to all thirteen games, on every kind of device.
 | HESHETHEYIT | choose HE/SHE/THEY/IT with `A` / `D`, ← → or the direction pad; choose the sky with `W` / `S`, ↑ ↓ or the direction pad on PICK | **START / PICK / PULL / AGAIN** — one petal per press | pull every petal; the last one answers who loves you |
 | SIMONENUTS | glide the mallet with `W A S D` / arrows / the direction pad | **SMASH** — swing the wooden mallet | smash acorns and crack walnuts on the oak table in 45 s; avoid poison nuts |
 | CUTWORMFUN | aim the reticle with `W A S D` / arrows / the direction pad | **STRIKE** — swing the current garden tool | catch shivering Wormy with clean strikes before he flees to the beach; misses and flees cost points |
+| PADDLEPALS | slide along the bank with `A` / `D`, ← → or the direction pad | **REACH** — widen the frog to 64 px for 2 s, 8 s recharge | block the berry, first to 5 points |
 
-The action button carries the game's own label (DASH / POKE / GO / REACH / STOMP / ZOOM / PEEK / POUF / STOP / THROW / START / PICK / PULL / AGAIN / SMASH / STRIKE),
+The action button carries the game's own label (DASH / POKE / GO / REACH / STOMP / ZOOM / PEEK / POUF / STOP / THROW / START / PICK / PULL / AGAIN / SMASH / STRIKE / REACH),
 so one button serves every game. SLIMEHOP is the one game where a direction press is a single
 **discrete hop** rather than a continuous walk: holding a direction does not repeat, and
 each new press hops one pad (or bonks harmlessly at the pond edge). SNAILRACE steers
@@ -43,6 +44,8 @@ score; the shelf line shows the last answer.
 SIMONENUTS glides the wooden mallet smoothly on both axes across the table, clamped within table margins; pressing the action button or tapping swings the mallet to smash incoming rolling nuts.
 
 CUTWORMFUN glides the aim reticle smoothly on both axes over the soil, clamped within the play area; pressing the action button or tapping raises the current garden tool through its windup and then strikes where the reticle sits. R skips the how-to card or restarts.
+
+PADDLEPALS slides the frog along its bank on the horizontal axis only, clamped so its edge never enters the reed walls; pressing the action button or tapping fires BIG REACH during play, widens the frog for two seconds and then starts the eight-second refill. R skips the how-to card or restarts, and every serve resets the reach.
 
 ## Settings
 
