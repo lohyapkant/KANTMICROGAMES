@@ -6,12 +6,12 @@
   Repository : https://github.com/lohyapkant/KANTMICROGAMES
   Play online: https://kantmicrogames.lohyapkant.workers.dev/
   Hosting    : Cloudflare Workers (https://workers.cloudflare.com/)
-  Current    : build 086-20261222 — PADDLEPALS v1: the fourteenth game joins
-               the shelf as the first game born on the native 200 x 200 grid —
-               a cozy pond rally where the mint frog YOU and the peach newt
-               OPP bat a red berry between two banks, BIG REACH widens the
-               frog for two seconds, and the first pal to five points wins;
-               the other thirteen games stay byte-identical
+  Current    : build 087-20261222 — PADDLEPALS v2: the shelf hint now reads
+               "SPACE or tap to REACH", the design run length is about 35-80
+               seconds, and seven build-086 record facts are corrected with dated
+               lines. No gameplay, controls, art or sound change; the other
+               thirteen games stay byte-identical and every other pinned shell
+               region stays unchanged
   Names      : project and on-screen brand KANTMICROGAMES ·
                save keys and the console tag use the KANTMICROGAMES prefix
   Build log  : build 028-20261114, DeepSeek V4.1 Flash Free (OpenCode) — a short
@@ -2011,7 +2011,7 @@
       037-20261115), CHASEKILLKANT (content 041-20261118), HESHETHEYIT
       (content 043-20261121), SIMONENUTS (content 046-20261121),
       CUTWORMFUN (content 072-20261206) and PADDLEPALS (content
-      086-20261222). Do not restyle,
+      087-20261222). Do not restyle,
       rebalance or refactor them unless the owner unfreezes one in the prompt. (Build 010 changed only their unused `saveKey` label
       string when the storage prefix was renamed; art, tuning and
       behaviour are untouched. Build 016 left all six earlier games
@@ -2062,7 +2062,7 @@
 
 const APP = {
     name: "KANTMICROGAMES",
-    fileVersion: "086-20261222",       // build number of THIS one-file app
+    fileVersion: "087-20261222",       // build number of THIS one-file app
     savePrefix: "KANTMICROGAMES."      // best scores live at prefix + GAMEID + ".best"
 };
 
@@ -3141,7 +3141,7 @@ function paintPandaSnackPreview(ctx) {
    the module's own versionNumber, the build where its content last changed.
    Keep this table in step with plans/game-versions.txt; the check script,
    tests/check-project.py, compares them. */
-const GAME_REVISIONS = { PANDASNACK: { revision: 2, frozen: true }, BOOPEEK: { revision: 3, frozen: true }, DUCKLINE: { revision: 1, frozen: true }, SPROUTUP: { revision: 2, frozen: true }, SLIMEHOP: { revision: 1, frozen: true }, SNAILRACE: { revision: 1, frozen: true }, HUGPARADE: { revision: 3, frozen: true }, CATNAPCATCH: { revision: 2, frozen: true }, PENGUINSLIDE: { revision: 10, frozen: true }, CHASEKILLKANT: { revision: 5, frozen: true }, HESHETHEYIT: { revision: 5, frozen: true }, SIMONENUTS: { revision: 2, frozen: true }, CUTWORMFUN: { revision: 10, frozen: true }, PADDLEPALS: { revision: 1, frozen: true } };
+const GAME_REVISIONS = { PANDASNACK: { revision: 2, frozen: true }, BOOPEEK: { revision: 3, frozen: true }, DUCKLINE: { revision: 1, frozen: true }, SPROUTUP: { revision: 2, frozen: true }, SLIMEHOP: { revision: 1, frozen: true }, SNAILRACE: { revision: 1, frozen: true }, HUGPARADE: { revision: 3, frozen: true }, CATNAPCATCH: { revision: 2, frozen: true }, PENGUINSLIDE: { revision: 10, frozen: true }, CHASEKILLKANT: { revision: 5, frozen: true }, HESHETHEYIT: { revision: 5, frozen: true }, SIMONENUTS: { revision: 2, frozen: true }, CUTWORMFUN: { revision: 10, frozen: true }, PADDLEPALS: { revision: 2, frozen: true } };
 
 /* The identity line's sizes, named so the code below has no loose numbers.
    The height is only a fallback: the real height comes from the CSS. */
@@ -3637,8 +3637,8 @@ const SHELF_GUIDES = {
     "PADDLEPALS": {
         "name": "PADDLEPALS",
         "action": "REACH",
-        "controls": "A / D or arrows move · SPACE or tap REACHes · first to five points · ESC shelf",
-        "run": "about 60-120 seconds",
+        "controls": "A / D or arrows move · SPACE or tap to REACH · first to five points · ESC shelf",
+        "run": "about 35-80 seconds",
         "save": "none",
         "online": "no",
         "players": 1,
@@ -23362,7 +23362,7 @@ syncSoundUI();
 })();
 
 /* ==================================================================
-   PART 5-N — PADDLEPALS module (content 086-20261222)
+   PART 5-N — PADDLEPALS module (content 087-20261222)
    PRIVATE to PADDLEPALS. Shared: the contract, the PART 1 pixel
    helpers, the one-pixel fonts, readBest / saveBest, playSoundCue with
    a registered cue name, motionIsReduced, holdEnding /
@@ -23410,7 +23410,7 @@ syncSoundUI();
 
     const SETTINGS = {
         gameName: "PADDLEPALS",
-        versionNumber: "086-20261222",
+        versionNumber: "087-20261222",
         stageSizePixels: 200,                   // the shared square stage, native art
         saveKey: "KANTMICROGAMES.PADDLEPALS.best", // label only; the shell builds the real key
 
@@ -24734,7 +24734,7 @@ syncSoundUI();
         tagline: "block the berry, win the pond!",
         concept: "A mint frog and a peach newt rally a red berry across a cozy pond: slide along your bank, REACH to widen your body, and the first pal to five points keeps the pond.",
         actionLabel: "REACH",
-        hint: "A / D or arrows move · SPACE or tap REACHes · first to five points · ESC shelf",
+        hint: "A / D or arrows move · SPACE or tap to REACH · first to five points · ESC shelf",
         previewPaint: paintPreview,
         start, stop, restart, update, paint, onDir, onAction, onStageTap, onAnyKey
     });

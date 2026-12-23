@@ -12,7 +12,17 @@ A short record of every build, newest first. Each entry gives the build ID, the 
 - **Corrected 2026-12-09:** the 074 manifest's long-record table carried an interim 115-line hash for `plans/buildlog/074-20261208.md`; build 075 records the final 120-line hash. The 074 buildlog itself is unchanged.
 - **Corrected 2026-12-02:** the 054 and 055 entries first said the session exposed no token meter. The OpenCode session does keep per-message token counts; build 055 now records the measured build window. The 054 row is left as written and its reading is not reconstructed.
 
+- **Corrected 2026-12-23:** the 086 entry's Time and usage line said the owner's final reading was pending; the reading is recorded in `MODELS.md` and `plans/buildlog/086-20261222.md`: "Total tokens used this session: input=18,073,490 output=171,032 (total=18,244,522)". The 086 entry is left as written.
 <!-- NEW ENTRIES: paste the newest short entry on the line below this comment, above the previous newest. Never edit older entries except to add a dated correction line in the header. -->
+## 087-20261222 — 2026-12-23 (PADDLEPALS v2 hint fix and build-086 truth pass)
+
+Built from prompt: P-087 (`prompts/P-087_paddlepals-hint-and-truth-pass.txt`); prompt author DeepSeek V4.1 Flash 1214 Free (OpenCode), effort High
+Tool and model: **DeepSeek V4.1 Flash 1214 Free** (OpenCode); effort High
+What changed: PADDLEPALS v2 only: the shelf hint now reads `SPACE or tap to REACH`, the design run length is about 35-80 seconds, and the regenerated guides block follows. Seven dated build-086 truth corrections update the newest-module and 200-art sentences, close the PONG queue item and legacy tracker status, and record the 086 usage reading in the CHANGELOG header and 086 buildlog. No gameplay, controls, art or sound change.
+Games changed: PADDLEPALS v2 (087-20261222, `7defe2af2851162c`).
+Checked: 45 rule checks, check-project.py, both inline scripts and 139 fault cases (0 unexpected) PASS on the refreshed mirror and again on the live tree after the one-step swap; node --check clean; the thirteen other module hashes unchanged.
+Not checked: the owner playtest; a physical phone or a computer; the live Cloudflare page; headless-browser checks are `not run` (no headless browser available); the build-086 browser checks and owner playtest remain pending.
+Time and usage: about 22 min; measured build window from `opencode stats --days 2 --json`, both readings in the same two-day window: 78 steps, 302,203 input + 33,109 output + 20,713 reasoning tokens (356,025 processed); 7,643,035 cache reads not counted as input; cost $0.
 ## 086-20261222 — 2026-12-22 (PADDLEPALS v1: the fourteenth game, a native 200 x 200 one-pixel pond rally)
 
 Built from prompt: P-086 (`prompts/P-086_paddlepals-new-game.txt`); prompt author DeepSeek V4.1 Flash 1214 Free (OpenCode), effort High
