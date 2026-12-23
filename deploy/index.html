@@ -6,10 +6,9 @@
   Repository : https://github.com/lohyapkant/KANTMICROGAMES
   Play online: https://kantmicrogames.lohyapkant.workers.dev/
   Hosting    : Cloudflare Workers (https://workers.cloudflare.com/)
-  Current    : build 089-20261223 — PADDLEPALS v4: difficulty modes (EASY, MEDIUM,
-               HARD, default MEDIUM), three selectable maps (POND, NIGHT, AUTUMN),
-               first to four points (600 max), a score breakdown in the ending
-               popup, and a hand-drawn pixel-art pass for the pals, berry and pond.
+  Current    : build 090-20261223 — PADDLEPALS v5: a visible pond behind the
+               difficulty and map chips, a newt expression preview for the CPU
+               difficulty, and the existing rally, scoring and ending rules unchanged.
                Left and right move in play; up and down choose the map on the
                select screen. The thirteen other games stay byte-identical and
                every other pinned shell region stays unchanged
@@ -2012,7 +2011,7 @@
       037-20261115), CHASEKILLKANT (content 041-20261118), HESHETHEYIT
       (content 043-20261121), SIMONENUTS (content 046-20261121),
       CUTWORMFUN (content 072-20261206) and PADDLEPALS (content
-      089-20261223). Do not restyle,
+      090-20261223). Do not restyle,
       rebalance or refactor them unless the owner unfreezes one in the prompt. (Build 010 changed only their unused `saveKey` label
       string when the storage prefix was renamed; art, tuning and
       behaviour are untouched. Build 016 left all six earlier games
@@ -2063,7 +2062,7 @@
 
 const APP = {
     name: "KANTMICROGAMES",
-    fileVersion: "089-20261223",       // build number of THIS one-file app
+    fileVersion: "090-20261223",       // build number of THIS one-file app
     savePrefix: "KANTMICROGAMES."      // best scores live at prefix + GAMEID + ".best"
 };
 
@@ -3142,7 +3141,7 @@ function paintPandaSnackPreview(ctx) {
    the module's own versionNumber, the build where its content last changed.
    Keep this table in step with plans/game-versions.txt; the check script,
    tests/check-project.py, compares them. */
-const GAME_REVISIONS = { PANDASNACK: { revision: 2, frozen: true }, BOOPEEK: { revision: 3, frozen: true }, DUCKLINE: { revision: 1, frozen: true }, SPROUTUP: { revision: 2, frozen: true }, SLIMEHOP: { revision: 1, frozen: true }, SNAILRACE: { revision: 1, frozen: true }, HUGPARADE: { revision: 3, frozen: true }, CATNAPCATCH: { revision: 2, frozen: true }, PENGUINSLIDE: { revision: 10, frozen: true }, CHASEKILLKANT: { revision: 5, frozen: true }, HESHETHEYIT: { revision: 5, frozen: true }, SIMONENUTS: { revision: 2, frozen: true }, CUTWORMFUN: { revision: 10, frozen: true }, PADDLEPALS: { revision: 4, frozen: true } };
+const GAME_REVISIONS = { PANDASNACK: { revision: 2, frozen: true }, BOOPEEK: { revision: 3, frozen: true }, DUCKLINE: { revision: 1, frozen: true }, SPROUTUP: { revision: 2, frozen: true }, SLIMEHOP: { revision: 1, frozen: true }, SNAILRACE: { revision: 1, frozen: true }, HUGPARADE: { revision: 3, frozen: true }, CATNAPCATCH: { revision: 2, frozen: true }, PENGUINSLIDE: { revision: 10, frozen: true }, CHASEKILLKANT: { revision: 5, frozen: true }, HESHETHEYIT: { revision: 5, frozen: true }, SIMONENUTS: { revision: 2, frozen: true }, CUTWORMFUN: { revision: 10, frozen: true }, PADDLEPALS: { revision: 5, frozen: true } };
 
 /* The identity line's sizes, named so the code below has no loose numbers.
    The height is only a fallback: the real height comes from the CSS. */
@@ -3643,7 +3642,7 @@ const SHELF_GUIDES = {
         "save": "none",
         "online": "no",
         "players": 1,
-        "short": "PADDLEPALS is a pond rally against a cheerful newt. On the select screen, left and right choose your difficulty and up and down choose your pond. Slide your frog along the bottom bank with A and D, the arrows or the direction pad, and block the red berry before it slips past you. SPACE, the action pad or a quick tap fires EXPAND: your frog widens for a moment to cover more water, then it rests and refills, and every serve hands it back full. Where the berry lands aims your return, and each hit makes it a little faster. The first pal to four points keeps the pond, so watch the pips and guard your bank.",
+        "short": "PADDLEPALS is a pond rally against a cheerful newt. On the select screen, the pond stays visible while left and right choose difficulty and up and down choose the map; chips and the newt expression show your choices. Slide with A and D, the arrows or the direction pad, and block the red berry. SPACE, the action pad or a quick tap fires EXPAND: your frog widens to cover more water, then rests and refills, and every serve resets it. Where the berry lands aims your return, and each hit makes it faster. The first pal to four points keeps the pond, so watch the pips and guard your bank.",
         "full": null
     }
 };
@@ -23363,7 +23362,7 @@ syncSoundUI();
 })();
 
 /* ==================================================================
-   PART 5-N — PADDLEPALS module (content 089-20261223)
+   PART 5-N — PADDLEPALS module (content 090-20261223)
    PRIVATE to PADDLEPALS. Shared: the contract, the PART 1 pixel
    helpers, the one-pixel fonts, readBest / saveBest, playSoundCue with
    a registered cue name, motionIsReduced, holdEnding /
@@ -23419,7 +23418,7 @@ syncSoundUI();
 
     const SETTINGS = {
         gameName: "PADDLEPALS",
-        versionNumber: "089-20261223",
+        versionNumber: "090-20261223",
         stageSizePixels: 200,                   // the shared square stage, native art
         saveKey: "KANTMICROGAMES.PADDLEPALS.best", // label only; the shell builds the real key
 
@@ -23589,15 +23588,26 @@ syncSoundUI();
         resultsScoreOffsetY: 22,               // result rows below the card title
         resultsBestOffsetY: 36,
         resultsNewBestOffsetY: 50,
-        /* ----- select screen layout (difficulty and map choice) ----- */
-        selectTitleY: 36,                      // the game name row on the select card
-        selectDifficultyLabelY: 62,            // the DIFFICULTY label row
-        selectDifficultyValueY: 76,            // the EASY / MEDIUM / HARD value row
-        selectMapLabelY: 98,                   // the MAP label row
-        selectMapValueY: 112,                  // the POND / NIGHT / AUTUMN value row
-        selectHintLevelY: 130,                 // the LEFT RIGHT LEVEL hint row
-        selectHintMapY: 140,                   // the UP DOWN MAP hint row
-        selectPromptY: 154,                    // the blinking TAP TO START row
+        /* ----- select screen layout: a visible pond and small choice chips ----- */
+        selectTitleY: 4,                       // the game name above the pond
+        selectPreviewLabelY: 38,               // the CPU label beneath the newt preview
+        selectDifficultyLabelY: 50,            // the DIFFICULTY label row
+        selectDifficultyChipTop: 60,           // the EASY / MEDIUM / HARD chips
+        selectMapLabelY: 84,                   // the MAP label row
+        selectMapChipTop: 94,                  // the POND / NIGHT / AUTUMN chips
+        selectHintLevelY: 122,                 // the LEFT RIGHT DIFFICULTY hint row
+        selectHintMapY: 134,                   // the UP DOWN MAP hint row
+        selectChipHeightPixels: 16,            // one choice chip's height
+        selectChipPadPixels: 4,                // space beside each chip's text
+        selectChipGapPixels: 4,                // space between choice chips
+        selectChipTextOffsetY: 4,              // text row inside a choice chip
+        selectPlaqueLeftX: 8,                  // small bottom plaque left edge
+        selectPlaqueTopY: 152,                 // small bottom plaque top edge
+        selectPlaqueWidth: 184,                // small bottom plaque width
+        selectPlaqueHeight: 44,                // small bottom plaque height
+        selectPlaqueTitleY: 158,               // CHOOSE row on the bottom plaque
+        selectPromptY: 178,                    // the blinking TAP TO START row
+        selectBackHintY: 188,                  // the R BACK hint row
 
         /* ----- ending popup layout (painted during the hold) ----- */
         endingWindowLeftX: 14,                 // the popup frame's left edge
@@ -24005,11 +24015,17 @@ syncSoundUI();
 
     /* ---------- PADDLEPALS select screen (private) ---------- */
 
-    // Open the select screen: choose the CPU difficulty and the map first.
+    // Open the select screen with a calm pond and the chosen map visible.
     function openSelect() {
         state = STATE.SELECT;
         stateTime = 0;
         clearHeldDirections();
+        clearFaces();
+        resetReach();
+        restBerry();
+        youX = SETTINGS.stageCentreX;
+        oppX = SETTINGS.stageCentreX;
+        applyMapPalette();
         setMessage("choose difficulty and map");
         syncChrome(true);
     }
@@ -24677,15 +24693,17 @@ syncSoundUI();
     }
 
     // Paint one pal: a hand-drawn body map, big shiny eyes, blush and a mood
-    // mouth. During EXPAND the frog stretches wide with X eyes and its tongue
-    // out; while EXPAND refills, its body blinks faster and faster.
-    function paintPal(canvasContext, side) {
+    // mouth. An optional preview mood lets the select screen show the CPU's
+    // difficulty without changing the live match face. During EXPAND the frog
+    // stretches wide with X eyes and its tongue out; while EXPAND refills, its
+    // body blinks faster and faster.
+    function paintPal(canvasContext, side, previewMood) {
         const isTop = side === OPP;
-        const mood = palMood[side].name;
+        const mood = previewMood || palMood[side].name;
         const expanding = !isTop && reachPhase === "expanded";
         const centreY = isTop ? SETTINGS.paddleTopCentreY : SETTINGS.paddleBottomCentreY;
         const centreX = isTop ? oppX : youX;
-        const bob = faceBobPixels(side);
+        const bob = previewMood ? 0 : faceBobPixels(side);
         const squash = faceSquashHeightOffset(side);
         const bodyTop = Math.round(centreY) - SETTINGS.paddleHeightPixels / 2 + bob + squash;
         const bodyHeight = SETTINGS.paddleHeightPixels - squash * 2;
@@ -24932,44 +24950,92 @@ syncSoundUI();
         }
     }
 
-    // Paint the select screen: the pond dimmed behind a card with the chosen
-    // difficulty and map, and the arrow hints for changing them.
+    // Choose the newt preview's expression for the selected CPU difficulty.
+    function selectPreviewMood() {
+        if (difficulty === "easy") {
+            return "idle";
+        }
+        if (difficulty === "hard") {
+            return "grin";
+        }
+        return "wide";
+    }
+
+    // Measure one choice chip from its pixel-font text and its padding.
+    function selectChipWidth(choice) {
+        return onePixelTextWidth(choice.toUpperCase()) + SETTINGS.selectChipPadPixels * 2;
+    }
+
+    // Paint one labelled row of choice chips and highlight the chosen chip.
+    function paintSelectChoiceRow(canvasContext, labelText, choices, chosenChoice,
+            labelTop, chipTop) {
+        const centreX = SETTINGS.stageCentreX;
+        paintPixelTextOnePixel(canvasContext, labelText, centreX, labelTop,
+            PALETTE.ink, PALETTE.cream);
+        let totalWidth = SETTINGS.selectChipGapPixels * (choices.length - 1);
+        for (let choiceIndex = 0; choiceIndex < choices.length; choiceIndex++) {
+            totalWidth += selectChipWidth(choices[choiceIndex]);
+        }
+        let leftX = Math.round((SETTINGS.stageSizePixels - totalWidth) / 2);
+        for (let choiceIndex = 0; choiceIndex < choices.length; choiceIndex++) {
+            const displayChoice = choices[choiceIndex].toUpperCase();
+            const chipWidth = selectChipWidth(choices[choiceIndex]);
+            const selected = choices[choiceIndex] === chosenChoice;
+            const chipColor = selected ? PALETTE.ink : PALETTE.cream;
+            const textColor = selected ? PALETTE.cream : PALETTE.ink;
+            paintRoundBlob(canvasContext, leftX, chipTop, chipWidth,
+                SETTINGS.selectChipHeightPixels, chipColor);
+            paintPixelTextOnePixel(canvasContext, displayChoice,
+                leftX + chipWidth / 2, chipTop + SETTINGS.selectChipTextOffsetY,
+                textColor, null);
+            leftX += chipWidth + SETTINGS.selectChipGapPixels;
+        }
+    }
+
+    // Paint the small bottom plaque without hiding the pond behind a large card.
+    function paintSelectPlaque(canvasContext) {
+        const leftX = SETTINGS.selectPlaqueLeftX;
+        const topY = SETTINGS.selectPlaqueTopY;
+        const width = SETTINGS.selectPlaqueWidth;
+        const height = SETTINGS.selectPlaqueHeight;
+        canvasContext.fillStyle = PALETTE.ink;
+        canvasContext.fillRect(leftX - 2, topY - 2, width + 4, height + 4);
+        paintRoundBlob(canvasContext, leftX, topY, width, height, PALETTE.cream);
+        paintRoundBlob(canvasContext, leftX + 2, topY + 2, width - 4, height - 4,
+            PALETTE.sand);
+        const centreX = leftX + width / 2;
+        paintPixelTitleOnePixel(canvasContext, "CHOOSE", centreX,
+            SETTINGS.selectPlaqueTitleY, PALETTE.ink, null);
+        const promptVisible = (stateTime % SETTINGS.promptBlinkSeconds)
+            < SETTINGS.promptBlinkSeconds / 2;
+        if (promptVisible) {
+            paintPixelTextOnePixel(canvasContext, "TAP TO START", centreX,
+                SETTINGS.selectPromptY, PALETTE.berryRed, null);
+        }
+        paintPixelTextOnePixel(canvasContext, "R BACK", centreX,
+            SETTINGS.selectBackHintY, PALETTE.ink, null);
+    }
+
+    // Paint the visible pond, the CPU expression preview and the choice chips.
     function paintSelectScreen(canvasContext) {
         paintPond(canvasContext);
         paintWalls(canvasContext);
         paintSceneLife(canvasContext);
-        canvasContext.globalAlpha = SETTINGS.cardScrimAlpha;
-        canvasContext.fillStyle = PALETTE.ink;
-        canvasContext.fillRect(0, 0, SETTINGS.stageSizePixels, SETTINGS.stageSizePixels);
-        canvasContext.globalAlpha = 1;
-        canvasContext.fillStyle = PALETTE.ink;
-        canvasContext.fillRect(SETTINGS.cardLeftX - 2, SETTINGS.cardTopY - 2,
-            SETTINGS.cardWidth + 4, SETTINGS.cardHeight + 4);
-        paintRoundBlob(canvasContext, SETTINGS.cardLeftX, SETTINGS.cardTopY,
-            SETTINGS.cardWidth, SETTINGS.cardHeight, PALETTE.cream);
-        paintRoundBlob(canvasContext, SETTINGS.cardLeftX + 2, SETTINGS.cardTopY + 2,
-            SETTINGS.cardWidth - 4, SETTINGS.cardHeight - 4, PALETTE.sand);
-        const textCentreX = SETTINGS.cardLeftX + SETTINGS.cardWidth / 2;
-        paintPixelTitleOnePixel(canvasContext, SETTINGS.gameName, textCentreX,
-            SETTINGS.selectTitleY, PALETTE.ink, null);
-        paintPixelTextOnePixel(canvasContext, "DIFFICULTY", textCentreX,
-            SETTINGS.selectDifficultyLabelY, PALETTE.ink, null);
-        paintPixelTitleOnePixel(canvasContext, difficulty.toUpperCase(), textCentreX,
-            SETTINGS.selectDifficultyValueY, PALETTE.berryRed, PALETTE.ink);
-        paintPixelTextOnePixel(canvasContext, "MAP", textCentreX,
-            SETTINGS.selectMapLabelY, PALETTE.ink, null);
-        paintPixelTitleOnePixel(canvasContext, currentMap.toUpperCase(), textCentreX,
-            SETTINGS.selectMapValueY, PALETTE.pondDeep, PALETTE.ink);
-        paintPixelTextOnePixel(canvasContext, "LEFT RIGHT LEVEL", textCentreX,
-            SETTINGS.selectHintLevelY, PALETTE.ink, null);
-        paintPixelTextOnePixel(canvasContext, "UP DOWN MAP", textCentreX,
-            SETTINGS.selectHintMapY, PALETTE.ink, null);
-        const promptVisible = (stateTime % SETTINGS.promptBlinkSeconds)
-            < SETTINGS.promptBlinkSeconds / 2;
-        if (promptVisible) {
-            paintPixelTextOnePixel(canvasContext, "TAP TO START", textCentreX,
-                SETTINGS.selectPromptY, PALETTE.berryRed, null);
-        }
+        const centreX = SETTINGS.stageCentreX;
+        paintPixelTitleOnePixel(canvasContext, SETTINGS.gameName, centreX,
+            SETTINGS.selectTitleY, PALETTE.ink, PALETTE.cream);
+        paintPal(canvasContext, OPP, selectPreviewMood());
+        paintPixelTextOnePixel(canvasContext, "CPU", centreX,
+            SETTINGS.selectPreviewLabelY, PALETTE.ink, PALETTE.cream);
+        paintSelectChoiceRow(canvasContext, "DIFFICULTY", SETTINGS.difficulties,
+            difficulty, SETTINGS.selectDifficultyLabelY, SETTINGS.selectDifficultyChipTop);
+        paintSelectChoiceRow(canvasContext, "MAP", SETTINGS.maps, currentMap,
+            SETTINGS.selectMapLabelY, SETTINGS.selectMapChipTop);
+        paintPixelTextOnePixel(canvasContext, "LEFT RIGHT DIFFICULTY", centreX,
+            SETTINGS.selectHintLevelY, PALETTE.ink, PALETTE.cream);
+        paintPixelTextOnePixel(canvasContext, "UP DOWN MAP", centreX,
+            SETTINGS.selectHintMapY, PALETTE.ink, PALETTE.cream);
+        paintSelectPlaque(canvasContext);
     }
 
     // Paint the countdown: the beat number big in the pond's middle.

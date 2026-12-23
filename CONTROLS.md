@@ -1,4 +1,4 @@
-<!-- Applies to: build 089-20261223 · fourteen games · changes to controls are recorded in CHANGELOG.md -->
+<!-- Applies to: build 090-20261223 · fourteen games · changes to controls are recorded in CHANGELOG.md -->
 # KANTMICROGAMES — Controls
 
 Which controls exist, how they behave on each kind of device, and why.
@@ -45,7 +45,7 @@ SIMONENUTS glides the wooden mallet smoothly on both axes across the table, clam
 
 CUTWORMFUN glides the aim reticle smoothly on both axes over the soil, clamped within the play area; pressing the action button or tapping raises the current garden tool through its windup and then strikes where the reticle sits. R skips the how-to card or restarts.
 
-PADDLEPALS opens with a how-to card and then a select screen: left and right choose the CPU difficulty (EASY, MEDIUM or HARD, default MEDIUM) and up and down choose the map (POND, NIGHT or AUTUMN, default POND); the action button starts the countdown. During play the frog slides along its bank on the horizontal axis only, clamped so its edge never enters the reed walls, and up and down do nothing; pressing the action button or tapping fires EXPAND during play, widens the frog for two seconds and then starts the eight-second refill. R returns to the how-to card, and every serve resets EXPAND. The match is first to four points.
+PADDLEPALS opens with a how-to card and then a select screen with the pond visible behind small choice chips and a newt expression preview: left and right choose the CPU difficulty (EASY, MEDIUM or HARD, default MEDIUM) and up and down choose the map (POND, NIGHT or AUTUMN, default POND); the action button starts the countdown. During play the frog slides along its bank on the horizontal axis only, clamped so its edge never enters the reed walls, and up and down do nothing; pressing the action button or tapping fires EXPAND during play, widens the frog for two seconds and then starts the eight-second refill. R returns to the how-to card, and every serve resets EXPAND. The match is first to four points.
 
 ## Settings
 
