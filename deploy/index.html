@@ -6,10 +6,13 @@
   Repository : https://github.com/lohyapkant/KANTMICROGAMES
   Play online: https://kantmicrogames.lohyapkant.workers.dev/
   Hosting    : Cloudflare Workers (https://workers.cloudflare.com/)
-  Current    : build 087-20261222 — PADDLEPALS v2: the shelf hint now reads
-               "SPACE or tap to REACH", the design run length is about 35-80
-               seconds, and seven build-086 record facts are corrected with dated
-               lines. No gameplay, controls, art or sound change; the other
+  Current    : build 088-20261223 — PADDLEPALS v3: the action label REACH becomes
+               EXPAND everywhere, and the art package arrives: chibi pals with big
+               shiny eyes and blush, the EXPAND comedy (X eyes, tongue out, a body
+               that blinks faster and faster while it refills), tinted textured
+               YOU / OPP name bars, a decorative HUD, a livelier pond, a two-frame
+               berry leaf, and a framed ending popup with YOU WIN! / YOU LOST!,
+               both portraits and the score during the five-second hold. The other
                thirteen games stay byte-identical and every other pinned shell
                region stays unchanged
   Names      : project and on-screen brand KANTMICROGAMES ·
@@ -2011,7 +2014,7 @@
       037-20261115), CHASEKILLKANT (content 041-20261118), HESHETHEYIT
       (content 043-20261121), SIMONENUTS (content 046-20261121),
       CUTWORMFUN (content 072-20261206) and PADDLEPALS (content
-      087-20261222). Do not restyle,
+      088-20261223). Do not restyle,
       rebalance or refactor them unless the owner unfreezes one in the prompt. (Build 010 changed only their unused `saveKey` label
       string when the storage prefix was renamed; art, tuning and
       behaviour are untouched. Build 016 left all six earlier games
@@ -2062,7 +2065,7 @@
 
 const APP = {
     name: "KANTMICROGAMES",
-    fileVersion: "087-20261222",       // build number of THIS one-file app
+    fileVersion: "088-20261223",       // build number of THIS one-file app
     savePrefix: "KANTMICROGAMES."      // best scores live at prefix + GAMEID + ".best"
 };
 
@@ -3141,7 +3144,7 @@ function paintPandaSnackPreview(ctx) {
    the module's own versionNumber, the build where its content last changed.
    Keep this table in step with plans/game-versions.txt; the check script,
    tests/check-project.py, compares them. */
-const GAME_REVISIONS = { PANDASNACK: { revision: 2, frozen: true }, BOOPEEK: { revision: 3, frozen: true }, DUCKLINE: { revision: 1, frozen: true }, SPROUTUP: { revision: 2, frozen: true }, SLIMEHOP: { revision: 1, frozen: true }, SNAILRACE: { revision: 1, frozen: true }, HUGPARADE: { revision: 3, frozen: true }, CATNAPCATCH: { revision: 2, frozen: true }, PENGUINSLIDE: { revision: 10, frozen: true }, CHASEKILLKANT: { revision: 5, frozen: true }, HESHETHEYIT: { revision: 5, frozen: true }, SIMONENUTS: { revision: 2, frozen: true }, CUTWORMFUN: { revision: 10, frozen: true }, PADDLEPALS: { revision: 2, frozen: true } };
+const GAME_REVISIONS = { PANDASNACK: { revision: 2, frozen: true }, BOOPEEK: { revision: 3, frozen: true }, DUCKLINE: { revision: 1, frozen: true }, SPROUTUP: { revision: 2, frozen: true }, SLIMEHOP: { revision: 1, frozen: true }, SNAILRACE: { revision: 1, frozen: true }, HUGPARADE: { revision: 3, frozen: true }, CATNAPCATCH: { revision: 2, frozen: true }, PENGUINSLIDE: { revision: 10, frozen: true }, CHASEKILLKANT: { revision: 5, frozen: true }, HESHETHEYIT: { revision: 5, frozen: true }, SIMONENUTS: { revision: 2, frozen: true }, CUTWORMFUN: { revision: 10, frozen: true }, PADDLEPALS: { revision: 3, frozen: true } };
 
 /* The identity line's sizes, named so the code below has no loose numbers.
    The height is only a fallback: the real height comes from the CSS. */
@@ -3636,13 +3639,13 @@ const SHELF_GUIDES = {
     },
     "PADDLEPALS": {
         "name": "PADDLEPALS",
-        "action": "REACH",
-        "controls": "A / D or arrows move · SPACE or tap to REACH · first to five points · ESC shelf",
+        "action": "EXPAND",
+        "controls": "A / D or arrows move · SPACE or tap to EXPAND · first to five points · ESC shelf",
         "run": "about 35-80 seconds",
         "save": "none",
         "online": "no",
         "players": 1,
-        "short": "PADDLEPALS is a pond rally against a cheerful newt. Slide your frog along the bottom bank with A and D, the arrows or the direction pad, and block the red berry before it slips past you. SPACE, the action pad or a quick tap fires BIG REACH: your frog widens for a moment to cover more water, then the reach rests and slowly refills, and every serve hands it back full. Where the berry lands aims your return, and each hit makes it a little faster. The first pal to five points keeps the pond, so watch the pips and guard your bank.",
+        "short": "PADDLEPALS is a pond rally against a cheerful newt. Slide your frog along the bottom bank with A and D, the arrows or the direction pad, and block the red berry before it slips past you. SPACE, the action pad or a quick tap fires EXPAND: your frog widens for a moment to cover more water, then it rests and slowly refills, and every serve hands it back full. Where the berry lands aims your return, and each hit makes it a little faster. The first pal to five points keeps the pond, so watch the pips and guard your bank.",
         "full": null
     }
 };
@@ -23362,7 +23365,7 @@ syncSoundUI();
 })();
 
 /* ==================================================================
-   PART 5-N — PADDLEPALS module (content 087-20261222)
+   PART 5-N — PADDLEPALS module (content 088-20261223)
    PRIVATE to PADDLEPALS. Shared: the contract, the PART 1 pixel
    helpers, the one-pixel fonts, readBest / saveBest, playSoundCue with
    a registered cue name, motionIsReduced, holdEnding /
@@ -23377,10 +23380,10 @@ syncSoundUI();
      points wins the pond.
    - One verb, BLOCK. Slide along your bank with A / D, the left and
      right arrows or the on-screen D-pad; up and down do nothing.
-     REACH (SPACE, the action pad or a quick stage tap) widens the
+     EXPAND (SPACE, the action pad or a quick stage tap) widens the
      frog from 36 to 64 px for two seconds so it can cover more water;
      afterwards it needs eight seconds to fill again, and every serve
-     hands it back full. The newt never reaches.
+     hands it back full. The newt never expands.
    - The berry leaves a paddle at an angle set by where it landed:
      hit with the edge to send it wide, hit with the middle to send it
      straight. Every paddle hit speeds the berry up by six percent, up
@@ -23392,8 +23395,9 @@ syncSoundUI();
      five-nil match scores 700. The best score is solo only and is
      saved through the shell when the match ends.
    - At five points the module hands the shell the five-second ending
-     hold and paints the final pips and the winner's celebrating face.
-     Only when the hold ends does the results card appear, so nobody
+     hold and paints a framed popup: the winner hopping with joy, the
+     loser crying and the final score. Only when the hold ends does the
+     results card appear, so nobody
      can tap through the ending. A tap, the action pad or any key then
      starts a fresh match. R and RESTART return to this how-to card;
      ESC leaves to the shelf after the one-second grace.
@@ -23410,7 +23414,7 @@ syncSoundUI();
 
     const SETTINGS = {
         gameName: "PADDLEPALS",
-        versionNumber: "087-20261222",
+        versionNumber: "088-20261223",
         stageSizePixels: 200,                   // the shared square stage, native art
         saveKey: "KANTMICROGAMES.PADDLEPALS.best", // label only; the shell builds the real key
 
@@ -23440,12 +23444,15 @@ syncSoundUI();
         paddleMaxCentreX: 170,
         paddleSpeedPixelsPerSecond: 130,       // your slide speed while a direction is held
 
-        /* ----- BIG REACH (the one action) ----- */
+        /* ----- EXPAND (the one action) ----- */
         reachWidthPixels: 64,                  // widened body width
         reachExpandedCentreMinX: 44,           // widened edge never enters a wall
         reachExpandedCentreMaxX: 156,
         reachDurationSeconds: 2,               // the frog stays wide this long
         reachRechargeSeconds: 8,               // refill time counted from the shrink
+        expandBlinkSlowSeconds: 0.5,           // body-blink period when the widening fades
+        expandBlinkFastSeconds: 0.1,           // body-blink period just before it refills
+        expandBodyBlinkSeconds: 0.06,          // how long each body-blink line shows
 
         /* ----- the berry ----- */
         berryRadiusPixels: 4,                  // half the 8 px berry
@@ -23457,6 +23464,7 @@ syncSoundUI();
         berryLeakMarginPixels: 8,              // the point lands once the berry is this far out
         trailEveryPixels: 6,                   // one trail dot per this much travel
         trailAlpha: 0.4,                       // how faint the berry's trail is
+        berryLeafFrameSeconds: 0.6,            // the berry leaf's gentle tilt pace
 
         /* ----- the newt (the pond's computer, level PAL) ----- */
         cpuReactionSeconds: 0.16,              // the newt re-eyes the berry this often
@@ -23468,19 +23476,26 @@ syncSoundUI();
         countdownBeats: 3,                     // three beats: three, two, one
         countdownBeatSeconds: 0.6,             // each beat lasts this long
 
-        /* ----- HUD pips, labels and the reach meter ----- */
+        /* ----- HUD pips, tinted name bars and the expand meter ----- */
         pipSizePixels: 5,                      // one score pip
         pipGapPixels: 2,                       // gap between pips
         youPipsStartX: 14,                     // frog pips sit bottom-left, above the bank
         youPipsY: 182,
         oppPipsEndX: 186,                      // newt pips sit top-right, under the bank
         oppPipsY: 13,
-        youLabelY: 192,                        // YOU sits on the bottom bank
-        oppLabelY: 4,                          // OPP sits on the top bank
+        pipSparkleSeconds: 1.1,                // the newest pip's sparkle pace
+        youLabelY: 190,                        // YOU text row on the bottom bank bar
+        oppLabelY: 4,                          // OPP text row on the top bank bar
+        labelBarHeightPixels: 11,              // the tinted YOU / OPP bar height
+        labelBarPadPixels: 4,                  // bar padding beside the name text
+        labelBarTextureGapPixels: 6,           // shade dots between bar texture rows
+        labelBarWaveSeconds: 1.6,              // the decorated border's shimmer pace
         reachMeterWidthPixels: 26,             // the little refill bar, bottom-right
         reachMeterHeightPixels: 4,
         reachMeterY: 182,
         reachMeterEndX: 186,
+        reachMeterIconGapPixels: 4,            // gap between the meter icon and the bar
+        meterShineSeconds: 1.4,                // the ready meter's shine sweep pace
 
         /* ----- faces and animation ----- */
         blinkPeriodSeconds: 3,                 // a blink every about three seconds
@@ -23488,13 +23503,19 @@ syncSoundUI();
         bobSpeedRadiansPerSecond: 2.9,         // the idle bob pace
         bobAmplitudePixels: 1,                 // the idle bob depth
         squashSeconds: 0.24,                   // hit squash-and-stretch lasts this long
-        squashDepthPixels: 2,                  // how far the body squashes on a hit
+        squashDepthPixels: 3,                  // how far the body squashes on a hit
+        squashWidthPixels: 2,                  // how far the body widens at the squash peak
         moodHoldSeconds: 0.9,                  // grin and sad faces hold this long
         winJumpSpeedRadiansPerSecond: 7,       // the winner's hop pace
         winJumpAmplitudePixels: 3,             // how high the winner hops
         eyeInsetPixels: 8,                     // eye columns in from the body ends
-        eyeSizePixels: 6,                      // the frog's eye bumps
+        eyeSizePixels: 7,                      // the pals' big eye bumps
         pupilSizePixels: 2,                    // the looking pupil
+        eyeHighlightPixels: 1,                 // the bright pixel inside each pupil
+        blushSizePixels: 2,                    // one cheek blush dot width
+        blushEdgeInsetPixels: 3,               // cheek dots in from the body ends
+        blushTopOffsetPixels: 8,               // the newt's cheek row below its body top
+        blushBottomOffsetPixels: 2,            // the frog's cheek row below its body top
         leanRangePixels: 60,                   // berry distance that fully leans a pal
 
         /* ----- scene life ----- */
@@ -23515,6 +23536,15 @@ syncSoundUI();
         dragonflyOrbitRadiusPixels: 82,        // its loop hugs the pond's corners
         dragonflySpeedRadiansPerSecond: 0.45,  // one slow lap
         dragonflyFlapSeconds: 0.15,            // wing-beat speed
+        pondSparklePeriodSeconds: 2.3,         // one pond twinkle cycle
+        pondSparkleCrossThreshold: 0.8,        // brightness before a sparkle grows a cross
+        waveMidpoint: 0.5,                     // the midpoint of a sine wave, for 0-to-1 fades
+        pondSparkleSpots: [                    // fixed twinkle spots on the water
+            { x: 34, y: 52 }, { x: 96, y: 88 }, { x: 152, y: 44 },
+            { x: 60, y: 140 }, { x: 140, y: 128 }
+        ],
+        lilyFlowerXOffsetPixels: 5,            // the flower on the first lily pad
+        lilyFlowerYOffsetPixels: -2,
 
         /* ----- wall and corner dressing ----- */
         wallStoneFirstY: 30,                   // the first stone speck row on the walls
@@ -23524,6 +23554,11 @@ syncSoundUI();
         cattailLeftY: 36,
         cattailRightOffsetX: 11,               // the right cattail, in from the right edge
         cattailRightY: 140,
+        bankSproutFirstX: 24,                  // the first bank sprout's column
+        bankSproutCount: 4,                    // sprouts along each bank
+        bankSproutSpacingPixels: 46,           // pixels between bank sprouts
+        bankSproutHeightPixels: 3,             // a bank sprout's stem height
+        bankSproutSwayPixels: 1,               // how far a sprout leaf sways
 
         /* ----- how-to card and results layout ----- */
         cardLeftX: 2,                          // card plate left edge
@@ -23539,7 +23574,21 @@ syncSoundUI();
         resultsScoreOffsetY: 22,               // result rows below the card title
         resultsBestOffsetY: 36,
         resultsNewBestOffsetY: 50,
-        endingTitleY: 56,                      // the MATCH! row during the ending hold
+        /* ----- ending popup layout (painted during the hold) ----- */
+        endingWindowLeftX: 14,                 // the popup frame's left edge
+        endingWindowTopY: 24,                  // the popup frame's top edge
+        endingWindowWidth: 172,                // the popup frame's width
+        endingWindowHeight: 138,               // the popup frame's height
+        endingTitleOffsetY: 10,                // the YOU WIN! / YOU LOST! row
+        endingPortraitOffsetY: 52,             // the two portrait centre row
+        endingPortraitOffsetX: 42,             // portrait centres left/right of centre
+        endingPortraitWidthPixels: 24,         // a chibi portrait body width
+        endingPortraitHeightPixels: 20,        // a chibi portrait body height
+        endingScoreOffsetY: 92,                // the points row (you - opp)
+        endingScoreLineOffsetY: 106,           // the SCORE row
+        endingBestOffsetY: 120,                // the NEW BEST! row when it applies
+        endingTearPeriodSeconds: 0.9,          // the loser's crying tear drip pace
+        endingTearDropPixels: 4,               // how far the loser's tear drips down
 
         /* ----- shelf preview layout (a 200 x 96 pond crop) ----- */
         previewTitleY: 3,                      // the game name row
@@ -23570,7 +23619,7 @@ syncSoundUI();
         previewPupilTwoX: 107,
         previewPupilY: 83,
 
-        /* ----- the pond palette (five core colours plus ink, shades and highlights) ----- */
+        /* ----- the pond palette (core colours plus ink, shades, blush and highlights) ----- */
         palette: {
             ink: "#3B2F27",        // outlines, pupils and labels
             sand: "#E3CD96",       // the two banks
@@ -23583,7 +23632,10 @@ syncSoundUI();
             peachShade: "#C98A64", // the newt's shaded belly edge
             berryRed: "#D95040",   // the berry
             berryLight: "#F08070", // the berry's shine and its trail
-            reed: "#5B8A42"        // the walls, lily pads and reeds
+            reed: "#5B8A42",       // the walls, lily pads and reeds
+            blush: "#F2A0A0",      // cheek blush on both pals
+            tongue: "#EF7E87",     // the EXPAND comedy tongue
+            gold: "#F2C14E"        // the winner title, pip sparkle and frame dots
         }
     };
 
@@ -23591,18 +23643,30 @@ syncSoundUI();
 
     /* ---------- PADDLEPALS sprite maps (all prefixed, all local) ---------- */
 
-    // The berry: a red disc with a shine and a little leaf.
+    // The berry: a red disc with a cream shine and a little leaf.
     const BERRY_MAP = [
-        "....LL..",
+        "...LL...",
         "..RRRR..",
-        ".RHRRRR.",
+        ".RHWRRR.",
         ".RHRRRR.",
         ".RRRRRR.",
         ".RRRRRR.",
         "..RRRR..",
         "........"
     ];
-    const BERRY_COLORS = { R: PALETTE.berryRed, H: PALETTE.berryLight, L: PALETTE.reed };
+    // The same berry with its leaf tilted, for a gentle two-frame wiggle.
+    const BERRY_MAP_ALT = [
+        ".....L..",
+        "..RRRR..",
+        ".RHWRRR.",
+        ".RHRRRR.",
+        ".RRRRRR.",
+        ".RRRRRR.",
+        "..RRRR..",
+        "........"
+    ];
+    const BERRY_COLORS = { R: PALETTE.berryRed, H: PALETTE.berryLight,
+        L: PALETTE.reed, W: PALETTE.cream };
 
     // A lily pad with its notch cut out of the right side.
     const LILY_PAD_MAP = [
@@ -23617,6 +23681,14 @@ syncSoundUI();
         "....GGGGGGG...."
     ];
     const LILY_PAD_COLORS = { G: PALETTE.reed };
+
+    // A tiny blush flower with a cream centre for the first lily pad.
+    const LILY_FLOWER_MAP = [
+        ".B.",
+        "BWB",
+        ".B."
+    ];
+    const LILY_FLOWER_COLORS = { B: PALETTE.blush, W: PALETTE.cream };
 
     // The dragonfly guest, wings spread and wings folded, one frame each.
     const DRAGONFLY_MAPS = [
@@ -23653,6 +23725,16 @@ syncSoundUI();
         ".LII...."
     ];
     const CATTAIL_COLORS = { I: PALETTE.ink, L: PALETTE.reed };
+
+    // A tiny diamond that sits beside the expand meter: gold when ready.
+    const EXPAND_ICON_MAP = [
+        ".G.",
+        "GGG",
+        ".G."
+    ];
+    // The diamond's two colour sets: gold when ready, pond blue while filling.
+    const EXPAND_ICON_READY_COLORS = { G: PALETTE.gold };
+    const EXPAND_ICON_WAIT_COLORS = { G: PALETTE.pondMid };
 
     /* ---------- PADDLEPALS private state ---------- */
 
@@ -23738,7 +23820,7 @@ syncSoundUI();
         squashTimers.opp = 0;
     }
 
-    // Reset the reach so every serve hands the frog a full, rested reach.
+    // Reset EXPAND so every serve hands the frog a full, rested reach.
     function resetReach() {
         reachPhase = "ready";
         reachTimer = 0;
@@ -23818,13 +23900,13 @@ syncSoundUI();
         state = STATE.PLAY;
         stateTime = 0;
         playSoundCue("POP");
-        setMessage("block the berry — SPACE or tap to REACH");
+        setMessage("block the berry — SPACE or tap to EXPAND");
         syncChrome(true);
     }
 
-    /* ---------- PADDLEPALS reach (private) ---------- */
+    /* ---------- PADDLEPALS expand (private) ---------- */
 
-    // The frog's half width right now: wider while BIG REACH lasts.
+    // The frog's half width right now: wider while EXPAND lasts.
     function paddleHalfWidthPixels(isTopPaddle) {
         if (!isTopPaddle && reachPhase === "expanded") {
             return SETTINGS.reachWidthPixels / 2;
@@ -23832,7 +23914,7 @@ syncSoundUI();
         return SETTINGS.paddleWidthPixels / 2;
     }
 
-    // Fire BIG REACH: widen the frog, then start the refill at the shrink.
+    // Fire EXPAND: widen the frog, then start the refill at the shrink.
     function tryReach() {
         if (state !== STATE.PLAY || reachPhase !== "ready") {
             return;
@@ -23840,16 +23922,17 @@ syncSoundUI();
         reachPhase = "expanded";
         reachTimer = SETTINGS.reachDurationSeconds;
         setPalMood(YOU, "wide", SETTINGS.reachDurationSeconds);
-        setMessage("BIG REACH! widen and block");
+        setMessage("EXPAND! widen and block");
         syncChrome(true);
     }
 
-    // Retract the reach and begin the eight-second refill from the shrink.
+    // Retract EXPAND and begin the eight-second refill from the shrink.
     function shrinkReach() {
         reachPhase = "recharging";
         reachTimer = SETTINGS.reachRechargeSeconds;
+        squashTimers.you = SETTINGS.squashSeconds; // the comic return bounce
         clampPaddleCentres();
-        setMessage("REACH rests — it refills in eight seconds");
+        setMessage("EXPAND rests — it refills in eight seconds");
         syncChrome(true);
     }
 
@@ -23865,7 +23948,7 @@ syncSoundUI();
         oppX = Math.max(SETTINGS.paddleMinCentreX, Math.min(SETTINGS.paddleMaxCentreX, oppX));
     }
 
-    // Step the reach timers: shrink when expanded time runs out, ready when filled.
+    // Step the EXPAND timers: shrink when expanded time runs out, ready when filled.
     function stepReach(dt) {
         if (reachPhase === "expanded") {
             reachTimer -= dt;
@@ -23877,7 +23960,7 @@ syncSoundUI();
             if (reachTimer <= 0) {
                 reachPhase = "ready";
                 reachTimer = 0;
-                setMessage("REACH is ready again");
+                setMessage("EXPAND is ready again");
                 syncChrome(true);
             }
         }
@@ -23885,7 +23968,7 @@ syncSoundUI();
 
     /* ---------- PADDLEPALS faces (private) ---------- */
 
-    // Give one pal a face for a while; "wide" lasts exactly as long as a reach.
+    // Give one pal a face for a while; "wide" lasts exactly as long as an EXPAND.
     function setPalMood(side, moodName, holdSeconds) {
         palMood[side].name = moodName;
         palMood[side].timer = holdSeconds;
@@ -24202,6 +24285,36 @@ syncSoundUI();
             * SETTINGS.bobAmplitudePixels);
     }
 
+    // The body's sideways widening at the squash peak, in pixels.
+    function faceSquashWidthOffset(side) {
+        if (squashTimers[side] <= 0) {
+            return 0;
+        }
+        const progress = 1 - squashTimers[side] / SETTINGS.squashSeconds;
+        return Math.round(Math.sin(progress * Math.PI) * SETTINGS.squashWidthPixels);
+    }
+
+    // True while the frog's body blinks as EXPAND fades: the blink period
+    // shrinks from slow to fast across the refill, so it gets frantic.
+    function faceBodyBlinkActive(side) {
+        if (side !== YOU || reachPhase !== "recharging") {
+            return false;
+        }
+        const progress = 1 - reachTimer / SETTINGS.reachRechargeSeconds;
+        const period = SETTINGS.expandBlinkSlowSeconds
+            + (SETTINGS.expandBlinkFastSeconds - SETTINGS.expandBlinkSlowSeconds) * progress;
+        return (playTime % period) < SETTINGS.expandBodyBlinkSeconds;
+    }
+
+    // One X-shaped eye, drawn pixel by pixel so it stays crisp.
+    function paintCrossEye(canvasContext, leftX, topY, sizePixels, colorName) {
+        canvasContext.fillStyle = colorName;
+        for (let step = 0; step < sizePixels; step++) {
+            canvasContext.fillRect(leftX + step, topY + step, 1, 1);
+            canvasContext.fillRect(leftX + sizePixels - 1 - step, topY + step, 1, 1);
+        }
+    }
+
     /* ---------- PADDLEPALS painting (private) ---------- */
 
     // Paint the pond: water, shimmer bands and the two banks.
@@ -24213,9 +24326,25 @@ syncSoundUI();
         const shimmerStep = Math.floor(playTime / SETTINGS.shimmerPeriodSeconds) % 2;
         for (let bandIndex = 0; bandIndex < 8; bandIndex++) {
             const bandY = SETTINGS.wallThicknessPixels + 10
-                + bandIndex * SETTINGS.waterBandGapPixels + shimmerStep;
+                + bandIndex * SETTINGS.waterBandGapPixels
+                + (bandIndex % 2 === 0 ? shimmerStep : -shimmerStep);
             canvasContext.fillRect(SETTINGS.wallThicknessPixels, bandY,
                 SETTINGS.stageSizePixels - SETTINGS.wallThicknessPixels * 2, 2);
+        }
+        // Twinkling sparkles drift over the water, brightest at mid-cycle.
+        for (let spotIndex = 0; spotIndex < SETTINGS.pondSparkleSpots.length; spotIndex++) {
+            const spot = SETTINGS.pondSparkleSpots[spotIndex];
+            const wave = SETTINGS.waveMidpoint + SETTINGS.waveMidpoint * Math.sin(playTime
+                * (Math.PI * 2 / SETTINGS.pondSparklePeriodSeconds) + spotIndex);
+            canvasContext.globalAlpha = SETTINGS.waterBandAlpha * wave;
+            canvasContext.fillStyle = PALETTE.cream;
+            canvasContext.fillRect(spot.x, spot.y, 1, 1);
+            if (wave > SETTINGS.pondSparkleCrossThreshold) {
+                canvasContext.fillRect(spot.x - 1, spot.y, 1, 1);
+                canvasContext.fillRect(spot.x + 1, spot.y, 1, 1);
+                canvasContext.fillRect(spot.x, spot.y - 1, 1, 1);
+                canvasContext.fillRect(spot.x, spot.y + 1, 1, 1);
+            }
         }
         canvasContext.globalAlpha = 1;
         canvasContext.fillStyle = PALETTE.sand;
@@ -24250,6 +24379,23 @@ syncSoundUI();
             SETTINGS.cattailLeftX, SETTINGS.cattailLeftY);
         paintPixels(canvasContext, CATTAIL_MAP, CATTAIL_COLORS,
             SETTINGS.stageSizePixels - SETTINGS.cattailRightOffsetX, SETTINGS.cattailRightY);
+        // Little sprouts dot both banks and sway gently in the pond breeze.
+        canvasContext.fillStyle = PALETTE.reed;
+        for (let sproutIndex = 0; sproutIndex < SETTINGS.bankSproutCount; sproutIndex++) {
+            const sproutX = SETTINGS.bankSproutFirstX
+                + sproutIndex * SETTINGS.bankSproutSpacingPixels;
+            const sway = Math.round(Math.sin(playTime * SETTINGS.bobSpeedRadiansPerSecond
+                + sproutIndex) * SETTINGS.bankSproutSwayPixels);
+            const stemHeight = SETTINGS.bankSproutHeightPixels;
+            canvasContext.fillRect(sproutX, SETTINGS.wallThicknessPixels - stemHeight, 1,
+                stemHeight);
+            canvasContext.fillRect(sproutX + 1 + sway,
+                SETTINGS.wallThicknessPixels - stemHeight, 1, 1);
+            canvasContext.fillRect(sproutX, SETTINGS.stageSizePixels
+                - SETTINGS.wallThicknessPixels, 1, stemHeight);
+            canvasContext.fillRect(sproutX + 1 + sway, SETTINGS.stageSizePixels
+                - SETTINGS.wallThicknessPixels + stemHeight - 1, 1, 1);
+        }
         canvasContext.globalAlpha = 1;
     }
 
@@ -24266,6 +24412,10 @@ syncSoundUI();
             SETTINGS.lilyOneY);
         paintPixels(canvasContext, LILY_PAD_MAP, LILY_PAD_COLORS, lilyTwoX,
             SETTINGS.lilyTwoY);
+        // A tiny flower rides the first lily pad as it drifts.
+        paintPixels(canvasContext, LILY_FLOWER_MAP, LILY_FLOWER_COLORS,
+            lilyOneX + SETTINGS.lilyFlowerXOffsetPixels,
+            SETTINGS.lilyOneY + SETTINGS.lilyFlowerYOffsetPixels);
         const dragonflyAngle = playTime * SETTINGS.dragonflySpeedRadiansPerSecond;
         const dragonflyX = SETTINGS.stageCentreX + Math.round(
             Math.cos(dragonflyAngle) * SETTINGS.dragonflyOrbitRadiusPixels) - 4;
@@ -24288,10 +24438,13 @@ syncSoundUI();
         canvasContext.globalAlpha = 1;
     }
 
-    // Paint one pal: a rounded body, a shade edge, eyes and a mood mouth.
+    // Paint one pal: a chubby body, big shiny eyes, blush and a mood mouth.
+    // During EXPAND the frog stretches wide with X eyes and its tongue out;
+    // while EXPAND refills, its body blinks faster and faster.
     function paintPal(canvasContext, side) {
         const isTop = side === OPP;
         const mood = palMood[side].name;
+        const expanding = !isTop && reachPhase === "expanded";
         const centreY = isTop ? SETTINGS.paddleTopCentreY : SETTINGS.paddleBottomCentreY;
         const centreX = isTop ? oppX : youX;
         const halfWidth = paddleHalfWidthPixels(isTop);
@@ -24301,12 +24454,11 @@ syncSoundUI();
         const squash = faceSquashHeightOffset(side);
         const bodyTop = Math.round(centreY) - SETTINGS.paddleHeightPixels / 2 + bob + squash;
         const bodyHeight = SETTINGS.paddleHeightPixels - squash * 2;
-        const bodyLeft = Math.round(centreX - halfWidth) + faceLeanPixels(centreX);
-        paintRoundBlob(canvasContext, bodyLeft, bodyTop, Math.round(halfWidth * 2),
-            bodyHeight, bodyColour);
+        const bodyWidth = Math.round(halfWidth * 2) + faceSquashWidthOffset(side);
+        const bodyLeft = Math.round(centreX - bodyWidth / 2) + faceLeanPixels(centreX);
+        paintRoundBlob(canvasContext, bodyLeft, bodyTop, bodyWidth, bodyHeight, bodyColour);
         canvasContext.fillStyle = shadeColour;
-        canvasContext.fillRect(bodyLeft + 1, bodyTop + bodyHeight - 3,
-            Math.round(halfWidth * 2) - 2, 2);
+        canvasContext.fillRect(bodyLeft + 1, bodyTop + bodyHeight - 3, bodyWidth - 2, 2);
         const eyeY = isTop ? bodyTop + 3 : bodyTop - 3;
         const eyeOneX = Math.round(centreX) - SETTINGS.eyeInsetPixels;
         const eyeTwoX = Math.round(centreX) + SETTINGS.eyeInsetPixels
@@ -24317,22 +24469,30 @@ syncSoundUI();
         for (let eyeIndex = 0; eyeIndex < 2; eyeIndex++) {
             const eyeX = eyeIndex === 0 ? eyeOneX : eyeTwoX;
             if (isTop) {
-                // The newt's eyes sit flat on its body.
+                // The newt's big eyes sit flat on its body, shine included.
                 if (closed) {
                     canvasContext.fillStyle = PALETTE.ink;
                     canvasContext.fillRect(eyeX, eyeY + 1, SETTINGS.eyeSizePixels - 2, 2);
                 } else {
                     canvasContext.fillStyle = PALETTE.cream;
-                    canvasContext.fillRect(eyeX, eyeY, SETTINGS.eyeSizePixels - 2, 4);
+                    canvasContext.fillRect(eyeX, eyeY, SETTINGS.eyeSizePixels - 2,
+                        SETTINGS.eyeSizePixels - 2);
                     canvasContext.fillStyle = PALETTE.ink;
                     canvasContext.fillRect(eyeX + 1 + pupilShift, eyeY + 1,
                         wide ? 3 : SETTINGS.pupilSizePixels, wide ? 3 : SETTINGS.pupilSizePixels);
+                    canvasContext.fillStyle = PALETTE.cream;
+                    canvasContext.fillRect(eyeX + 1 + pupilShift, eyeY + 1,
+                        SETTINGS.eyeHighlightPixels, SETTINGS.eyeHighlightPixels);
                 }
             } else {
                 // The frog's eyes bulge above its body on little stalks.
                 paintRoundBlob(canvasContext, eyeX, eyeY, SETTINGS.eyeSizePixels,
                     SETTINGS.eyeSizePixels, bodyColour);
-                if (closed) {
+                if (expanding) {
+                    // X eyes, but still very much alive: the EXPAND comedy.
+                    paintCrossEye(canvasContext, eyeX + 1, eyeY + 1,
+                        SETTINGS.eyeSizePixels - 2, PALETTE.ink);
+                } else if (closed) {
                     canvasContext.fillStyle = PALETTE.ink;
                     canvasContext.fillRect(eyeX + 1, eyeY + SETTINGS.eyeSizePixels - 3,
                         SETTINGS.eyeSizePixels - 2, 2);
@@ -24340,14 +24500,30 @@ syncSoundUI();
                     canvasContext.fillStyle = PALETTE.ink;
                     canvasContext.fillRect(eyeX + 2 + pupilShift, eyeY + 2,
                         wide ? 3 : SETTINGS.pupilSizePixels, wide ? 3 : SETTINGS.pupilSizePixels);
+                    canvasContext.fillStyle = PALETTE.cream;
+                    canvasContext.fillRect(eyeX + 2 + pupilShift, eyeY + 2,
+                        SETTINGS.eyeHighlightPixels, SETTINGS.eyeHighlightPixels);
                 }
             }
         }
+        // Cheek blush dots near the body ends.
+        const blushY = isTop ? bodyTop + SETTINGS.blushTopOffsetPixels
+            : bodyTop + SETTINGS.blushBottomOffsetPixels;
+        canvasContext.fillStyle = PALETTE.blush;
+        canvasContext.fillRect(bodyLeft + SETTINGS.blushEdgeInsetPixels, blushY,
+            SETTINGS.blushSizePixels, 1);
+        canvasContext.fillRect(bodyLeft + bodyWidth - SETTINGS.blushEdgeInsetPixels
+            - SETTINGS.blushSizePixels, blushY, SETTINGS.blushSizePixels, 1);
         // The mouth: a grin turns its ends up, a sad face drops them.
         const mouthY = Math.round(centreY) + bob + 2;
         const mouthX = Math.round(centreX) - 3;
         canvasContext.fillStyle = PALETTE.ink;
-        if (mood === "grin" || mood === "happy") {
+        if (expanding) {
+            // A wide open smile with the tongue out while the frog is stretched.
+            canvasContext.fillRect(mouthX, mouthY, 6, 3);
+            canvasContext.fillStyle = PALETTE.tongue;
+            canvasContext.fillRect(mouthX + 2, mouthY + 1, 2, 3);
+        } else if (mood === "grin" || mood === "happy") {
             canvasContext.fillRect(mouthX - 1, mouthY - 1, 1, 1);
             canvasContext.fillRect(mouthX + 6, mouthY - 1, 1, 1);
             canvasContext.fillRect(mouthX, mouthY, 6, 1);
@@ -24356,10 +24532,16 @@ syncSoundUI();
             canvasContext.fillRect(mouthX + 6, mouthY + 1, 1, 1);
             canvasContext.fillRect(mouthX, mouthY, 6, 1);
             if (mood === "sad") {
-                canvasContext.fillRect(isTop ? eyeTwoX : eyeTwoX, eyeY + 4, 1, 2);
+                canvasContext.fillRect(eyeTwoX, eyeY + 4, 1, 2);
             }
         } else {
             canvasContext.fillRect(mouthX, mouthY, 6, 1);
+        }
+        // While EXPAND refills, the frog's body blinks faster and faster.
+        if (faceBodyBlinkActive(side)) {
+            canvasContext.fillStyle = PALETTE.ink;
+            canvasContext.fillRect(bodyLeft + 2, bodyTop + Math.floor(bodyHeight / 2),
+                bodyWidth - 4, 1);
         }
     }
 
@@ -24375,14 +24557,54 @@ syncSoundUI();
                 Math.round(trailSpots[i].y) - 1, 2, 2);
         }
         canvasContext.globalAlpha = 1;
-        paintPixels(canvasContext, BERRY_MAP, BERRY_COLORS,
+        // The leaf tilts between two frames for a gentle characterful wiggle.
+        const berryMap = Math.floor(playTime / SETTINGS.berryLeafFrameSeconds) % 2 === 0
+            ? BERRY_MAP : BERRY_MAP_ALT;
+        paintPixels(canvasContext, berryMap, BERRY_COLORS,
             Math.round(berryX) - SETTINGS.berryRadiusPixels,
             Math.round(berryY) - SETTINGS.berryRadiusPixels);
     }
 
-    // Paint the score pips, the bank labels and the reach meter.
+    // Paint one tinted name bar: YOU on the bottom bank, OPP on the top.
+    // The bar carries the pal's colour, a shade texture and a decorated
+    // border whose corner dots shimmer; the name is ink with a cream shine.
+    function paintNameBar(canvasContext, side) {
+        const isTop = side === OPP;
+        const text = isTop ? "OPP" : "YOU";
+        const tint = isTop ? PALETTE.peach : PALETTE.mint;
+        const shade = isTop ? PALETTE.peachShade : PALETTE.mintShade;
+        const textY = isTop ? SETTINGS.oppLabelY : SETTINGS.youLabelY;
+        const barY = textY - 2;
+        const barWidth = onePixelTextWidth(text) + SETTINGS.labelBarPadPixels * 2;
+        const barLeft = Math.round(SETTINGS.stageCentreX - barWidth / 2);
+        paintRoundBlob(canvasContext, barLeft, barY, barWidth,
+            SETTINGS.labelBarHeightPixels, tint);
+        // Shade texture: tiny dots along the bar's top and bottom rows.
+        canvasContext.fillStyle = shade;
+        for (let dotX = barLeft + 2; dotX < barLeft + barWidth - 2;
+                dotX += SETTINGS.labelBarTextureGapPixels) {
+            canvasContext.fillRect(dotX, barY + 1, 1, 1);
+            canvasContext.fillRect(dotX, barY + SETTINGS.labelBarHeightPixels - 2, 1, 1);
+        }
+        // Decorated border with shimmering corner dots.
+        paintRingOutline(canvasContext, barLeft - 1, barY - 1,
+            barWidth + 2, SETTINGS.labelBarHeightPixels + 2, PALETTE.ink);
+        const shimmerOn = (playTime % (SETTINGS.labelBarWaveSeconds * 2))
+            < SETTINGS.labelBarWaveSeconds;
+        canvasContext.fillStyle = shimmerOn ? PALETTE.cream : PALETTE.gold;
+        canvasContext.fillRect(barLeft - 1, barY - 1, 1, 1);
+        canvasContext.fillRect(barLeft + barWidth, barY - 1, 1, 1);
+        canvasContext.fillRect(barLeft - 1, barY + SETTINGS.labelBarHeightPixels, 1, 1);
+        canvasContext.fillRect(barLeft + barWidth,
+            barY + SETTINGS.labelBarHeightPixels, 1, 1);
+        paintPixelTextOnePixel(canvasContext, text, SETTINGS.stageCentreX,
+            textY, PALETTE.ink, PALETTE.cream);
+    }
+
+    // Paint the score pips, the tinted name bars and the expand meter.
     function paintHud(canvasContext) {
-        canvasContext.fillStyle = PALETTE.ink;
+        const sparkleOn = (playTime % SETTINGS.pipSparkleSeconds)
+            < SETTINGS.pipSparkleSeconds / 2;
         for (let i = 0; i < SETTINGS.pointsToWin; i++) {
             const pipX = SETTINGS.youPipsStartX + i * (SETTINGS.pipSizePixels + SETTINGS.pipGapPixels);
             canvasContext.fillStyle = PALETTE.ink;
@@ -24399,15 +24621,29 @@ syncSoundUI();
             canvasContext.fillStyle = i < oppPoints ? PALETTE.peach : PALETTE.pondDeep;
             canvasContext.fillRect(oppPipX, SETTINGS.oppPipsY, SETTINGS.pipSizePixels,
                 SETTINGS.pipSizePixels);
+            // The newest pip of each side twinkles while it is filled.
+            if (sparkleOn && youPoints > 0 && i === youPoints - 1) {
+                canvasContext.fillStyle = PALETTE.gold;
+                canvasContext.fillRect(pipX + SETTINGS.pipSizePixels - 1,
+                    SETTINGS.youPipsY, 1, 1);
+            }
+            if (sparkleOn && oppPoints > 0 && i === oppPoints - 1) {
+                canvasContext.fillStyle = PALETTE.gold;
+                canvasContext.fillRect(oppPipX, SETTINGS.oppPipsY, 1, 1);
+            }
         }
-        paintPixelTextOnePixel(canvasContext, "YOU", SETTINGS.stageCentreX,
-            SETTINGS.youLabelY, PALETTE.ink, null);
-        paintPixelTextOnePixel(canvasContext, "OPP", SETTINGS.stageCentreX,
-            SETTINGS.oppLabelY, PALETTE.ink, null);
+        paintNameBar(canvasContext, YOU);
+        paintNameBar(canvasContext, OPP);
+        // The expand meter: a diamond icon, a framed bar and a ready shine.
         const meterFill = reachPhase === "ready" ? 1
             : (reachPhase === "expanded" ? 1
                 : 1 - reachTimer / SETTINGS.reachRechargeSeconds);
         const meterX = SETTINGS.reachMeterEndX - SETTINGS.reachMeterWidthPixels;
+        const iconX = meterX - SETTINGS.reachMeterIconGapPixels - 3;
+        const iconColors = reachPhase === "ready"
+            ? EXPAND_ICON_READY_COLORS : EXPAND_ICON_WAIT_COLORS;
+        paintPixels(canvasContext, EXPAND_ICON_MAP, iconColors, iconX,
+            SETTINGS.reachMeterY);
         canvasContext.fillStyle = PALETTE.ink;
         canvasContext.fillRect(meterX - 1, SETTINGS.reachMeterY - 1,
             SETTINGS.reachMeterWidthPixels + 2, SETTINGS.reachMeterHeightPixels + 2);
@@ -24415,6 +24651,15 @@ syncSoundUI();
         canvasContext.fillRect(meterX, SETTINGS.reachMeterY,
             Math.round(SETTINGS.reachMeterWidthPixels * meterFill),
             SETTINGS.reachMeterHeightPixels);
+        if (reachPhase === "ready") {
+            // A cream shine sweeps across the full meter to say "ready".
+            const shineX = meterX + Math.floor(
+                (playTime % SETTINGS.meterShineSeconds) / SETTINGS.meterShineSeconds
+                * SETTINGS.reachMeterWidthPixels);
+            canvasContext.fillStyle = PALETTE.cream;
+            canvasContext.fillRect(shineX, SETTINGS.reachMeterY, 1,
+                SETTINGS.reachMeterHeightPixels);
+        }
     }
 
     // Paint the how-to card: the pond dimmed behind a paper plate.
@@ -24436,7 +24681,7 @@ syncSoundUI();
         const textCentreX = SETTINGS.cardLeftX + SETTINGS.cardWidth / 2;
         paintPixelTitleOnePixel(canvasContext, SETTINGS.gameName, textCentreX,
             SETTINGS.cardTitleY, PALETTE.ink, null);
-        const cardLines = ["BLOCK THE BERRY", "FIRST TO 5 WINS", "SPACE OR TAP TO REACH"];
+        const cardLines = ["BLOCK THE BERRY", "FIRST TO 5 WINS", "SPACE OR TAP TO EXPAND"];
         for (let lineIndex = 0; lineIndex < cardLines.length; lineIndex++) {
             const lineY = SETTINGS.cardFirstLineY + lineIndex * SETTINGS.cardLineSpaceY;
             paintPixelTextOnePixel(canvasContext, cardLines[lineIndex], textCentreX,
@@ -24474,7 +24719,83 @@ syncSoundUI();
         paintHud(canvasContext);
     }
 
-    // Paint the match-end pond: pips, faces and the winner's hop.
+    // Paint one chibi portrait for the ending popup. The winner hops with
+    // joy; the loser droops, looks down and cries a slow dripping tear.
+    // Both reuse the rally's palMood faces, so the moods set at match end
+    // (happy and droop) are exactly what the popup shows.
+    function paintEndingPortrait(canvasContext, side, centreX, centreY) {
+        const isTop = side === OPP;
+        const mood = palMood[side].name;
+        const bodyColour = isTop ? PALETTE.peach : PALETTE.mint;
+        const shadeColour = isTop ? PALETTE.peachShade : PALETTE.mintShade;
+        const jumping = mood === "happy";
+        const bob = jumping ? faceBobPixels(side)
+            : -Math.round((SETTINGS.waveMidpoint + SETTINGS.waveMidpoint * Math.sin(playTime
+                * SETTINGS.bobSpeedRadiansPerSecond)) * SETTINGS.bobAmplitudePixels);
+        const bodyWidth = SETTINGS.endingPortraitWidthPixels;
+        const bodyHeight = SETTINGS.endingPortraitHeightPixels;
+        const bodyLeft = Math.round(centreX - bodyWidth / 2);
+        const bodyTop = Math.round(centreY - bodyHeight / 2) + bob;
+        paintRoundBlob(canvasContext, bodyLeft, bodyTop, bodyWidth, bodyHeight, bodyColour);
+        canvasContext.fillStyle = shadeColour;
+        canvasContext.fillRect(bodyLeft + 1, bodyTop + bodyHeight - 3, bodyWidth - 2, 2);
+        // Big eyes: the frog's bulge above the body, the newt's flat on it.
+        const eyeY = isTop ? bodyTop + 3 : bodyTop - SETTINGS.eyeSizePixels + 2;
+        const eyeOneX = Math.round(centreX) - SETTINGS.eyeInsetPixels;
+        const eyeTwoX = Math.round(centreX) + SETTINGS.eyeInsetPixels
+            - SETTINGS.eyeSizePixels;
+        for (let eyeIndex = 0; eyeIndex < 2; eyeIndex++) {
+            const eyeX = eyeIndex === 0 ? eyeOneX : eyeTwoX;
+            if (isTop) {
+                canvasContext.fillStyle = PALETTE.cream;
+                canvasContext.fillRect(eyeX, eyeY, SETTINGS.eyeSizePixels - 2,
+                    SETTINGS.eyeSizePixels - 2);
+            } else {
+                paintRoundBlob(canvasContext, eyeX, eyeY, SETTINGS.eyeSizePixels,
+                    SETTINGS.eyeSizePixels, bodyColour);
+            }
+            // Winners look up at the pond; losers look down at their tears.
+            const pupilY = eyeY + (jumping ? 1 : 3);
+            canvasContext.fillStyle = PALETTE.ink;
+            canvasContext.fillRect(eyeX + 2, pupilY, SETTINGS.pupilSizePixels,
+                SETTINGS.pupilSizePixels);
+            canvasContext.fillStyle = PALETTE.cream;
+            canvasContext.fillRect(eyeX + 2, pupilY, SETTINGS.eyeHighlightPixels,
+                SETTINGS.eyeHighlightPixels);
+        }
+        // Cheek blush dots near the body ends.
+        const blushY = isTop ? bodyTop + SETTINGS.blushTopOffsetPixels
+            : bodyTop + SETTINGS.blushBottomOffsetPixels;
+        canvasContext.fillStyle = PALETTE.blush;
+        canvasContext.fillRect(bodyLeft + SETTINGS.blushEdgeInsetPixels, blushY,
+            SETTINGS.blushSizePixels, 1);
+        canvasContext.fillRect(bodyLeft + bodyWidth - SETTINGS.blushEdgeInsetPixels
+            - SETTINGS.blushSizePixels, blushY, SETTINGS.blushSizePixels, 1);
+        // Mouth: a big open smile for the winner, a frown for the loser.
+        const mouthX = Math.round(centreX) - 3;
+        const mouthY = bodyTop + bodyHeight - 6;
+        canvasContext.fillStyle = PALETTE.ink;
+        if (jumping) {
+            canvasContext.fillRect(mouthX, mouthY, 6, 3);
+            canvasContext.fillStyle = PALETTE.tongue;
+            canvasContext.fillRect(mouthX + 2, mouthY + 1, 2, 2);
+        } else {
+            canvasContext.fillRect(mouthX - 1, mouthY + 1, 1, 1);
+            canvasContext.fillRect(mouthX + 6, mouthY + 1, 1, 1);
+            canvasContext.fillRect(mouthX, mouthY, 6, 1);
+            // The crying tear drips from the outer eye corner, again and again.
+            const tearProgress = (playTime % SETTINGS.endingTearPeriodSeconds)
+                / SETTINGS.endingTearPeriodSeconds;
+            const tearY = eyeY + SETTINGS.eyeSizePixels
+                + Math.round(tearProgress * SETTINGS.endingTearDropPixels);
+            canvasContext.fillStyle = PALETTE.cream;
+            canvasContext.fillRect(eyeTwoX + SETTINGS.eyeSizePixels - 2, tearY, 1, 2);
+        }
+    }
+
+    // Paint the match-end popup during the shell's hold: a framed window
+    // with the block-letter outcome, both pals and the final score.
+    // It is non-interactive; the results card waits until the hold ends.
     function paintEndingScene(canvasContext) {
         paintPond(canvasContext);
         paintWalls(canvasContext);
@@ -24482,8 +24803,50 @@ syncSoundUI();
         paintPal(canvasContext, OPP);
         paintPal(canvasContext, YOU);
         paintHud(canvasContext);
-        paintPixelTitleOnePixel(canvasContext, "MATCH!", SETTINGS.stageCentreX,
-            SETTINGS.endingTitleY, PALETTE.cream, PALETTE.ink);
+        // Dim the pond so the popup frame owns the contrast.
+        canvasContext.globalAlpha = SETTINGS.cardScrimAlpha;
+        canvasContext.fillStyle = PALETTE.ink;
+        canvasContext.fillRect(0, 0, SETTINGS.stageSizePixels, SETTINGS.stageSizePixels);
+        canvasContext.globalAlpha = 1;
+        const windowLeft = SETTINGS.endingWindowLeftX;
+        const windowTop = SETTINGS.endingWindowTopY;
+        canvasContext.fillStyle = PALETTE.ink;
+        canvasContext.fillRect(windowLeft - 2, windowTop - 2,
+            SETTINGS.endingWindowWidth + 4, SETTINGS.endingWindowHeight + 4);
+        paintRoundBlob(canvasContext, windowLeft, windowTop,
+            SETTINGS.endingWindowWidth, SETTINGS.endingWindowHeight, PALETTE.cream);
+        paintRoundBlob(canvasContext, windowLeft + 2, windowTop + 2,
+            SETTINGS.endingWindowWidth - 4, SETTINGS.endingWindowHeight - 4, PALETTE.sand);
+        paintRingOutline(canvasContext, windowLeft + 4, windowTop + 4,
+            SETTINGS.endingWindowWidth - 8, SETTINGS.endingWindowHeight - 8, PALETTE.gold);
+        // Decorated frame corners.
+        canvasContext.fillStyle = PALETTE.gold;
+        canvasContext.fillRect(windowLeft + 1, windowTop + 1, 2, 2);
+        canvasContext.fillRect(windowLeft + SETTINGS.endingWindowWidth - 3, windowTop + 1, 2, 2);
+        canvasContext.fillRect(windowLeft + 1,
+            windowTop + SETTINGS.endingWindowHeight - 3, 2, 2);
+        canvasContext.fillRect(windowLeft + SETTINGS.endingWindowWidth - 3,
+            windowTop + SETTINGS.endingWindowHeight - 3, 2, 2);
+        const centreX = SETTINGS.stageCentreX;
+        const titleText = youWon ? "YOU WIN!" : "YOU LOST!";
+        paintPixelTitleOnePixel(canvasContext, titleText, centreX,
+            windowTop + SETTINGS.endingTitleOffsetY,
+            youWon ? PALETTE.gold : PALETTE.berryRed, PALETTE.ink);
+        const portraitY = windowTop + SETTINGS.endingPortraitOffsetY;
+        const winnerSide = youWon ? YOU : OPP;
+        const loserSide = youWon ? OPP : YOU;
+        paintEndingPortrait(canvasContext, winnerSide,
+            centreX - SETTINGS.endingPortraitOffsetX, portraitY);
+        paintEndingPortrait(canvasContext, loserSide,
+            centreX + SETTINGS.endingPortraitOffsetX, portraitY);
+        paintPixelTextOnePixel(canvasContext, youPoints + " - " + oppPoints, centreX,
+            windowTop + SETTINGS.endingScoreOffsetY, PALETTE.ink, null);
+        paintPixelTextOnePixel(canvasContext, "SCORE " + score, centreX,
+            windowTop + SETTINGS.endingScoreLineOffsetY, PALETTE.ink, null);
+        if (newBestSaved) {
+            paintPixelTextOnePixel(canvasContext, "NEW BEST!", centreX,
+                windowTop + SETTINGS.endingBestOffsetY, PALETTE.berryRed, null);
+        }
     }
 
     // Paint the results card that only appears once the hold has ended.
@@ -24663,7 +25026,7 @@ syncSoundUI();
         }
     }
 
-    // The action pad: reach during play, start from the card or the results.
+    // The action pad: EXPAND during play, start from the card or the results.
     function onAction() {
         if (state === STATE.CARD) {
             if (stateTime > SETTINGS.cardGuardSeconds) {
@@ -24732,9 +25095,9 @@ syncSoundUI();
         versionNumber: SETTINGS.versionNumber,
         name: "Paddle Pals",
         tagline: "block the berry, win the pond!",
-        concept: "A mint frog and a peach newt rally a red berry across a cozy pond: slide along your bank, REACH to widen your body, and the first pal to five points keeps the pond.",
-        actionLabel: "REACH",
-        hint: "A / D or arrows move · SPACE or tap to REACH · first to five points · ESC shelf",
+        concept: "A mint frog and a peach newt rally a red berry across a cozy pond: slide along your bank, EXPAND to widen your body, and the first pal to five points keeps the pond.",
+        actionLabel: "EXPAND",
+        hint: "A / D or arrows move · SPACE or tap to EXPAND · first to five points · ESC shelf",
         previewPaint: paintPreview,
         start, stop, restart, update, paint, onDir, onAction, onStageTap, onAnyKey
     });
