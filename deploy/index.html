@@ -6,15 +6,13 @@
   Repository : https://github.com/lohyapkant/KANTMICROGAMES
   Play online: https://kantmicrogames.lohyapkant.workers.dev/
   Hosting    : Cloudflare Workers (https://workers.cloudflare.com/)
-  Current    : build 088-20261223 — PADDLEPALS v3: the action label REACH becomes
-               EXPAND everywhere, and the art package arrives: chibi pals with big
-               shiny eyes and blush, the EXPAND comedy (X eyes, tongue out, a body
-               that blinks faster and faster while it refills), tinted textured
-               YOU / OPP name bars, a decorative HUD, a livelier pond, a two-frame
-               berry leaf, and a framed ending popup with YOU WIN! / YOU LOST!,
-               both portraits and the score during the five-second hold. The other
-               thirteen games stay byte-identical and every other pinned shell
-               region stays unchanged
+  Current    : build 089-20261223 — PADDLEPALS v4: difficulty modes (EASY, MEDIUM,
+               HARD, default MEDIUM), three selectable maps (POND, NIGHT, AUTUMN),
+               first to four points (600 max), a score breakdown in the ending
+               popup, and a hand-drawn pixel-art pass for the pals, berry and pond.
+               Left and right move in play; up and down choose the map on the
+               select screen. The thirteen other games stay byte-identical and
+               every other pinned shell region stays unchanged
   Names      : project and on-screen brand KANTMICROGAMES ·
                save keys and the console tag use the KANTMICROGAMES prefix
   Build log  : build 028-20261114, DeepSeek V4.1 Flash Free (OpenCode) — a short
@@ -2014,7 +2012,7 @@
       037-20261115), CHASEKILLKANT (content 041-20261118), HESHETHEYIT
       (content 043-20261121), SIMONENUTS (content 046-20261121),
       CUTWORMFUN (content 072-20261206) and PADDLEPALS (content
-      088-20261223). Do not restyle,
+      089-20261223). Do not restyle,
       rebalance or refactor them unless the owner unfreezes one in the prompt. (Build 010 changed only their unused `saveKey` label
       string when the storage prefix was renamed; art, tuning and
       behaviour are untouched. Build 016 left all six earlier games
@@ -2065,7 +2063,7 @@
 
 const APP = {
     name: "KANTMICROGAMES",
-    fileVersion: "088-20261223",       // build number of THIS one-file app
+    fileVersion: "089-20261223",       // build number of THIS one-file app
     savePrefix: "KANTMICROGAMES."      // best scores live at prefix + GAMEID + ".best"
 };
 
@@ -3144,7 +3142,7 @@ function paintPandaSnackPreview(ctx) {
    the module's own versionNumber, the build where its content last changed.
    Keep this table in step with plans/game-versions.txt; the check script,
    tests/check-project.py, compares them. */
-const GAME_REVISIONS = { PANDASNACK: { revision: 2, frozen: true }, BOOPEEK: { revision: 3, frozen: true }, DUCKLINE: { revision: 1, frozen: true }, SPROUTUP: { revision: 2, frozen: true }, SLIMEHOP: { revision: 1, frozen: true }, SNAILRACE: { revision: 1, frozen: true }, HUGPARADE: { revision: 3, frozen: true }, CATNAPCATCH: { revision: 2, frozen: true }, PENGUINSLIDE: { revision: 10, frozen: true }, CHASEKILLKANT: { revision: 5, frozen: true }, HESHETHEYIT: { revision: 5, frozen: true }, SIMONENUTS: { revision: 2, frozen: true }, CUTWORMFUN: { revision: 10, frozen: true }, PADDLEPALS: { revision: 3, frozen: true } };
+const GAME_REVISIONS = { PANDASNACK: { revision: 2, frozen: true }, BOOPEEK: { revision: 3, frozen: true }, DUCKLINE: { revision: 1, frozen: true }, SPROUTUP: { revision: 2, frozen: true }, SLIMEHOP: { revision: 1, frozen: true }, SNAILRACE: { revision: 1, frozen: true }, HUGPARADE: { revision: 3, frozen: true }, CATNAPCATCH: { revision: 2, frozen: true }, PENGUINSLIDE: { revision: 10, frozen: true }, CHASEKILLKANT: { revision: 5, frozen: true }, HESHETHEYIT: { revision: 5, frozen: true }, SIMONENUTS: { revision: 2, frozen: true }, CUTWORMFUN: { revision: 10, frozen: true }, PADDLEPALS: { revision: 4, frozen: true } };
 
 /* The identity line's sizes, named so the code below has no loose numbers.
    The height is only a fallback: the real height comes from the CSS. */
@@ -3640,12 +3638,12 @@ const SHELF_GUIDES = {
     "PADDLEPALS": {
         "name": "PADDLEPALS",
         "action": "EXPAND",
-        "controls": "A / D or arrows move · SPACE or tap to EXPAND · first to five points · ESC shelf",
+        "controls": "A / D or arrows move · SPACE or tap to EXPAND · first to four points · ESC shelf",
         "run": "about 35-80 seconds",
         "save": "none",
         "online": "no",
         "players": 1,
-        "short": "PADDLEPALS is a pond rally against a cheerful newt. Slide your frog along the bottom bank with A and D, the arrows or the direction pad, and block the red berry before it slips past you. SPACE, the action pad or a quick tap fires EXPAND: your frog widens for a moment to cover more water, then it rests and slowly refills, and every serve hands it back full. Where the berry lands aims your return, and each hit makes it a little faster. The first pal to five points keeps the pond, so watch the pips and guard your bank.",
+        "short": "PADDLEPALS is a pond rally against a cheerful newt. On the select screen, left and right choose your difficulty and up and down choose your pond. Slide your frog along the bottom bank with A and D, the arrows or the direction pad, and block the red berry before it slips past you. SPACE, the action pad or a quick tap fires EXPAND: your frog widens for a moment to cover more water, then it rests and refills, and every serve hands it back full. Where the berry lands aims your return, and each hit makes it a little faster. The first pal to four points keeps the pond, so watch the pips and guard your bank.",
         "full": null
     }
 };
@@ -23365,7 +23363,7 @@ syncSoundUI();
 })();
 
 /* ==================================================================
-   PART 5-N — PADDLEPALS module (content 088-20261223)
+   PART 5-N — PADDLEPALS module (content 089-20261223)
    PRIVATE to PADDLEPALS. Shared: the contract, the PART 1 pixel
    helpers, the one-pixel fonts, readBest / saveBest, playSoundCue with
    a registered cue name, motionIsReduced, holdEnding /
@@ -23376,7 +23374,7 @@ syncSoundUI();
    - PADDLEPALS is a cozy pond rally. YOU are the mint frog on the
      bottom bank; OPP is the peach newt on the top bank, and the newt
      is the pond's computer player. A red berry bounces between you:
-     block it before it slips past your bank. The first pal to five
+     block it before it slips past your bank. The first pal to four
      points wins the pond.
    - One verb, BLOCK. Slide along your bank with A / D, the left and
      right arrows or the on-screen D-pad; up and down do nothing.
@@ -23384,6 +23382,11 @@ syncSoundUI();
      frog from 36 to 64 px for two seconds so it can cover more water;
      afterwards it needs eight seconds to fill again, and every serve
      hands it back full. The newt never expands.
+   - Before each match a select screen chooses the CPU difficulty
+     (EASY, MEDIUM or HARD, default MEDIUM) and the map (POND, NIGHT or
+     AUTUMN, default POND): left and right change the difficulty, up and
+     down change the map, and the action button starts the countdown.
+     The maps are palette variants with identical physics.
    - The berry leaves a paddle at an angle set by where it landed:
      hit with the edge to send it wide, hit with the middle to send it
      straight. Every paddle hit speeds the berry up by six percent, up
@@ -23392,7 +23395,7 @@ syncSoundUI();
      tick on each. The berry then serves toward whoever conceded the
      last point; the first serve comes to you.
    - A point is worth 100 and winning the match adds 200, so a clean
-     five-nil match scores 700. The best score is solo only and is
+     four-nil match scores 600. The best score is solo only and is
      saved through the shell when the match ends.
    - At five points the module hands the shell the five-second ending
      hold and paints a framed popup: the winner hopping with joy, the
@@ -23402,8 +23405,10 @@ syncSoundUI();
      starts a fresh match. R and RESTART return to this how-to card;
      ESC leaves to the shelf after the one-second grace.
    - The stage is the native 200 x 200 grid. Every sprite, map, icon
-     and glyph is drawn one stage pixel at a time. Body text uses
-     paintPixelTextOnePixel and titles use paintPixelTitleOnePixel.
+     and glyph is drawn one stage pixel at a time. The pals' bodies are
+     hand-drawn pixel maps, and the frog also has an EXPAND-wide map.
+     Body text uses paintPixelTextOnePixel and titles use
+     paintPixelTitleOnePixel.
    - Sound asks the registered shell cues by name: TICK on a countdown
      beat, POP on a serve, BOOP on a paddle hit, BLIP on a wall bounce,
      CHIRP on a point and FANFARE when you win the match.
@@ -23414,15 +23419,15 @@ syncSoundUI();
 
     const SETTINGS = {
         gameName: "PADDLEPALS",
-        versionNumber: "088-20261223",
+        versionNumber: "089-20261223",
         stageSizePixels: 200,                   // the shared square stage, native art
         saveKey: "KANTMICROGAMES.PADDLEPALS.best", // label only; the shell builds the real key
 
         /* ----- the match rules ----- */
-        pointsToWin: 5,                        // the first pal to this many points wins
+        pointsToWin: 4,                        // the first pal to this many points wins
         pointScorePoints: 100,                 // points for one berry past the other pal
         matchWinBonusPoints: 200,              // points added only when you win the match
-        scoreCeilingPoints: 700,               // a clean five-nil win is exactly this
+        scoreCeilingPoints: 600,               // a clean four-nil win is exactly this
         pointPauseSeconds: 0.8,                // quiet beat after a point before the countdown
         endingHoldSeconds: 5,                  // passed to the shell's ending hold
 
@@ -23466,10 +23471,20 @@ syncSoundUI();
         trailAlpha: 0.4,                       // how faint the berry's trail is
         berryLeafFrameSeconds: 0.6,            // the berry leaf's gentle tilt pace
 
-        /* ----- the newt (the pond's computer, level PAL) ----- */
-        cpuReactionSeconds: 0.16,              // the newt re-eyes the berry this often
-        cpuAimErrorPixels: 14,                 // its aim drifts this far all match
-        cpuSpeedPixelsPerSecond: 115,          // the newt's slide speed
+        /* ----- select screen: difficulty profiles and maps ----- */
+        defaultDifficulty: "medium",           // the select screen starts on MEDIUM
+        defaultMap: "pond",                    // the select screen starts on POND
+        difficulties: ["easy", "medium", "hard"], // left/right cycles these CPU profiles
+        maps: ["pond", "night", "autumn"],     // up/down cycles these map variants
+        cpuEasyReactionSeconds: 0.25,          // EASY: the newt re-eyes the berry slowly
+        cpuEasyAimErrorPixels: 24,             // EASY: its aim drifts this far all match
+        cpuEasySpeedPixelsPerSecond: 100,      // EASY: its slide speed
+        cpuMediumReactionSeconds: 0.16,        // MEDIUM: the current PAL profile
+        cpuMediumAimErrorPixels: 14,           // MEDIUM: its aim drifts this far
+        cpuMediumSpeedPixelsPerSecond: 115,    // MEDIUM: its slide speed
+        cpuHardReactionSeconds: 0.09,          // HARD: the newt reacts quickly
+        cpuHardAimErrorPixels: 6,              // HARD: its aim drifts this far
+        cpuHardSpeedPixelsPerSecond: 130,      // HARD: its slide speed
         cpuReturnCentreX: 100,                 // where it waits while the berry comes to you
 
         /* ----- countdown ----- */
@@ -23574,11 +23589,21 @@ syncSoundUI();
         resultsScoreOffsetY: 22,               // result rows below the card title
         resultsBestOffsetY: 36,
         resultsNewBestOffsetY: 50,
+        /* ----- select screen layout (difficulty and map choice) ----- */
+        selectTitleY: 36,                      // the game name row on the select card
+        selectDifficultyLabelY: 62,            // the DIFFICULTY label row
+        selectDifficultyValueY: 76,            // the EASY / MEDIUM / HARD value row
+        selectMapLabelY: 98,                   // the MAP label row
+        selectMapValueY: 112,                  // the POND / NIGHT / AUTUMN value row
+        selectHintLevelY: 130,                 // the LEFT RIGHT LEVEL hint row
+        selectHintMapY: 140,                   // the UP DOWN MAP hint row
+        selectPromptY: 154,                    // the blinking TAP TO START row
+
         /* ----- ending popup layout (painted during the hold) ----- */
         endingWindowLeftX: 14,                 // the popup frame's left edge
         endingWindowTopY: 24,                  // the popup frame's top edge
         endingWindowWidth: 172,                // the popup frame's width
-        endingWindowHeight: 138,               // the popup frame's height
+        endingWindowHeight: 150,               // the popup frame's height
         endingTitleOffsetY: 10,                // the YOU WIN! / YOU LOST! row
         endingPortraitOffsetY: 52,             // the two portrait centre row
         endingPortraitOffsetX: 42,             // portrait centres left/right of centre
@@ -23586,7 +23611,8 @@ syncSoundUI();
         endingPortraitHeightPixels: 20,        // a chibi portrait body height
         endingScoreOffsetY: 92,                // the points row (you - opp)
         endingScoreLineOffsetY: 106,           // the SCORE row
-        endingBestOffsetY: 120,                // the NEW BEST! row when it applies
+        endingBreakdownOffsetY: 120,           // the POINTS + BONUS breakdown row
+        endingBestOffsetY: 134,                // the NEW BEST! row when it applies
         endingTearPeriodSeconds: 0.9,          // the loser's crying tear drip pace
         endingTearDropPixels: 4,               // how far the loser's tear drips down
 
@@ -23635,13 +23661,107 @@ syncSoundUI();
             reed: "#5B8A42",       // the walls, lily pads and reeds
             blush: "#F2A0A0",      // cheek blush on both pals
             tongue: "#EF7E87",     // the EXPAND comedy tongue
-            gold: "#F2C14E"        // the winner title, pip sparkle and frame dots
+            gold: "#F2C14E",       // the winner title, pip sparkle and frame dots
+        },
+
+        /* ----- the NIGHT map palette (a moonlit variant of the pond) ----- */
+        nightPalette: {
+            ink: "#2B2440",        // dark purple outlines and pupils
+            sand: "#B9A97C",       // the banks in moonlight
+            cream: "#F5EFD8",      // moon-cream strips, eyes and bright text
+            pondDeep: "#274B63",   // the deep night water
+            pondMid: "#3E7288",    // the night shimmer bands
+            mint: "#8FD9A8",       // the frog stays mint
+            mintShade: "#5FAE7C",
+            peach: "#F2B48C",      // the newt stays peach
+            peachShade: "#C98A64",
+            berryRed: "#D95040",   // the berry keeps its red
+            berryLight: "#F08070",
+            reed: "#3F6B4A",       // darker night reeds
+            blush: "#F2A0A0",
+            tongue: "#EF7E87",
+            gold: "#F2C14E"        // the moon-gold accents
+        },
+
+        /* ----- the AUTUMN map palette (a warm variant of the pond) ----- */
+        autumnPalette: {
+            ink: "#3B2F27",        // the usual warm ink
+            sand: "#E8C88A",       // warmer autumn sand
+            cream: "#FFF3E2",
+            pondDeep: "#3F7A5F",   // the greenish autumn water
+            pondMid: "#6FA88A",    // the autumn shimmer bands
+            mint: "#8FD9A8",
+            mintShade: "#5FAE7C",
+            peach: "#F2B48C",
+            peachShade: "#C98A64",
+            berryRed: "#D95040",
+            berryLight: "#F08070",
+            reed: "#B5762A",       // golden autumn reeds
+            blush: "#F2A0A0",
+            tongue: "#EF7E87",
+            gold: "#F2C14E"        // the harvest-gold accents
         }
     };
 
-    const PALETTE = SETTINGS.palette;
+    // The active map palette: POND at first; applyMapPalette switches it when
+    // the player picks NIGHT or AUTUMN on the select screen.
+    let PALETTE = SETTINGS.palette;
 
     /* ---------- PADDLEPALS sprite maps (all prefixed, all local) ---------- */
+
+    // The frog's hand-drawn body: an ink outline, mint skin, a cream belly and
+    // a shaded bottom edge. The eyes and mouth are mood overlays painted later.
+    const FROG_MAP = [
+        "..IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII..",
+        ".IMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMI.",
+        "IMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMI",
+        "IMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMI",
+        "IMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMI",
+        "IMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMI",
+        "IMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMI",
+        "IMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMI",
+        "IMMMMMMMMMCCCCCCCCCCCCCCCCMMMMMMMMMI",
+        "ISSSSSSSSSCCCCCCCCCCCCCCCCSSSSSSSSSI",
+        ".ISSSSSSSSCCCCCCCCCCCCCCCCSSSSSSSSSI",
+        "..IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII."
+    ];
+    // The same frog stretched wide for EXPAND: the middle columns are widened,
+    // so the outline and belly stay crisp at 64 px.
+    const FROG_EXPAND_MAP = [
+        "..IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII..",
+        ".IMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMI.",
+        "IMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMI",
+        "IMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMI",
+        "IMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMI",
+        "IMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMI",
+        "IMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMI",
+        "IMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMI",
+        "IMMMMMMMMMCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCMMMMMMMMMI",
+        "ISSSSSSSSSCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCSSSSSSSSSI",
+        ".ISSSSSSSSCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCSSSSSSSSSI",
+        "..IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII."
+    ];
+    // The newt's hand-drawn body: peach skin with shaded back spots and a belly.
+    const NEWT_MAP = [
+        "..IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII..",
+        ".IPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPI.",
+        "IPPPPPSSSSPPPPPPPPPPPPPPPPSSSSPPPPPI",
+        "IPPPPPSSSSPPPPPPPPPPPPPPPPSSSSPPPPPI",
+        "IPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPI",
+        "IPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPI",
+        "IPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPI",
+        "IPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPI",
+        "IPPPPPPPPPCCCCCCCCCCCCCCCCPPPPPPPPPI",
+        "ISSSSSSSSSCCCCCCCCCCCCCCCCSSSSSSSSSI",
+        ".ISSSSSSSSCCCCCCCCCCCCCCCCSSSSSSSSSI",
+        "..IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII."
+    ];
+    // The body colour maps follow the active map palette through
+    // applyMapPalette, so the pals keep their colours on every map.
+    const FROG_BODY_COLORS = { M: PALETTE.mint, S: PALETTE.mintShade,
+        C: PALETTE.cream, I: PALETTE.ink };
+    const NEWT_BODY_COLORS = { P: PALETTE.peach, S: PALETTE.peachShade,
+        C: PALETTE.cream, I: PALETTE.ink };
 
     // The berry: a red disc with a cream shine and a little leaf.
     const BERRY_MAP = [
@@ -23740,6 +23860,7 @@ syncSoundUI();
 
     const STATE = {
         CARD: "card",           // the how-to card
+        SELECT: "select",       // difficulty and map choice before the countdown
         COUNTDOWN: "countdown", // three beats before a serve
         PLAY: "play",           // the rally itself
         POINT: "point",         // the short pause after a point
@@ -23768,6 +23889,13 @@ syncSoundUI();
     let reachPhase = "ready";           // ready | expanded | recharging
     let reachTimer = 0;                 // seconds left expanded or until ready
 
+    let difficulty = SETTINGS.defaultDifficulty; // the selected CPU profile
+    let currentMap = SETTINGS.defaultMap;        // the selected map variant
+    // The active CPU limits come from the chosen difficulty profile.
+    let cpuReactionLimitSeconds = SETTINGS.cpuMediumReactionSeconds;
+    let cpuAimErrorLimitPixels = SETTINGS.cpuMediumAimErrorPixels;
+    let cpuSpeedLimitPixelsPerSecond = SETTINGS.cpuMediumSpeedPixelsPerSecond;
+
     let berryX = SETTINGS.stageCentreX; // the berry's centre
     let berryY = SETTINGS.stageCentreY;
     let berryVX = 0;                    // berry velocity, pixels per second
@@ -23788,7 +23916,7 @@ syncSoundUI();
 
     let rippleList = [];                // live ripple rings
 
-    let messageText = "block the berry — first to five wins the pond";
+    let messageText = "block the berry — first to four wins the pond";
     let scoreShown = null;              // last score written to the chrome chip
     let bestShown = null;               // last best written to the chrome chip
     let messageShown = null;            // last message written to the chrome line
@@ -23852,9 +23980,10 @@ syncSoundUI();
         clearFaces();
         resetReach();
         restBerry();
+        selectCpuProfile();
         cpuReactionTimer = 0;
         cpuTargetX = SETTINGS.stageCentreX;
-        cpuAimOffset = (Math.random() * 2 - 1) * SETTINGS.cpuAimErrorPixels;
+        cpuAimOffset = (Math.random() * 2 - 1) * cpuAimErrorLimitPixels;
         beginCountdown();
     }
 
@@ -23874,8 +24003,92 @@ syncSoundUI();
         syncChrome(true);
     }
 
+    /* ---------- PADDLEPALS select screen (private) ---------- */
+
+    // Open the select screen: choose the CPU difficulty and the map first.
+    function openSelect() {
+        state = STATE.SELECT;
+        stateTime = 0;
+        clearHeldDirections();
+        setMessage("choose difficulty and map");
+        syncChrome(true);
+    }
+
+    // Left or right on the select screen cycles the CPU difficulty.
+    function cycleDifficulty(direction) {
+        const choices = SETTINGS.difficulties;
+        const current = choices.indexOf(difficulty);
+        const next = (current + direction + choices.length) % choices.length;
+        difficulty = choices[next];
+        selectCpuProfile();
+        setMessage("difficulty: " + difficulty.toUpperCase());
+        syncChrome(true);
+    }
+
+    // Up or down on the select screen cycles the map and its palette.
+    function cycleMap(direction) {
+        const choices = SETTINGS.maps;
+        const current = choices.indexOf(currentMap);
+        const next = (current + direction + choices.length) % choices.length;
+        currentMap = choices[next];
+        applyMapPalette();
+        setMessage("map: " + currentMap.toUpperCase());
+        syncChrome(true);
+    }
+
+    // Switch the active palette and every sprite colour map to the chosen map.
+    function applyMapPalette() {
+        if (currentMap === "night") {
+            PALETTE = SETTINGS.nightPalette;
+        } else if (currentMap === "autumn") {
+            PALETTE = SETTINGS.autumnPalette;
+        } else {
+            PALETTE = SETTINGS.palette;
+        }
+        BERRY_COLORS.R = PALETTE.berryRed;
+        BERRY_COLORS.H = PALETTE.berryLight;
+        BERRY_COLORS.L = PALETTE.reed;
+        BERRY_COLORS.W = PALETTE.cream;
+        LILY_PAD_COLORS.G = PALETTE.reed;
+        LILY_FLOWER_COLORS.B = PALETTE.blush;
+        LILY_FLOWER_COLORS.W = PALETTE.cream;
+        DRAGONFLY_COLORS.I = PALETTE.ink;
+        DRAGONFLY_COLORS.W = PALETTE.cream;
+        CATTAIL_COLORS.I = PALETTE.ink;
+        CATTAIL_COLORS.L = PALETTE.reed;
+        EXPAND_ICON_READY_COLORS.G = PALETTE.gold;
+        EXPAND_ICON_WAIT_COLORS.G = PALETTE.pondMid;
+        FROG_BODY_COLORS.M = PALETTE.mint;
+        FROG_BODY_COLORS.S = PALETTE.mintShade;
+        FROG_BODY_COLORS.C = PALETTE.cream;
+        FROG_BODY_COLORS.I = PALETTE.ink;
+        NEWT_BODY_COLORS.P = PALETTE.peach;
+        NEWT_BODY_COLORS.S = PALETTE.peachShade;
+        NEWT_BODY_COLORS.C = PALETTE.cream;
+        NEWT_BODY_COLORS.I = PALETTE.ink;
+    }
+
+    // Copy the chosen difficulty's CPU profile into the active limits.
+    function selectCpuProfile() {
+        if (difficulty === "easy") {
+            cpuReactionLimitSeconds = SETTINGS.cpuEasyReactionSeconds;
+            cpuAimErrorLimitPixels = SETTINGS.cpuEasyAimErrorPixels;
+            cpuSpeedLimitPixelsPerSecond = SETTINGS.cpuEasySpeedPixelsPerSecond;
+        } else if (difficulty === "hard") {
+            cpuReactionLimitSeconds = SETTINGS.cpuHardReactionSeconds;
+            cpuAimErrorLimitPixels = SETTINGS.cpuHardAimErrorPixels;
+            cpuSpeedLimitPixelsPerSecond = SETTINGS.cpuHardSpeedPixelsPerSecond;
+        } else {
+            cpuReactionLimitSeconds = SETTINGS.cpuMediumReactionSeconds;
+            cpuAimErrorLimitPixels = SETTINGS.cpuMediumAimErrorPixels;
+            cpuSpeedLimitPixelsPerSecond = SETTINGS.cpuMediumSpeedPixelsPerSecond;
+        }
+    }
+
     // Start the three-beat countdown that announces every serve.
     function beginCountdown() {
+        selectCpuProfile();
+        applyMapPalette();
         countdownBeatsLeft = SETTINGS.countdownBeats;
         countdownTimer = SETTINGS.countdownBeatSeconds;
         berryLive = false;
@@ -24013,7 +24226,7 @@ syncSoundUI();
     function stepOppPaddle(dt) {
         cpuReactionTimer -= dt;
         if (cpuReactionTimer <= 0) {
-            cpuReactionTimer = SETTINGS.cpuReactionSeconds;
+            cpuReactionTimer = cpuReactionLimitSeconds;
             if (berryLive && berryVY < 0) {
                 cpuTargetX = berryX + cpuAimOffset;
             } else {
@@ -24022,7 +24235,7 @@ syncSoundUI();
         }
         const gap = cpuTargetX - oppX;
         if (Math.abs(gap) > 1) {
-            const step = Math.sign(gap) * SETTINGS.cpuSpeedPixelsPerSecond * dt;
+            const step = Math.sign(gap) * cpuSpeedLimitPixelsPerSecond * dt;
             oppX += Math.abs(step) > Math.abs(gap) ? gap : step;
         }
         clampPaddleCentres();
@@ -24194,7 +24407,8 @@ syncSoundUI();
         playTime += dt;
         stepFaces(dt);
         stepEffects(dt);
-        if (state === STATE.CARD || state === STATE.ENDING || state === STATE.RESULTS) {
+        if (state === STATE.CARD || state === STATE.SELECT
+                || state === STATE.ENDING || state === STATE.RESULTS) {
             return;
         }
         if (state === STATE.COUNTDOWN) {
@@ -24438,27 +24652,49 @@ syncSoundUI();
         canvasContext.globalAlpha = 1;
     }
 
-    // Paint one pal: a chubby body, big shiny eyes, blush and a mood mouth.
-    // During EXPAND the frog stretches wide with X eyes and its tongue out;
-    // while EXPAND refills, its body blinks faster and faster.
+    // Paint a pal body map at scale 1; during a hit squash the map is scaled
+    // row by row and column by column so the pixel art stays crisp.
+    function paintPalBody(canvasContext, bodyMap, bodyColors, leftX, topY,
+            destWidth, destHeight) {
+        const mapHeight = bodyMap.length;
+        const mapWidth = bodyMap[0].length;
+        if (destWidth === mapWidth && destHeight === mapHeight) {
+            paintPixels(canvasContext, bodyMap, bodyColors, leftX, topY);
+            return;
+        }
+        for (let destY = 0; destY < destHeight; destY++) {
+            const sourceY = Math.floor(destY * mapHeight / destHeight);
+            for (let destX = 0; destX < destWidth; destX++) {
+                const sourceX = Math.floor(destX * mapWidth / destWidth);
+                const pixel = bodyMap[sourceY][sourceX];
+                if (pixel === ".") {
+                    continue;
+                }
+                canvasContext.fillStyle = bodyColors[pixel];
+                canvasContext.fillRect(leftX + destX, topY + destY, 1, 1);
+            }
+        }
+    }
+
+    // Paint one pal: a hand-drawn body map, big shiny eyes, blush and a mood
+    // mouth. During EXPAND the frog stretches wide with X eyes and its tongue
+    // out; while EXPAND refills, its body blinks faster and faster.
     function paintPal(canvasContext, side) {
         const isTop = side === OPP;
         const mood = palMood[side].name;
         const expanding = !isTop && reachPhase === "expanded";
         const centreY = isTop ? SETTINGS.paddleTopCentreY : SETTINGS.paddleBottomCentreY;
         const centreX = isTop ? oppX : youX;
-        const halfWidth = paddleHalfWidthPixels(isTop);
-        const bodyColour = isTop ? PALETTE.peach : PALETTE.mint;
-        const shadeColour = isTop ? PALETTE.peachShade : PALETTE.mintShade;
         const bob = faceBobPixels(side);
         const squash = faceSquashHeightOffset(side);
         const bodyTop = Math.round(centreY) - SETTINGS.paddleHeightPixels / 2 + bob + squash;
         const bodyHeight = SETTINGS.paddleHeightPixels - squash * 2;
-        const bodyWidth = Math.round(halfWidth * 2) + faceSquashWidthOffset(side);
+        const bodyMap = isTop ? NEWT_MAP : (expanding ? FROG_EXPAND_MAP : FROG_MAP);
+        const bodyColors = isTop ? NEWT_BODY_COLORS : FROG_BODY_COLORS;
+        const bodyWidth = bodyMap[0].length + faceSquashWidthOffset(side);
         const bodyLeft = Math.round(centreX - bodyWidth / 2) + faceLeanPixels(centreX);
-        paintRoundBlob(canvasContext, bodyLeft, bodyTop, bodyWidth, bodyHeight, bodyColour);
-        canvasContext.fillStyle = shadeColour;
-        canvasContext.fillRect(bodyLeft + 1, bodyTop + bodyHeight - 3, bodyWidth - 2, 2);
+        paintPalBody(canvasContext, bodyMap, bodyColors, bodyLeft, bodyTop,
+            bodyWidth, bodyHeight);
         const eyeY = isTop ? bodyTop + 3 : bodyTop - 3;
         const eyeOneX = Math.round(centreX) - SETTINGS.eyeInsetPixels;
         const eyeTwoX = Math.round(centreX) + SETTINGS.eyeInsetPixels
@@ -24487,7 +24723,7 @@ syncSoundUI();
             } else {
                 // The frog's eyes bulge above its body on little stalks.
                 paintRoundBlob(canvasContext, eyeX, eyeY, SETTINGS.eyeSizePixels,
-                    SETTINGS.eyeSizePixels, bodyColour);
+                    SETTINGS.eyeSizePixels, PALETTE.mint);
                 if (expanding) {
                     // X eyes, but still very much alive: the EXPAND comedy.
                     paintCrossEye(canvasContext, eyeX + 1, eyeY + 1,
@@ -24681,7 +24917,7 @@ syncSoundUI();
         const textCentreX = SETTINGS.cardLeftX + SETTINGS.cardWidth / 2;
         paintPixelTitleOnePixel(canvasContext, SETTINGS.gameName, textCentreX,
             SETTINGS.cardTitleY, PALETTE.ink, null);
-        const cardLines = ["BLOCK THE BERRY", "FIRST TO 5 WINS", "SPACE OR TAP TO EXPAND"];
+        const cardLines = ["BLOCK THE BERRY", "FIRST TO 4 WINS", "SPACE OR TAP TO EXPAND"];
         for (let lineIndex = 0; lineIndex < cardLines.length; lineIndex++) {
             const lineY = SETTINGS.cardFirstLineY + lineIndex * SETTINGS.cardLineSpaceY;
             paintPixelTextOnePixel(canvasContext, cardLines[lineIndex], textCentreX,
@@ -24693,6 +24929,46 @@ syncSoundUI();
             paintPixelTextOnePixel(canvasContext, "TAP TO START", textCentreX,
                 SETTINGS.cardFirstLineY + SETTINGS.cardLineSpaceY * 3, PALETTE.berryRed,
                 null);
+        }
+    }
+
+    // Paint the select screen: the pond dimmed behind a card with the chosen
+    // difficulty and map, and the arrow hints for changing them.
+    function paintSelectScreen(canvasContext) {
+        paintPond(canvasContext);
+        paintWalls(canvasContext);
+        paintSceneLife(canvasContext);
+        canvasContext.globalAlpha = SETTINGS.cardScrimAlpha;
+        canvasContext.fillStyle = PALETTE.ink;
+        canvasContext.fillRect(0, 0, SETTINGS.stageSizePixels, SETTINGS.stageSizePixels);
+        canvasContext.globalAlpha = 1;
+        canvasContext.fillStyle = PALETTE.ink;
+        canvasContext.fillRect(SETTINGS.cardLeftX - 2, SETTINGS.cardTopY - 2,
+            SETTINGS.cardWidth + 4, SETTINGS.cardHeight + 4);
+        paintRoundBlob(canvasContext, SETTINGS.cardLeftX, SETTINGS.cardTopY,
+            SETTINGS.cardWidth, SETTINGS.cardHeight, PALETTE.cream);
+        paintRoundBlob(canvasContext, SETTINGS.cardLeftX + 2, SETTINGS.cardTopY + 2,
+            SETTINGS.cardWidth - 4, SETTINGS.cardHeight - 4, PALETTE.sand);
+        const textCentreX = SETTINGS.cardLeftX + SETTINGS.cardWidth / 2;
+        paintPixelTitleOnePixel(canvasContext, SETTINGS.gameName, textCentreX,
+            SETTINGS.selectTitleY, PALETTE.ink, null);
+        paintPixelTextOnePixel(canvasContext, "DIFFICULTY", textCentreX,
+            SETTINGS.selectDifficultyLabelY, PALETTE.ink, null);
+        paintPixelTitleOnePixel(canvasContext, difficulty.toUpperCase(), textCentreX,
+            SETTINGS.selectDifficultyValueY, PALETTE.berryRed, PALETTE.ink);
+        paintPixelTextOnePixel(canvasContext, "MAP", textCentreX,
+            SETTINGS.selectMapLabelY, PALETTE.ink, null);
+        paintPixelTitleOnePixel(canvasContext, currentMap.toUpperCase(), textCentreX,
+            SETTINGS.selectMapValueY, PALETTE.pondDeep, PALETTE.ink);
+        paintPixelTextOnePixel(canvasContext, "LEFT RIGHT LEVEL", textCentreX,
+            SETTINGS.selectHintLevelY, PALETTE.ink, null);
+        paintPixelTextOnePixel(canvasContext, "UP DOWN MAP", textCentreX,
+            SETTINGS.selectHintMapY, PALETTE.ink, null);
+        const promptVisible = (stateTime % SETTINGS.promptBlinkSeconds)
+            < SETTINGS.promptBlinkSeconds / 2;
+        if (promptVisible) {
+            paintPixelTextOnePixel(canvasContext, "TAP TO START", textCentreX,
+                SETTINGS.selectPromptY, PALETTE.berryRed, null);
         }
     }
 
@@ -24726,19 +25002,18 @@ syncSoundUI();
     function paintEndingPortrait(canvasContext, side, centreX, centreY) {
         const isTop = side === OPP;
         const mood = palMood[side].name;
-        const bodyColour = isTop ? PALETTE.peach : PALETTE.mint;
-        const shadeColour = isTop ? PALETTE.peachShade : PALETTE.mintShade;
         const jumping = mood === "happy";
         const bob = jumping ? faceBobPixels(side)
             : -Math.round((SETTINGS.waveMidpoint + SETTINGS.waveMidpoint * Math.sin(playTime
                 * SETTINGS.bobSpeedRadiansPerSecond)) * SETTINGS.bobAmplitudePixels);
+        const bodyMap = isTop ? NEWT_MAP : FROG_MAP;
+        const bodyColors = isTop ? NEWT_BODY_COLORS : FROG_BODY_COLORS;
         const bodyWidth = SETTINGS.endingPortraitWidthPixels;
         const bodyHeight = SETTINGS.endingPortraitHeightPixels;
         const bodyLeft = Math.round(centreX - bodyWidth / 2);
         const bodyTop = Math.round(centreY - bodyHeight / 2) + bob;
-        paintRoundBlob(canvasContext, bodyLeft, bodyTop, bodyWidth, bodyHeight, bodyColour);
-        canvasContext.fillStyle = shadeColour;
-        canvasContext.fillRect(bodyLeft + 1, bodyTop + bodyHeight - 3, bodyWidth - 2, 2);
+        paintPalBody(canvasContext, bodyMap, bodyColors, bodyLeft, bodyTop,
+            bodyWidth, bodyHeight);
         // Big eyes: the frog's bulge above the body, the newt's flat on it.
         const eyeY = isTop ? bodyTop + 3 : bodyTop - SETTINGS.eyeSizePixels + 2;
         const eyeOneX = Math.round(centreX) - SETTINGS.eyeInsetPixels;
@@ -24752,7 +25027,7 @@ syncSoundUI();
                     SETTINGS.eyeSizePixels - 2);
             } else {
                 paintRoundBlob(canvasContext, eyeX, eyeY, SETTINGS.eyeSizePixels,
-                    SETTINGS.eyeSizePixels, bodyColour);
+                    SETTINGS.eyeSizePixels, PALETTE.mint);
             }
             // Winners look up at the pond; losers look down at their tears.
             const pupilY = eyeY + (jumping ? 1 : 3);
@@ -24843,6 +25118,13 @@ syncSoundUI();
             windowTop + SETTINGS.endingScoreOffsetY, PALETTE.ink, null);
         paintPixelTextOnePixel(canvasContext, "SCORE " + score, centreX,
             windowTop + SETTINGS.endingScoreLineOffsetY, PALETTE.ink, null);
+        // The score breakdown stays on screen with the art for the whole hold.
+        const breakdownText = youWon
+            ? "POINTS " + (youPoints * SETTINGS.pointScorePoints) + " + "
+                + SETTINGS.matchWinBonusPoints + " BONUS"
+            : "POINTS " + (youPoints * SETTINGS.pointScorePoints);
+        paintPixelTextOnePixel(canvasContext, breakdownText, centreX,
+            windowTop + SETTINGS.endingBreakdownOffsetY, PALETTE.ink, null);
         if (newBestSaved) {
             paintPixelTextOnePixel(canvasContext, "NEW BEST!", centreX,
                 windowTop + SETTINGS.endingBestOffsetY, PALETTE.berryRed, null);
@@ -24891,6 +25173,8 @@ syncSoundUI();
     function paint(canvasContext) {
         if (state === STATE.CARD) {
             paintHowToCard(canvasContext);
+        } else if (state === STATE.SELECT) {
+            paintSelectScreen(canvasContext);
         } else if (state === STATE.COUNTDOWN) {
             paintCountdown(canvasContext);
         } else if (state === STATE.ENDING) {
@@ -24993,7 +25277,7 @@ syncSoundUI();
     function start() {
         best = readBest(SETTINGS.gameName);
         motionReduced = motionIsReduced();
-        messageText = "block the berry — first to five wins the pond";
+        messageText = "block the berry — first to four wins the pond";
         resetToCard();
     }
 
@@ -25002,33 +25286,56 @@ syncSoundUI();
         clearHeldDirections();
     }
 
-    // R returns a playing or ended match to the how-to card; on the card it starts.
+    // R returns a playing or ended match to the how-to card; on the card it
+    // opens the select screen.
     function restart() {
         clearHeldDirections();
         if (state === STATE.CARD) {
             if (stateTime > SETTINGS.cardGuardSeconds) {
-                resetMatch();
+                openSelect();
             }
             return;
         }
         resetToCard();
     }
 
-    // A direction key or pad edge: track it, and let a press start the card.
+    // A direction key or pad edge: track it; on SELECT left/right picks the
+    // difficulty and up/down picks the map; on the card a press opens SELECT.
     function onDir(directionName, isPressed) {
         if (!(directionName in heldDirections)) {
             return;
         }
         heldDirections[directionName] = isPressed;
-        if (isPressed && state === STATE.CARD
-                && stateTime > SETTINGS.cardGuardSeconds) {
-            resetMatch();
+        if (!isPressed || stateTime <= SETTINGS.cardGuardSeconds) {
+            return;
+        }
+        if (state === STATE.SELECT) {
+            if (directionName === "left") {
+                cycleDifficulty(-1);
+            } else if (directionName === "right") {
+                cycleDifficulty(1);
+            } else if (directionName === "up") {
+                cycleMap(1);
+            } else if (directionName === "down") {
+                cycleMap(-1);
+            }
+            return;
+        }
+        if (state === STATE.CARD) {
+            openSelect();
         }
     }
 
-    // The action pad: EXPAND during play, start from the card or the results.
+    // The action pad: open SELECT from the card, start from SELECT, EXPAND
+    // during play, and replay from the results.
     function onAction() {
         if (state === STATE.CARD) {
+            if (stateTime > SETTINGS.cardGuardSeconds) {
+                openSelect();
+            }
+            return;
+        }
+        if (state === STATE.SELECT) {
             if (stateTime > SETTINGS.cardGuardSeconds) {
                 resetMatch();
             }
@@ -25050,9 +25357,16 @@ syncSoundUI();
         onAction();
     }
 
-    // Any other key: start from the card, replay from the results.
+    // Any other key: open SELECT from the card, start from SELECT, replay from
+    // the results.
     function onAnyKey() {
         if (state === STATE.CARD) {
+            if (stateTime > SETTINGS.cardGuardSeconds) {
+                openSelect();
+            }
+            return;
+        }
+        if (state === STATE.SELECT) {
             if (stateTime > SETTINGS.cardGuardSeconds) {
                 resetMatch();
             }
@@ -25095,9 +25409,9 @@ syncSoundUI();
         versionNumber: SETTINGS.versionNumber,
         name: "Paddle Pals",
         tagline: "block the berry, win the pond!",
-        concept: "A mint frog and a peach newt rally a red berry across a cozy pond: slide along your bank, EXPAND to widen your body, and the first pal to five points keeps the pond.",
+        concept: "A mint frog and a peach newt rally a red berry across a cozy pond: choose your difficulty and map, slide along your bank, EXPAND to widen your body, and the first pal to four points keeps the pond.",
         actionLabel: "EXPAND",
-        hint: "A / D or arrows move · SPACE or tap to EXPAND · first to five points · ESC shelf",
+        hint: "A / D or arrows move · SPACE or tap to EXPAND · first to four points · ESC shelf",
         previewPaint: paintPreview,
         start, stop, restart, update, paint, onDir, onAction, onStageTap, onAnyKey
     });
