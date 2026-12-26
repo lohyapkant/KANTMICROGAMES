@@ -6,12 +6,12 @@
   Repository : https://github.com/lohyapkant/KANTMICROGAMES
   Play online: https://kantmicrogames.lohyapkant.workers.dev/
   Hosting    : Cloudflare Workers (https://workers.cloudflare.com/)
-  Current    : build 091-20261225 — PADDLEPALS v6: richer default animation,
-               real animated map decor, framed EXPAND meters and four cherry
-               score tokens per side, shared EXPAND glow, active CPU EXPAND,
-               and one persistent ending scene with a replay prompt. The
-               thirteen other games stay byte-identical and every other pinned
-               shell region stays unchanged
+  Current    : build 092-20261226 — short/long length rules only: the
+               default class is renamed short, capped at 300 s of active
+               play (long stays 15 min), all limits count active play
+               only (cards, pauses and ending hold excluded) and a save
+               is mandatory above 5 min of active play; no game module,
+               shell pin or guide changed.
   Names      : project and on-screen brand KANTMICROGAMES ·
                save keys and the console tag use the KANTMICROGAMES prefix
   Build log  : build 028-20261114, DeepSeek V4.1 Flash Free (OpenCode) — a short
@@ -2062,7 +2062,7 @@
 
 const APP = {
     name: "KANTMICROGAMES",
-    fileVersion: "091-20261225",       // build number of THIS one-file app
+    fileVersion: "092-20261226",       // build number of THIS one-file app
     savePrefix: "KANTMICROGAMES."      // best scores live at prefix + GAMEID + ".best"
 };
 
