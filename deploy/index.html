@@ -6,12 +6,14 @@
   Repository : https://github.com/lohyapkant/KANTMICROGAMES
   Play online: https://kantmicrogames.lohyapkant.workers.dev/
   Hosting    : Cloudflare Workers (https://workers.cloudflare.com/)
-  Current    : build 092-20261226 — short/long length rules only: the
-               default class is renamed short, capped at 300 s of active
-               play (long stays 15 min), all limits count active play
-               only (cards, pauses and ending hold excluded) and a save
-               is mandatory above 5 min of active play; no game module,
-               shell pin or guide changed.
+  Current    : build 093-20261228 — achievements registry engine, shell
+               only: the old first-generation shelf badge subsystem is
+               replaced by the pinned achievements-engine (v1 store,
+               checksum, recovery, reset and event helper), the catalog
+               of eight fresh core achievements plus fourteen empty game
+               slots, fresh icons, the grouped achievements dialog,
+               queued notes and plain recovery notices; all fourteen game
+               modules are byte-identical and no game plug-in ships.
   Names      : project and on-screen brand KANTMICROGAMES ·
                save keys and the console tag use the KANTMICROGAMES prefix
   Build log  : build 028-20261114, DeepSeek V4.1 Flash Free (OpenCode) — a short
@@ -783,9 +785,48 @@
             image-rendering: pixelated;
         }
 
-        /* =============== badges (build 024, shelf only) =============== */
+        /* =============== achievements (build 093, shelf only) =============== */
 
-        #badgesScrim {
+        .achNotice {
+            margin: 0;
+            padding: 10px 14px;
+            border-radius: 12px;
+            border: 2px solid var(--outline);
+            background: var(--panel);
+            color: var(--ink);
+            font-size: 0.74rem;
+            font-weight: 600;
+            line-height: 1.35;
+            text-align: left;
+        }
+
+        .achNotice strong {
+            font-weight: 800;
+        }
+
+        #achievementsShelfNotice {
+            width: 100%;
+            max-width: 640px;
+            margin: -4px 0 12px;
+        }
+
+        .achBtnFlag {
+            margin-left: 6px;
+            min-width: 18px;
+            height: 18px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 999px;
+            border: 1px solid var(--ink);
+            background: var(--cream);
+            color: var(--ink);
+            font-size: 0.68rem;
+            font-weight: 800;
+            line-height: 1;
+        }
+
+        #achievementsScrim {
             position: fixed;
             inset: 0;
             z-index: 61;
@@ -796,11 +837,12 @@
             background: rgba(74, 59, 50, 0.38);
         }
 
-        #badgesDialog {
+        #achievementsDialog {
             width: min(560px, 100%);
             max-height: calc(100dvh - 32px);
             display: flex;
             flex-direction: column;
+            overflow: hidden;
             padding: 16px;
             border-radius: 20px;
             border: 2px solid var(--outline);
@@ -809,19 +851,51 @@
             text-align: center;
         }
 
-        #badgesDialog > canvas {
+        #achievementsDialog > canvas {
+            flex: none;
             display: block;
             margin: 0 auto 10px;
             image-rendering: crisp-edges;
             image-rendering: pixelated;
         }
 
-        #badgeList {
+        #achievementsNotice {
+            flex: none;
+            margin: 0 0 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        #achievementsNoticeText {
+            flex: 1 1 auto;
+            margin: 0;
+        }
+
+        #achievementsNoticeAck {
+            flex: none;
+            min-height: 40px;
+            padding: 0 14px;
+            border-radius: 12px;
+            border: 1px solid var(--outline);
+            background: var(--cream);
+            color: var(--ink);
+            font: inherit;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        #achievementsNoticeAck:active { transform: translateY(2px); }
+
+        #achievementsList {
             flex: 1 1 auto;
             min-height: 0;
-            overflow: auto;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            -webkit-overflow-scrolling: touch;
             display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            align-content: start;
             gap: 10px;
             margin: 4px 0 14px;
             padding: 4px;
@@ -829,11 +903,21 @@
             text-align: left;
         }
 
-        @media (max-width: 300px) {
-            #badgeList { grid-template-columns: 1fr; }
+        .achGroupTitle {
+            grid-column: 1 / -1;
+            margin: 6px 0 0;
+            padding: 4px 6px;
+            border-bottom: 2px solid var(--outline);
+            font-size: 0.74rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            color: var(--ink);
+            text-transform: uppercase;
         }
 
-        .badgeTile {
+        .achGroupTitle:first-child { margin-top: 0; }
+
+        .achTile {
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -845,21 +929,51 @@
             text-align: center;
         }
 
-        .badgeTile canvas { display: block; }
+        .achTile[data-earned="false"] {
+            border-style: dashed;
+        }
 
-        .badgeTile .badgeName {
+        .achIconWrap {
+            position: relative;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .achIconWrap canvas { display: block; }
+
+        .achLockMark {
+            position: absolute;
+            left: 50%;
+            bottom: -2px;
+            transform: translateX(-50%);
+            padding: 1px 4px;
+            border-radius: 4px;
+            border: 1px solid var(--ink-soft);
+            background: var(--panel);
+            color: var(--ink-soft);
+            font-size: 0.52rem;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            white-space: nowrap;
+        }
+
+        .achTile canvas.achName {
+            display: block;
             image-rendering: crisp-edges;
             image-rendering: pixelated;
         }
 
-        .badgeRule {
+        .achRule {
             margin: 0;
             font-size: 0.72rem;
             line-height: 1.25;
             color: var(--ink-soft);
         }
 
-        .badgeState {
+        .achState {
             margin: 0;
             font-size: 0.66rem;
             font-weight: 800;
@@ -867,9 +981,17 @@
             color: var(--ink);
         }
 
-        .badgeTile[data-earned="false"] .badgeState { color: var(--ink-soft); }
+        .achTile[data-earned="false"] .achState { color: var(--ink-soft); }
 
-        #badgesClose {
+        .achUnsaved {
+            display: block;
+            margin-top: 2px;
+            color: var(--ink);
+            font-weight: 800;
+            letter-spacing: 0.02em;
+        }
+
+        #achievementsClose {
             flex: none;
             align-self: center;
             min-width: 120px;
@@ -886,12 +1008,33 @@
             touch-action: manipulation;
         }
 
-        #badgesClose:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(74, 59, 50, 0.12); }
+        #achievementsClose:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(74, 59, 50, 0.12); }
 
-        #badgesClose canvas {
+        #achievementsClose canvas {
             display: block;
             image-rendering: crisp-edges;
             image-rendering: pixelated;
+        }
+
+        #dataUnsaved {
+            margin: -6px 0 12px;
+            font-size: 0.74rem;
+            font-weight: 700;
+            line-height: 1.3;
+            color: var(--ink);
+        }
+
+        #dataResetError {
+            margin: -6px 0 12px;
+            font-size: 0.74rem;
+            font-weight: 700;
+            line-height: 1.3;
+            color: var(--ink);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            #achievementsNoticeAck, #achievementsClose { transition: none; }
+            #achievementsClose:active, #achievementsNoticeAck:active { transform: none; }
         }
 
         /* =============== about dialog (build 045, shelf only) =============== */
@@ -1172,7 +1315,7 @@
             image-rendering: pixelated;
         }
 
-        #badgeToast {
+        #achievementToast {
             position: fixed;
             left: 50%;
             bottom: calc(var(--sai-b) + 16px);
@@ -1191,7 +1334,7 @@
             touch-action: manipulation;
         }
 
-        #badgeToast canvas {
+        #achievementToast canvas {
             display: block;
             image-rendering: crisp-edges;
             image-rendering: pixelated;
@@ -1687,11 +1830,14 @@
             </button>
             <button type="button" id="btnBadges" class="shelfBtn" aria-label="Badges: 0 of 8 earned" aria-haspopup="dialog">
                 <canvas data-label="BADGES 0/8" data-scale="--corner-label" width="1" height="5" aria-hidden="true"></canvas>
+                <span id="achievementBtnFlag" class="achBtnFlag" aria-hidden="true" hidden>!</span>
             </button>
             <button type="button" id="btnSettings" class="shelfBtn" aria-label="SETTINGS" aria-haspopup="dialog">
                 <canvas data-label="SETTINGS" data-scale="--corner-label" width="1" height="5" aria-hidden="true"></canvas>
             </button>
         </div>
+
+        <p id="achievementsShelfNotice" class="achNotice" role="status" aria-live="polite" hidden></p>
 
         <button type="button" id="pickBanner" aria-label="Pick of the day">
             <canvas id="pickPreview" width="200" height="96" aria-hidden="true"></canvas>
@@ -1748,7 +1894,9 @@
                     </button>
                 </div>
                 <div id="dataConfirm" hidden>
-                    <p id="dataWarning">Erase scores, opened counts and badges on this device? COLOUR, SOUND and SORT stay.</p>
+                    <p id="dataWarning">Erase scores, opened counts and achievements on this device? COLOUR, SOUND and SORT stay.</p>
+                    <p id="dataUnsaved" hidden></p>
+                    <p id="dataResetError" role="alert" hidden></p>
                     <div id="dataConfirmRow" role="group" aria-label="Confirm erase">
                         <button type="button" id="btnCancelReset" class="dataBtn" aria-label="CANCEL">
                             <canvas data-label="CANCEL" data-scale="--opt-label" width="1" height="5" aria-hidden="true"></canvas>
@@ -1764,12 +1912,16 @@
             </div>
         </div>
 
-        <div id="badgesScrim" hidden>
-            <div id="badgesDialog" role="dialog" aria-modal="true" aria-label="Badges">
-                <canvas data-label="BADGES" data-scale="--corner-label" width="1" height="5" aria-hidden="true"></canvas>
-                <canvas id="badgesEarnedLine" data-scale="--opt-label" width="1" height="5" aria-hidden="true"></canvas>
-                <div id="badgeList" tabindex="0" role="region" aria-label="Badge list"></div>
-                <button type="button" id="badgesClose" aria-label="CLOSE">
+        <div id="achievementsScrim" hidden>
+            <div id="achievementsDialog" role="dialog" aria-modal="true" aria-label="Achievements">
+                <canvas data-label="ACHIEVEMENTS" data-scale="--corner-label" width="1" height="5" aria-hidden="true"></canvas>
+                <canvas id="achievementsEarnedLine" data-scale="--opt-label" width="1" height="5" aria-hidden="true"></canvas>
+                <div id="achievementsNotice" class="achNotice" role="status" hidden>
+                    <p id="achievementsNoticeText"></p>
+                    <button type="button" id="achievementsNoticeAck" hidden>OK</button>
+                </div>
+                <div id="achievementsList" tabindex="0" role="region" aria-label="Achievements list"></div>
+                <button type="button" id="achievementsClose" aria-label="CLOSE">
                     <canvas data-label="CLOSE" data-scale="--corner-label" width="1" height="5" aria-hidden="true"></canvas>
                 </button>
             </div>
@@ -1891,10 +2043,10 @@
             </div>
         </div>
 
-        <div id="badgeToast" role="status" aria-live="polite" hidden>
-            <canvas id="badgeToastLabel" data-scale="--corner-label" width="1" height="5" aria-hidden="true"></canvas>
-            <canvas id="badgeToastName" data-scale="--corner-label" width="1" height="5" aria-hidden="true"></canvas>
-            <span id="badgeToastLive" class="visuallyHidden"></span>
+        <div id="achievementToast" role="status" aria-live="polite" hidden>
+            <canvas id="achievementToastLabel" data-scale="--corner-label" width="1" height="5" aria-hidden="true"></canvas>
+            <canvas id="achievementToastName" data-scale="--corner-label" width="1" height="5" aria-hidden="true"></canvas>
+            <span id="achievementToastLive" class="visuallyHidden"></span>
         </div>
     </section>
 
@@ -2062,7 +2214,7 @@
 
 const APP = {
     name: "KANTMICROGAMES",
-    fileVersion: "092-20261226",       // build number of THIS one-file app
+    fileVersion: "093-20261228",       // build number of THIS one-file app
     savePrefix: "KANTMICROGAMES."      // best scores live at prefix + GAMEID + ".best"
 };
 
@@ -3457,10 +3609,10 @@ function buildShelf() {
     applyShelfOrder();
     syncSortUI();
     buildPick();
-    const freshBadges = syncBadges();  // earn anything already qualified for
-    syncBadgesButton();
+    syncAchievements();                // earn anything already qualified for
+    syncAchievementsButton();
     if (checkErasedNote()) return;     // build 025: one note after an erase
-    if (freshBadges.length) showBadgeToast(freshBadges);
+    drainAchievementNotes();
 }
 
 /* Build 025: after ERASE the page reloads; the flag lives for one shelf view. */
@@ -3694,166 +3846,11 @@ function buildGuides() {
     });
 }
 
-/* Build 024: badges. Everything is worked out on this device from the saved
-   best scores, opened counts and the days a game was opened. Corrupt values
-   are treated as empty; a badge once earned stays earned. */
+/* Build 024: days and pick-hit facts. The shelf and the achievement
+   engine share them; corrupt values are treated as empty. */
 const DAYS_KEY = "KANTMICROGAMES.ui.days";
 const PICKHIT_KEY = "KANTMICROGAMES.ui.pickhit";
-const BADGES_KEY = "KANTMICROGAMES.ui.badges";
 const DAYS_MAX = 60;
-
-const BADGE_DEFS = [
-    { id: "FIRSTSTEPS", name: "FIRST STEPS", rule: "Open any game." },
-    { id: "EXPLORER", name: "EXPLORER", rule: "Open every game at least once." },
-    { id: "SCORER", name: "SCORER", rule: "Score at least 1 point in any game." },
-    { id: "COLLECTOR", name: "COLLECTOR", rule: "Score in 4 different games." },
-    { id: "ALLSTARS", name: "ALL STARS", rule: "Score in every game." },
-    { id: "REGULAR", name: "REGULAR", rule: "Open games on 3 different days." },
-    { id: "FAN", name: "FAN", rule: "Open the same game 10 times." },
-    { id: "DAILYPICK", name: "DAILY PICK", rule: "Open the pick of the day on the day it is picked." }
-];
-
-/* Eight 10x10 icons. O is the dark outline; A/B/C are fills (at most five
-   colours per icon). Locked badges reuse the shape with a grey palette. */
-const BADGE_ICONS = {
-    FIRSTSTEPS: {
-        map: [
-            "..........",
-            ".OO..OO...",
-            "OAAOOAAO..",
-            ".OO..OO...",
-            "...OO..OO.",
-            "..OAAOOAAO",
-            "...OO..OO.",
-            "..OOOOOO..",
-            ".OBBBBBBO.",
-            "..OOOOOO.."
-        ],
-        colors: { O: "#4A3B32", A: "#F2A7B8", B: "#E07E97" }
-    },
-    EXPLORER: {
-        map: [
-            "..OOOOOO..",
-            ".OAAAAAAO.",
-            "OAAACCAAAO",
-            "OAACCCCAAO",
-            "OAABBBBAAO",
-            "OAAABBAAAO",
-            "OAAAAAAAAO",
-            ".OAAAAAAO.",
-            "..OOOOOO..",
-            ".........."
-        ],
-        colors: { O: "#4A3B32", A: "#F4E3C1", B: "#4C86C6", C: "#D0554B" }
-    },
-    SCORER: {
-        map: [
-            "....OO....",
-            "...OAAO...",
-            "...OAAO...",
-            "OOOAAAAOOO",
-            "OAAAAAAAAO",
-            ".OAAAAAAO.",
-            "..OAAAAO..",
-            ".OAAOOAAO.",
-            ".OAO..OAO.",
-            "..O....O.."
-        ],
-        colors: { O: "#4A3B32", A: "#F2C14E", B: "#D9A22F" }
-    },
-    COLLECTOR: {
-        map: [
-            "..OOOOOO..",
-            ".OAAAAAAO.",
-            "OAAAAAAAAO",
-            "OAAABBAAAO",
-            "OAAAABBAAO",
-            ".OAAAAAAO.",
-            "..OAAAAO..",
-            "...OAAO...",
-            "....OO....",
-            ".........."
-        ],
-        colors: { O: "#4A3B32", A: "#57B8C9", B: "#A8E3EC" }
-    },
-    ALLSTARS: {
-        map: [
-            "..........",
-            ".OO.OO.OO.",
-            "OAAOAAOAAO",
-            "OACAAAACAO",
-            "OAAAAAAAAO",
-            "OACAAAACAO",
-            "OBBBBBBBBO",
-            "OOOOOOOOOO",
-            "..........",
-            ".........."
-        ],
-        colors: { O: "#4A3B32", A: "#F2C14E", B: "#D9A22F", C: "#D0554B" }
-    },
-    REGULAR: {
-        map: [
-            "..O....O..",
-            "..O....O..",
-            "OOOOOOOOOO",
-            "OCCCCCCCCO",
-            "OCCCCCCCCO",
-            "OAAAAAAAAO",
-            "OABAAABAAO",
-            "OAAAAAAAAO",
-            "OABAAABAAO",
-            "OOOOOOOOOO"
-        ],
-        colors: { O: "#4A3B32", A: "#FBF3E3", B: "#C9B79A", C: "#D0554B" }
-    },
-    FAN: {
-        map: [
-            "..OO..OO..",
-            ".OAAOOAAO.",
-            "OABAAAAAAO",
-            "OAAAAAAAAO",
-            "OAAAAAAAAO",
-            ".OAAAAAAO.",
-            "..OAAAAO..",
-            "...OAAO...",
-            "....OO....",
-            ".........."
-        ],
-        colors: { O: "#4A3B32", A: "#E2606E", B: "#F29AA4" }
-    },
-    DAILYPICK: {
-        map: [
-            "....OO....",
-            "...O..O...",
-            "..OOOOOO..",
-            ".OAAAAAAO.",
-            "OOABBBBAOO",
-            "OOABBBBAOO",
-            ".OAAAAAAO.",
-            "..OOOOOO..",
-            "...O..O...",
-            "....OO...."
-        ],
-        colors: { O: "#4A3B32", A: "#F2A33C", B: "#F9D56E" }
-    }
-};
-
-const BADGE_LOCKED_COLORS = { O: "#6B6259", A: "#C9C2B8", B: "#A79F93", C: "#DCD6CC" };
-
-function paintBadgeIcon(canvas, badgeId, earned) {
-    const art = BADGE_ICONS[badgeId];
-    if (!canvas || !art) return;
-    const dpr = window.devicePixelRatio || 1;
-    const n = Math.max(1, Math.round(4 * dpr));      // whole device pixels per art pixel
-    canvas.width = 10 * n;
-    canvas.height = 10 * n;
-    canvas.style.width = (canvas.width / dpr) + "px";
-    canvas.style.height = (canvas.height / dpr) + "px";
-    canvas.style.imageRendering = "pixelated";       // last, as the house rule asks
-    const ctx = canvas.getContext("2d");
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    paintPixels(ctx, art.map, earned ? art.colors : BADGE_LOCKED_COLORS, 0, 0, false, n);
-}
 
 function isDayString(value) {
     if (typeof value !== "string") return false;
@@ -3889,7 +3886,7 @@ function saveDays(days) {
     try {
         window.localStorage.setItem(DAYS_KEY, days.join(","));
     } catch (error) {
-        /* saving quietly refused; badges still work from live counts */
+        /* saving quietly refused; the achievement engine still reads live counts */
     }
 }
 
@@ -3928,89 +3925,1208 @@ function recordPickHit(gameId) {
     }
 }
 
-function readBadges() {
-    try {
-        const raw = window.localStorage.getItem(BADGES_KEY);
-        if (!raw) return {};
-        const parsed = JSON.parse(raw);
-        if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
-        const badges = {};
-        BADGE_DEFS.forEach(function (def) {
-            if (isDayString(parsed[def.id])) badges[def.id] = parsed[def.id];
+/* ==================================================================
+   ACHIEVEMENT CATALOG (build 093) — data only, outside the engine pin.
+   One plug-in per namespace: core first, then one empty slot for every
+   game in GAMES order. Adding an achievement that reuses an approved
+   criterion changes only this data, never the pinned engine.
+   ================================================================== */
+const ACHIEVEMENT_PLUGINS = [
+    {
+        namespace: "core",
+        schema: 1,
+        events: {},
+        achievements: [
+            {
+                id: "core.FIRSTSTEPS",
+                name: "FIRST STEPS",
+                rule: "Open any game.",
+                icon: "CORE_FIRSTSTEPS",
+                kind: "passive",
+                test: "core_any_open",
+                scope: "solo",
+                since: "093-20261228",
+                status: "active"
+            },
+            {
+                id: "core.EXPLORER",
+                name: "EXPLORER",
+                rule: "Open every game at least once.",
+                icon: "CORE_EXPLORER",
+                kind: "passive",
+                test: "core_all_open",
+                scope: "solo",
+                since: "093-20261228",
+                status: "active"
+            },
+            {
+                id: "core.SCORER",
+                name: "SCORER",
+                rule: "Score at least 1 point in any game.",
+                icon: "CORE_SCORER",
+                kind: "passive",
+                test: "core_any_score",
+                scope: "solo",
+                since: "093-20261228",
+                status: "active"
+            },
+            {
+                id: "core.COLLECTOR",
+                name: "COLLECTOR",
+                rule: "Score in 4 different games.",
+                icon: "CORE_COLLECTOR",
+                kind: "passive",
+                test: "core_four_scores",
+                scope: "solo",
+                since: "093-20261228",
+                status: "active"
+            },
+            {
+                id: "core.ALLSTARS",
+                name: "ALL STARS",
+                rule: "Score in every game.",
+                icon: "CORE_ALLSTARS",
+                kind: "passive",
+                test: "core_all_scores",
+                scope: "solo",
+                since: "093-20261228",
+                status: "active"
+            },
+            {
+                id: "core.REGULAR",
+                name: "REGULAR",
+                rule: "Open games on 3 different days.",
+                icon: "CORE_REGULAR",
+                kind: "passive",
+                test: "core_three_days",
+                scope: "solo",
+                since: "093-20261228",
+                status: "active"
+            },
+            {
+                id: "core.FAN",
+                name: "FAN",
+                rule: "Open the same game 10 times.",
+                icon: "CORE_FAN",
+                kind: "passive",
+                test: "core_ten_opens",
+                scope: "solo",
+                since: "093-20261228",
+                status: "active"
+            },
+            {
+                id: "core.DAILYPICK",
+                name: "DAILY PICK",
+                rule: "Open the pick of the day on the day it is picked.",
+                icon: "CORE_DAILYPICK",
+                kind: "passive",
+                test: "core_daily_pick",
+                scope: "solo",
+                since: "093-20261228",
+                status: "active"
+            }
+        ]
+    },
+    { namespace: "PANDASNACK", schema: 1, events: {}, achievements: [] },
+    { namespace: "BOOPEEK", schema: 1, events: {}, achievements: [] },
+    { namespace: "DUCKLINE", schema: 1, events: {}, achievements: [] },
+    { namespace: "SPROUTUP", schema: 1, events: {}, achievements: [] },
+    { namespace: "SLIMEHOP", schema: 1, events: {}, achievements: [] },
+    { namespace: "SNAILRACE", schema: 1, events: {}, achievements: [] },
+    { namespace: "HUGPARADE", schema: 1, events: {}, achievements: [] },
+    { namespace: "CATNAPCATCH", schema: 1, events: {}, achievements: [] },
+    { namespace: "PENGUINSLIDE", schema: 1, events: {}, achievements: [] },
+    { namespace: "CHASEKILLKANT", schema: 1, events: {}, achievements: [] },
+    { namespace: "HESHETHEYIT", schema: 1, events: {}, achievements: [] },
+    { namespace: "SIMONENUTS", schema: 1, events: {}, achievements: [] },
+    { namespace: "CUTWORMFUN", schema: 1, events: {}, achievements: [] },
+    { namespace: "PADDLEPALS", schema: 1, events: {}, achievements: [] }
+];
+
+/* Fresh 10 x 10 pixel maps for the re-authored core achievements. O is
+   the outline and A/B/C are fills; at most five colours per icon. The
+   locked grey palette is supplied by the shelf UI, not stored here. */
+const ACHIEVEMENT_ICONS = {
+    CORE_FIRSTSTEPS: {
+        map: [
+            "..........",
+            "..OOO.....",
+            ".OAAAO....",
+            ".OAAAO....",
+            "..OOO.....",
+            ".....OOO..",
+            "....OAAAO.",
+            "....OAAAO.",
+            ".....OOO..",
+            ".........."
+        ],
+        colors: { O: "#4A3B32", A: "#F2A7B8" }
+    },
+    CORE_EXPLORER: {
+        map: [
+            "...OOOO...",
+            "..OAAAAO..",
+            ".OAAAAAAO.",
+            "OAAABBBAAO",
+            "OAAABCBAAO",
+            "OAAABBBAAO",
+            ".OAAAAAAO.",
+            "..OAAAAO..",
+            "...OOOO...",
+            ".........."
+        ],
+        colors: { O: "#4A3B32", A: "#F4E3C1", B: "#4C86C6", C: "#D0554B" }
+    },
+    CORE_SCORER: {
+        map: [
+            "..OOOOOO..",
+            ".OAAAAAAO.",
+            "OAAABBBBAO",
+            "OAAABBBBAO",
+            "OAAAAAAAAO",
+            ".OAAAAAAO.",
+            "..OAAAAO..",
+            "...OAAO...",
+            "....OO....",
+            ".........."
+        ],
+        colors: { O: "#4A3B32", A: "#F2C14E", B: "#D9A22F" }
+    },
+    CORE_COLLECTOR: {
+        map: [
+            "..OOOOOO..",
+            ".OAAAAAAO.",
+            "OAAAAAAAAO",
+            "OABBBBBBAO",
+            "OABCCCCBAO",
+            "OABBBBBBAO",
+            "OAAAAAAAAO",
+            ".OAAAAAAO.",
+            "..OOOOOO..",
+            ".........."
+        ],
+        colors: { O: "#4A3B32", A: "#57B8C9", B: "#A8E3EC", C: "#F2C14E" }
+    },
+    CORE_ALLSTARS: {
+        map: [
+            "....OO....",
+            "...OAAO...",
+            "..OAAAAO..",
+            "OOOAAAAOOO",
+            "OAAABBBAAO",
+            ".OAAABAAO.",
+            "..OAAAAO..",
+            ".OAAOOAAO.",
+            ".OAO..OAO.",
+            "..O....O.."
+        ],
+        colors: { O: "#4A3B32", A: "#F2C14E", B: "#D0554B" }
+    },
+    CORE_REGULAR: {
+        map: [
+            "..OO..OO..",
+            "..OO..OO..",
+            "OOOOOOOOOO",
+            "OCCCCCCCCO",
+            "OOOOOOOOOO",
+            "OAAAAAAAAO",
+            "OABAAABAAO",
+            "OAAAAAAAAO",
+            "OABAAABAAO",
+            "OOOOOOOOOO"
+        ],
+        colors: { O: "#4A3B32", A: "#FBF3E3", B: "#C9B79A", C: "#D0554B" }
+    },
+    CORE_FAN: {
+        map: [
+            "...OOOO...",
+            "..OAAAAO..",
+            ".OABBBBAO.",
+            "OABCCCCBAO",
+            "OABCCCCBAO",
+            ".OABBBBAO.",
+            "..OAAAAO..",
+            "...OOOO...",
+            "....OO....",
+            "...O..O..."
+        ],
+        colors: { O: "#4A3B32", A: "#E2606E", B: "#F29AA4", C: "#F2C14E" }
+    },
+    CORE_DAILYPICK: {
+        map: [
+            "....OO....",
+            "..OOAAOO..",
+            ".OAAAAAAO.",
+            ".OAAAAAAO.",
+            "..OAAAAO..",
+            "OOOOOOOOOO",
+            "OBBBBBBBBO",
+            ".OBBBBBBO.",
+            "..OOOOOO..",
+            ".........."
+        ],
+        colors: { O: "#4A3B32", A: "#F2A33C", B: "#4C86C6" }
+    }
+};
+
+/* ==================================================================
+   ACHIEVEMENTS ENGINE (build 093) — pinned as achievements-engine.
+   Store, recovery, criteria, event helper and session outbox only.
+   Catalog and icon data live above; shelf UI and DOM listeners live below.
+   ================================================================== */
+/* BEGIN:achievements-engine */
+const ACHIEVEMENT_KEY_MAIN = APP.savePrefix + "achievements.v1";
+const ACHIEVEMENT_KEY_BACKUP = APP.savePrefix + "achievements.v1.bak";
+const ACHIEVEMENT_KEY_BAD = APP.savePrefix + "achievements.v1.bad";
+const ACHIEVEMENT_KEY_PENDING = APP.savePrefix + "achievements.v1.pending";
+const ACHIEVEMENT_SCHEMA = 1;
+const ACHIEVEMENT_BAD_LIMIT = 4000;
+const ACHIEVEMENT_STRING_LIMIT = 80;
+const ACHIEVEMENT_CONFLICT_TRIES = 3;
+const ACHIEVEMENT_CHECKSUM_OFFSET = 2166136261;
+const ACHIEVEMENT_CHECKSUM_PRIME = 16777619;
+const ACHIEVEMENT_HEX_BASE = 16;
+const ACHIEVEMENT_UTF8_MASK = 255;
+const ACHIEVEMENT_ID_PATTERN = /^(core|[A-Z][A-Z0-9]{0,15})\.[A-Z][A-Z0-9_]{0,23}$/;
+const ACHIEVEMENT_EVENT_PATTERN = /^[A-Z][A-Z0-9_]{0,23}$/;
+const ACHIEVEMENT_STATUS_OK = "ok";
+const ACHIEVEMENT_STATUS_RECOVERED = "recovered";
+const ACHIEVEMENT_STATUS_WRITE_PENDING = "write-pending";
+const ACHIEVEMENT_STATUS_STORAGE = "storage-unavailable";
+const ACHIEVEMENT_STATUS_DAMAGED = "damaged-protected";
+
+const ACHIEVEMENT_ENGINE = {
+    loaded: false,
+    status: ACHIEVEMENT_STATUS_OK,
+    doc: null,
+    unsaved: {},
+    sessionAvailable: true,
+    queuedNotes: [],
+    announced: {},
+    runSerial: 0,
+    runFacts: {}
+};
+
+// True when a value is a plain JSON-style object.
+function isPlainAchievementObject(value) {
+    return Boolean(value) && typeof value === "object" && !Array.isArray(value);
+}
+
+// True when a value is a namespaced canonical achievement ID.
+function isValidAchievementId(value) {
+    return typeof value === "string" && ACHIEVEMENT_ID_PATTERN.test(value);
+}
+
+// True when a value is a local event name inside a plug-in.
+function isValidAchievementEventName(value) {
+    return typeof value === "string" && ACHIEVEMENT_EVENT_PATTERN.test(value);
+}
+
+// Deep-copy a JSON-safe value so loaded documents never alias each other.
+function cloneAchievementValue(value) {
+    if (Array.isArray(value)) {
+        return value.map(function (entry) {
+            return cloneAchievementValue(entry);
         });
-        return badges;
-    } catch (error) {
-        return {};     // corrupt JSON: start from empty, recompute
     }
+    if (isPlainAchievementObject(value)) {
+        const copy = {};
+        Object.keys(value).forEach(function (key) {
+            copy[key] = cloneAchievementValue(value[key]);
+        });
+        return copy;
+    }
+    return value;
 }
 
-function saveBadges(badges) {
-    try {
-        window.localStorage.setItem(BADGES_KEY, JSON.stringify(badges));
-    } catch (error) {
-        /* saving quietly refused */
+// Build an object with keys inserted in sorted order for canonical JSON.
+function canonicalAchievementObject(value) {
+    if (Array.isArray(value)) {
+        return value.map(function (entry) {
+            return canonicalAchievementObject(entry);
+        });
     }
+    if (isPlainAchievementObject(value)) {
+        const ordered = {};
+        Object.keys(value).sort().forEach(function (key) {
+            ordered[key] = canonicalAchievementObject(value[key]);
+        });
+        return ordered;
+    }
+    return value;
 }
 
-function computeBadges() {
-    const stored = readBadges();
-    let openedAny = false;
-    let openedAll = GAMES.length > 0;
-    let scoredAny = false;
-    let scoredAll = GAMES.length > 0;
-    let scoredCount = 0;
-    let fan = false;
-    GAMES.forEach(function (game) {
-        const opens = readOpens(game.id);
-        const best = readBest(game.id);
-        if (opens > 0) openedAny = true;
-        else openedAll = false;
-        if (opens >= 10) fan = true;
-        if (best > 0) {
-            scoredAny = true;
-            scoredCount += 1;
-        } else {
-            scoredAll = false;
-        }
+// Canonical JSON for any JSON-safe value.
+function canonicalAchievementJson(value) {
+    return JSON.stringify(canonicalAchievementObject(value));
+}
+
+// Canonical field order for one earned record: date, context, then extras.
+function canonicalAchievementRecord(record) {
+    const ordered = {};
+    if (Object.prototype.hasOwnProperty.call(record, "at")) ordered.at = record.at;
+    if (Object.prototype.hasOwnProperty.call(record, "context")) {
+        ordered.context = canonicalAchievementObject(record.context);
+    }
+    Object.keys(record).sort().forEach(function (key) {
+        if (key === "at" || key === "context") return;
+        ordered[key] = canonicalAchievementObject(record[key]);
     });
-    const earnedByRule = {
-        FIRSTSTEPS: openedAny,
-        EXPLORER: openedAll,
-        SCORER: scoredAny,
-        COLLECTOR: scoredCount >= 4,
-        ALLSTARS: scoredAll,
-        REGULAR: readDays().length >= 3,
-        FAN: fan,
-        DAILYPICK: readPickHit() !== ""
+    return ordered;
+}
+
+// Build the canonical JSON body used by the checksum and exact comparisons.
+function canonicalAchievementBody(doc) {
+    const earned = {};
+    Object.keys(doc.earned || {}).sort().forEach(function (key) {
+        earned[key] = canonicalAchievementRecord(doc.earned[key]);
+    });
+    const counters = {};
+    Object.keys(doc.counters || {}).sort().forEach(function (key) {
+        counters[key] = doc.counters[key];
+    });
+    const ordered = {
+        schema: doc.schema,
+        revision: doc.revision,
+        earned: earned,
+        counters: counters,
+        unknown: canonicalAchievementObject(doc.unknown || {})
     };
-    return BADGE_DEFS.map(function (def) {
-        return {
-            id: def.id,
-            name: def.name,
-            rule: def.rule,
-            earned: Boolean(stored[def.id] || earnedByRule[def.id])
+    Object.keys(doc).sort().forEach(function (key) {
+        if (key === "schema" || key === "revision" || key === "earned" ||
+            key === "counters" || key === "unknown" || key === "checksum") return;
+        ordered[key] = canonicalAchievementObject(doc[key]);
+    });
+    return JSON.stringify(ordered);
+}
+
+// FNV-1a 32-bit checksum of a string, rendered as fnv1a32:xxxxxxxx.
+function achievementChecksumFor(text) {
+    let hash = ACHIEVEMENT_CHECKSUM_OFFSET;
+    for (let index = 0; index < text.length; index += 1) {
+        const code = text.charCodeAt(index);
+        const low = code & ACHIEVEMENT_UTF8_MASK;
+        hash = Math.imul(hash ^ low, ACHIEVEMENT_CHECKSUM_PRIME) >>> 0;
+        const high = code >>> 8;
+        if (high) {
+            hash = Math.imul(hash ^ (high & ACHIEVEMENT_UTF8_MASK), ACHIEVEMENT_CHECKSUM_PRIME) >>> 0;
+        }
+    }
+    return "fnv1a32:" + hash.toString(ACHIEVEMENT_HEX_BASE).padStart(8, "0");
+}
+
+// Serialize a document with its checksum in the final canonical field.
+function serializeAchievementDocument(doc) {
+    const body = canonicalAchievementBody(doc);
+    const checksum = achievementChecksumFor(body);
+    return body.slice(0, body.length - 1) + ',"checksum":"' + checksum + '"}';
+}
+
+// Create a fresh empty v1 document.
+function createEmptyAchievementDocument() {
+    return { schema: ACHIEVEMENT_SCHEMA, revision: 0, earned: {}, counters: {}, unknown: {} };
+}
+
+// Validate one earned record object: valid day, optional short context.
+function validAchievementRecord(record) {
+    if (!isPlainAchievementObject(record)) return false;
+    if (!isDayString(record.at)) return false;
+    if (Object.prototype.hasOwnProperty.call(record, "context")) {
+        if (typeof record.context !== "string" ||
+            record.context.length > ACHIEVEMENT_STRING_LIMIT) return false;
+    }
+    return true;
+}
+
+// Parse and validate a stored achievement document string.
+function validateAchievementDocument(raw) {
+    if (typeof raw !== "string" || !raw) {
+        return { valid: false, doc: null, reason: "empty" };
+    }
+    let parsed = null;
+    try {
+        parsed = JSON.parse(raw);
+    } catch (error) {
+        console.warn("Achievements: stored document is not valid JSON.", error);
+        return { valid: false, doc: null, reason: "json" };
+    }
+    if (!isPlainAchievementObject(parsed)) return { valid: false, doc: null, reason: "shape" };
+    if (parsed.schema !== ACHIEVEMENT_SCHEMA) return { valid: false, doc: null, reason: "schema" };
+    if (!Number.isInteger(parsed.revision) || parsed.revision < 0) {
+        return { valid: false, doc: null, reason: "revision" };
+    }
+    if (!isPlainAchievementObject(parsed.earned)) return { valid: false, doc: null, reason: "earned" };
+    if (!isPlainAchievementObject(parsed.counters)) {
+        return { valid: false, doc: null, reason: "counters" };
+    }
+    if (!isPlainAchievementObject(parsed.unknown)) return { valid: false, doc: null, reason: "unknown" };
+    if (typeof parsed.checksum !== "string") return { valid: false, doc: null, reason: "checksum" };
+    const earnedKeys = Object.keys(parsed.earned);
+    for (let index = 0; index < earnedKeys.length; index += 1) {
+        const recordId = earnedKeys[index];
+        if (!isValidAchievementId(recordId) || !validAchievementRecord(parsed.earned[recordId])) {
+            return { valid: false, doc: null, reason: "earned-record" };
+        }
+    }
+    const counterKeys = Object.keys(parsed.counters);
+    for (let index = 0; index < counterKeys.length; index += 1) {
+        const counterId = counterKeys[index];
+        const amount = parsed.counters[counterId];
+        if (!isValidAchievementId(counterId) || typeof amount !== "number" ||
+            !Number.isFinite(amount) || amount < 0 || Math.floor(amount) !== amount) {
+            return { valid: false, doc: null, reason: "counter-record" };
+        }
+    }
+    const expected = achievementChecksumFor(canonicalAchievementBody(parsed));
+    if (parsed.checksum !== expected) return { valid: false, doc: null, reason: "checksum" };
+    const doc = {
+        schema: parsed.schema,
+        revision: parsed.revision,
+        earned: cloneAchievementValue(parsed.earned),
+        counters: cloneAchievementValue(parsed.counters),
+        unknown: cloneAchievementValue(parsed.unknown)
+    };
+    Object.keys(parsed).forEach(function (key) {
+        if (key === "schema" || key === "revision" || key === "earned" ||
+            key === "counters" || key === "unknown" || key === "checksum") return;
+        doc[key] = cloneAchievementValue(parsed[key]);
+    });
+    return { valid: true, doc: doc, reason: "" };
+}
+
+// Merge two earned maps: union IDs, earliest date wins, extra fields stay.
+function mergeAchievementEarned(firstMap, secondMap) {
+    const merged = {};
+    Object.keys(firstMap || {}).forEach(function (itemId) {
+        merged[itemId] = canonicalAchievementRecord(firstMap[itemId]);
+    });
+    Object.keys(secondMap || {}).forEach(function (itemId) {
+        const incoming = canonicalAchievementRecord(secondMap[itemId]);
+        const existing = merged[itemId];
+        if (!existing) {
+            merged[itemId] = incoming;
+            return;
+        }
+        const keep = incoming.at < existing.at ? incoming : existing;
+        const other = keep === incoming ? existing : incoming;
+        const recordCopy = cloneAchievementValue(keep);
+        Object.keys(other).forEach(function (key) {
+            if (!Object.prototype.hasOwnProperty.call(recordCopy, key)) {
+                recordCopy[key] = canonicalAchievementObject(other[key]);
+            }
+        });
+        merged[itemId] = recordCopy;
+    });
+    return merged;
+}
+
+// Deep-merge unknown values without dropping keys; the first value wins ties.
+function mergeAchievementUnknown(firstValue, secondValue) {
+    if (isPlainAchievementObject(firstValue) && isPlainAchievementObject(secondValue)) {
+        const merged = canonicalAchievementObject(firstValue);
+        Object.keys(secondValue).forEach(function (key) {
+            if (Object.prototype.hasOwnProperty.call(merged, key)) {
+                merged[key] = mergeAchievementUnknown(merged[key], secondValue[key]);
+            } else {
+                merged[key] = cloneAchievementValue(secondValue[key]);
+            }
+        });
+        return merged;
+    }
+    return firstValue === undefined ? cloneAchievementValue(secondValue) : cloneAchievementValue(firstValue);
+}
+
+// Merge two valid documents monotonic: union, maximum counters, extra fields kept.
+function mergeAchievementDocuments(firstDoc, secondDoc) {
+    const merged = {
+        schema: ACHIEVEMENT_SCHEMA,
+        revision: Math.max(firstDoc.revision || 0, secondDoc.revision || 0),
+        earned: mergeAchievementEarned(firstDoc.earned, secondDoc.earned),
+        counters: {},
+        unknown: mergeAchievementUnknown(firstDoc.unknown || {}, secondDoc.unknown || {})
+    };
+    Object.keys(firstDoc.counters || {}).forEach(function (key) {
+        merged.counters[key] = firstDoc.counters[key];
+    });
+    Object.keys(secondDoc.counters || {}).forEach(function (key) {
+        const current = merged.counters[key];
+        if (current === undefined || secondDoc.counters[key] > current) {
+            merged.counters[key] = secondDoc.counters[key];
+        }
+    });
+    [firstDoc, secondDoc].forEach(function (sourceDoc) {
+        Object.keys(sourceDoc).forEach(function (key) {
+            if (key === "schema" || key === "revision" || key === "earned" ||
+                key === "counters" || key === "unknown" || key === "checksum") return;
+            if (!Object.prototype.hasOwnProperty.call(merged, key)) {
+                merged[key] = cloneAchievementValue(sourceDoc[key]);
+            } else {
+                merged[key] = mergeAchievementUnknown(merged[key], sourceDoc[key]);
+            }
+        });
+    });
+    return merged;
+}
+
+// Read one storage key, logging any browser refusal instead of hiding it.
+function readAchievementStorage(storage, label, key) {
+    if (!storage) return { readable: false, value: null };
+    try {
+        return { readable: true, value: storage.getItem(key) };
+    } catch (error) {
+        console.warn("Achievements: could not read " + label + " " + key + ".", error);
+        return { readable: false, value: null };
+    }
+}
+
+// Write one storage key, logging any refusal and reporting success.
+function writeAchievementStorage(storage, label, key, text) {
+    if (!storage) return false;
+    try {
+        storage.setItem(key, text);
+        return true;
+    } catch (error) {
+        console.warn("Achievements: could not write " + label + " " + key + ".", error);
+        return false;
+    }
+}
+
+// Remove one storage key, logging any refusal and reporting success.
+function removeAchievementStorage(storage, label, key) {
+    if (!storage) return false;
+    try {
+        storage.removeItem(key);
+        return true;
+    } catch (error) {
+        console.warn("Achievements: could not remove " + label + " " + key + ".", error);
+        return false;
+    }
+}
+
+// Return browser local or session storage, or null when the browser refuses it.
+function getAchievementStorage(kind) {
+    try {
+        return kind === "session" ? window.sessionStorage : window.localStorage;
+    } catch (error) {
+        console.warn("Achievements: " + kind + " storage is not available.", error);
+        return null;
+    }
+}
+
+// Remember which earned IDs are not yet present in a verified durable copy.
+function refreshUnsavedEarned(durableDocs) {
+    const saved = {};
+    durableDocs.forEach(function (doc) {
+        if (!doc) return;
+        Object.keys(doc.earned || {}).forEach(function (itemId) {
+            saved[itemId] = true;
+        });
+    });
+    const unsaved = {};
+    Object.keys(ACHIEVEMENT_ENGINE.doc.earned || {}).forEach(function (itemId) {
+        if (!Object.prototype.hasOwnProperty.call(saved, itemId)) unsaved[itemId] = true;
+    });
+    ACHIEVEMENT_ENGINE.unsaved = unsaved;
+}
+
+// Keep a bounded copy of a damaged canonical value in the quarantine key.
+function quarantineBadAchievementValue(local, raw) {
+    if (typeof raw !== "string" || !raw) return;
+    writeAchievementStorage(local, "local", ACHIEVEMENT_KEY_BAD, raw.slice(0, ACHIEVEMENT_BAD_LIMIT));
+}
+
+// Write the session outbox when the durable store is behind.
+function saveAchievementOutbox(doc) {
+    const session = getAchievementStorage("session");
+    if (!session) {
+        ACHIEVEMENT_ENGINE.sessionAvailable = false;
+        return;
+    }
+    const wrote = writeAchievementStorage(session, "session", ACHIEVEMENT_KEY_PENDING,
+        serializeAchievementDocument(doc));
+    ACHIEVEMENT_ENGINE.sessionAvailable = wrote;
+}
+
+// Clear the session outbox after a verified durable write.
+function clearAchievementOutbox() {
+    const session = getAchievementStorage("session");
+    if (!session) {
+        ACHIEVEMENT_ENGINE.sessionAvailable = false;
+        return;
+    }
+    removeAchievementStorage(session, "session", ACHIEVEMENT_KEY_PENDING);
+}
+
+// Write canonical and backup copies, reading both back before reporting success.
+function commitAchievementPair(doc) {
+    const local = getAchievementStorage("local");
+    if (!local) return ACHIEVEMENT_STATUS_STORAGE;
+    const text = serializeAchievementDocument(doc);
+    if (!writeAchievementStorage(local, "local", ACHIEVEMENT_KEY_MAIN, text)) {
+        return ACHIEVEMENT_STATUS_WRITE_PENDING;
+    }
+    const canonicalRead = readAchievementStorage(local, "local", ACHIEVEMENT_KEY_MAIN);
+    if (!canonicalRead.readable) return ACHIEVEMENT_STATUS_STORAGE;
+    if (canonicalRead.value !== text) return ACHIEVEMENT_STATUS_WRITE_PENDING;
+    if (!writeAchievementStorage(local, "local", ACHIEVEMENT_KEY_BACKUP, text)) {
+        return ACHIEVEMENT_STATUS_WRITE_PENDING;
+    }
+    const backupRead = readAchievementStorage(local, "local", ACHIEVEMENT_KEY_BACKUP);
+    if (!backupRead.readable) return ACHIEVEMENT_STATUS_STORAGE;
+    if (backupRead.value !== text) return ACHIEVEMENT_STATUS_WRITE_PENDING;
+    return ACHIEVEMENT_STATUS_OK;
+}
+
+// Persist the in-memory document after re-reading and merging storage first.
+function persistAchievementDocument() {
+    const engine = ACHIEVEMENT_ENGINE;
+    if (!engine.loaded) ensureAchievementStoreLoaded();
+    if (engine.status === ACHIEVEMENT_STATUS_DAMAGED) {
+        refreshUnsavedEarned([]);
+        saveAchievementOutbox(engine.doc);
+        return false;
+    }
+    let recoveredDuringSave = false;
+    let durableEarnedDocs = [];
+    for (let attempt = 0; attempt < ACHIEVEMENT_CONFLICT_TRIES; attempt += 1) {
+        const local = getAchievementStorage("local");
+        if (!local) {
+            engine.status = ACHIEVEMENT_STATUS_STORAGE;
+            engine.doc = cloneAchievementValue(engine.doc);
+            refreshUnsavedEarned(durableEarnedDocs);
+            saveAchievementOutbox(engine.doc);
+            return false;
+        }
+        const mainRead = readAchievementStorage(local, "local", ACHIEVEMENT_KEY_MAIN);
+        const backupRead = readAchievementStorage(local, "local", ACHIEVEMENT_KEY_BACKUP);
+        if (!mainRead.readable || !backupRead.readable) {
+            engine.status = ACHIEVEMENT_STATUS_STORAGE;
+            refreshUnsavedEarned(durableEarnedDocs);
+            saveAchievementOutbox(engine.doc);
+            return false;
+        }
+        let working = cloneAchievementValue(engine.doc);
+        const durableDocs = [];
+        const mainCheck = mainRead.value === null ? null : validateAchievementDocument(mainRead.value);
+        const backupCheck = backupRead.value === null ? null : validateAchievementDocument(backupRead.value);
+        if (mainCheck && mainCheck.valid) {
+            working = mergeAchievementDocuments(working, mainCheck.doc);
+            durableDocs.push(mainCheck.doc);
+        } else if (mainCheck && !mainCheck.valid) {
+            if (backupCheck && backupCheck.valid) {
+                working = mergeAchievementDocuments(working, backupCheck.doc);
+                durableDocs.push(backupCheck.doc);
+                quarantineBadAchievementValue(local, mainRead.value);
+                recoveredDuringSave = true;
+            } else {
+                engine.status = ACHIEVEMENT_STATUS_DAMAGED;
+                engine.doc = working;
+                refreshUnsavedEarned([]);
+                saveAchievementOutbox(engine.doc);
+                return false;
+            }
+        } else if (backupCheck && backupCheck.valid) {
+            durableDocs.push(backupCheck.doc);
+        }
+        durableEarnedDocs = durableDocs;
+        const mainRevision = (mainCheck && mainCheck.valid) ? mainCheck.doc.revision : 0;
+        const backupRevision = (backupCheck && backupCheck.valid) ? backupCheck.doc.revision : 0;
+        working.revision = Math.max(working.revision, mainRevision, backupRevision) + 1;
+        const committed = commitAchievementPair(working);
+        if (committed === ACHIEVEMENT_STATUS_OK) {
+            engine.doc = working;
+            engine.unsaved = {};
+            clearAchievementOutbox();
+            if (recoveredDuringSave) {
+                engine.status = ACHIEVEMENT_STATUS_RECOVERED;
+            } else if (engine.status === ACHIEVEMENT_STATUS_WRITE_PENDING ||
+                       engine.status === ACHIEVEMENT_STATUS_STORAGE) {
+                engine.status = ACHIEVEMENT_STATUS_OK;
+            }
+            return true;
+        }
+        engine.doc = working;
+        if (committed === ACHIEVEMENT_STATUS_STORAGE) {
+            engine.status = ACHIEVEMENT_STATUS_STORAGE;
+            refreshUnsavedEarned(durableDocs);
+            saveAchievementOutbox(engine.doc);
+            return false;
+        }
+        // Retry a read-back mismatch or conflict before giving up.
+        refreshUnsavedEarned(durableDocs);
+    }
+    engine.status = ACHIEVEMENT_STATUS_WRITE_PENDING;
+    refreshUnsavedEarned(durableEarnedDocs);
+    saveAchievementOutbox(engine.doc);
+    return false;
+}
+
+// Read the shell-owned read-only facts that passive criteria may use.
+function readAchievementSnapshot() {
+    const gameIds = GAMES.map(function (game) {
+        return game.id;
+    });
+    const snapshot = {
+        games: gameIds,
+        best: {},
+        opens: {},
+        days: readDays(),
+        pickHit: readPickHit(),
+        lastResult: {}
+    };
+    gameIds.forEach(function (gameId) {
+        snapshot.best[gameId] = readBest(gameId);
+        snapshot.opens[gameId] = readOpens(gameId);
+        snapshot.lastResult[gameId] = readLastResult(gameId);
+    });
+    return snapshot;
+}
+
+/* Approved passive criteria: named, deterministic checks over the shell
+   snapshot only. Adding a name is a code change inside this pin. */
+const ACHIEVEMENT_PASSIVE_CRITERIA = {
+    // True when at least one game has been opened.
+    core_any_open: function (snapshot) {
+        return snapshot.games.some(function (gameId) {
+            return snapshot.opens[gameId] > 0;
+        });
+    },
+    // True when every registered game has been opened at least once.
+    core_all_open: function (snapshot) {
+        return snapshot.games.length > 0 && snapshot.games.every(function (gameId) {
+            return snapshot.opens[gameId] > 0;
+        });
+    },
+    // True when at least one game has a best score above zero.
+    core_any_score: function (snapshot) {
+        return snapshot.games.some(function (gameId) {
+            return snapshot.best[gameId] > 0;
+        });
+    },
+    // True when at least four different games have a best score above zero.
+    core_four_scores: function (snapshot) {
+        return snapshot.games.filter(function (gameId) {
+            return snapshot.best[gameId] > 0;
+        }).length >= 4;
+    },
+    // True when every registered game has a best score above zero.
+    core_all_scores: function (snapshot) {
+        return snapshot.games.length > 0 && snapshot.games.every(function (gameId) {
+            return snapshot.best[gameId] > 0;
+        });
+    },
+    // True when games were opened on at least three distinct valid days.
+    core_three_days: function (snapshot) {
+        return Array.isArray(snapshot.days) && snapshot.days.length >= 3;
+    },
+    // True when one game has been opened at least ten times.
+    core_ten_opens: function (snapshot) {
+        return snapshot.games.some(function (gameId) {
+            return snapshot.opens[gameId] >= 10;
+        });
+    },
+    // True when the daily pick was opened on the day it was picked.
+    core_daily_pick: function (snapshot) {
+        return typeof snapshot.pickHit === "string" && snapshot.pickHit.length > 0;
+    }
+};
+
+/* Approved generic event criteria: deterministic checks over validated facts. */
+const ACHIEVEMENT_EVENT_CRITERIA = {
+    // True once the same game event has been claimed at least once.
+    event_seen: function (eventFacts) {
+        return eventFacts.count >= 1;
+    }
+};
+
+// Find the catalog plug-in for a namespace, or null.
+function findAchievementPlugin(namespace) {
+    for (let index = 0; index < ACHIEVEMENT_PLUGINS.length; index += 1) {
+        if (ACHIEVEMENT_PLUGINS[index].namespace === namespace) return ACHIEVEMENT_PLUGINS[index];
+    }
+    return null;
+}
+
+// Award active passive achievements whose snapshot rule is now true.
+function collectPassiveAchievements() {
+    const engine = ACHIEVEMENT_ENGINE;
+    const snapshot = readAchievementSnapshot();
+    let changed = false;
+    ACHIEVEMENT_PLUGINS.forEach(function (plugin) {
+        plugin.achievements.forEach(function (definition) {
+            if (definition.status !== "active" || definition.kind !== "passive") return;
+            if (engine.doc.earned[definition.id]) return;
+            const criterion = ACHIEVEMENT_PASSIVE_CRITERIA[definition.test];
+            if (typeof criterion !== "function" || !criterion(snapshot)) return;
+            const record = {};
+            record.at = localDateString(new Date());
+            record.context = "passive";
+            engine.doc.earned[definition.id] = record;
+            engine.unsaved[definition.id] = true;
+            if (!engine.announced[definition.id] &&
+                engine.queuedNotes.indexOf(definition.id) === -1) {
+                engine.queuedNotes.push(definition.id);
+            }
+            changed = true;
+        });
+    });
+    return changed;
+}
+
+// Load primary, backup and pending sources, then apply the recovery rules.
+function loadAchievementStore() {
+    const engine = ACHIEVEMENT_ENGINE;
+    if (engine.loaded) return engine;
+    engine.doc = createEmptyAchievementDocument();
+    const local = getAchievementStorage("local");
+    const session = getAchievementStorage("session");
+    let pendingDoc = null;
+    let pendingValid = false;
+    if (session) {
+        const pendingRead = readAchievementStorage(session, "session", ACHIEVEMENT_KEY_PENDING);
+        if (pendingRead.readable && pendingRead.value !== null) {
+            const pendingCheck = validateAchievementDocument(pendingRead.value);
+            if (pendingCheck.valid) {
+                pendingDoc = pendingCheck.doc;
+                pendingValid = true;
+            } else {
+                console.warn("Achievements: the session outbox is unreadable; it was left untouched.");
+            }
+        }
+    } else {
+        engine.sessionAvailable = false;
+    }
+    if (!local) {
+        engine.status = ACHIEVEMENT_STATUS_STORAGE;
+        engine.doc = pendingValid ? pendingDoc : createEmptyAchievementDocument();
+        engine.loaded = true;
+        refreshUnsavedEarned([]);
+        return engine;
+    }
+    const mainRead = readAchievementStorage(local, "local", ACHIEVEMENT_KEY_MAIN);
+    const backupRead = readAchievementStorage(local, "local", ACHIEVEMENT_KEY_BACKUP);
+    if (!mainRead.readable || !backupRead.readable) {
+        engine.status = ACHIEVEMENT_STATUS_STORAGE;
+        engine.doc = pendingValid ? pendingDoc : createEmptyAchievementDocument();
+        engine.loaded = true;
+        refreshUnsavedEarned([]);
+        return engine;
+    }
+    const mainRaw = mainRead.value;
+    const backupRaw = backupRead.value;
+    const mainCheck = mainRaw === null ? null : validateAchievementDocument(mainRaw);
+    const backupCheck = backupRaw === null ? null : validateAchievementDocument(backupRaw);
+    const baseDocs = [];
+    if (mainCheck && mainCheck.valid) baseDocs.push(mainCheck.doc);
+    if (backupCheck && backupCheck.valid) baseDocs.push(backupCheck.doc);
+    if (!baseDocs.length) {
+        if (mainRaw === null && backupRaw === null) {
+            if (pendingValid) {
+                engine.doc = pendingDoc;
+                engine.loaded = true;
+                persistAchievementDocument();
+                return engine;
+            }
+            engine.status = ACHIEVEMENT_STATUS_OK;
+            engine.doc = createEmptyAchievementDocument();
+            engine.loaded = true;
+            return engine;
+        }
+        // Sources exist but none is valid: protected mode touches no stored key.
+        engine.status = ACHIEVEMENT_STATUS_DAMAGED;
+        engine.doc = pendingValid ? pendingDoc : createEmptyAchievementDocument();
+        engine.loaded = true;
+        refreshUnsavedEarned([]);
+        console.warn("Achievements: stored data is damaged; it was left untouched in protected mode.");
+        return engine;
+    }
+    let merged = cloneAchievementValue(baseDocs[0]);
+    if (baseDocs.length > 1) merged = mergeAchievementDocuments(baseDocs[0], baseDocs[1]);
+    if (pendingValid) merged = mergeAchievementDocuments(merged, pendingDoc);
+    const recoveredFromBackup = !(mainCheck && mainCheck.valid) &&
+        Boolean(backupCheck && backupCheck.valid);
+    engine.doc = merged;
+    engine.loaded = true;
+    const primaryValid = Boolean(mainCheck && mainCheck.valid);
+    const backupValid = Boolean(backupCheck && backupCheck.valid);
+    const mergedBody = canonicalAchievementBody(merged);
+    const primaryBody = primaryValid ? canonicalAchievementBody(mainCheck.doc) : null;
+    const sourcesDiffer = baseDocs.length > 1 &&
+        canonicalAchievementBody(baseDocs[0]) !== canonicalAchievementBody(baseDocs[1]);
+    const needsWrite = recoveredFromBackup || pendingValid || !backupValid ||
+        sourcesDiffer || !primaryValid || mergedBody !== primaryBody;
+    if (needsWrite) {
+        const saved = persistAchievementDocument();
+        if (recoveredFromBackup && saved) engine.status = ACHIEVEMENT_STATUS_RECOVERED;
+    } else {
+        engine.status = ACHIEVEMENT_STATUS_OK;
+        refreshUnsavedEarned(baseDocs);
+    }
+    if (engine.status === ACHIEVEMENT_STATUS_RECOVERED) {
+        collectPassiveAchievements();
+    }
+    return engine;
+}
+
+// Ensure the store is loaded and return the live engine state.
+function ensureAchievementStoreLoaded() {
+    if (!ACHIEVEMENT_ENGINE.loaded) loadAchievementStore();
+    return ACHIEVEMENT_ENGINE;
+}
+
+// Run passive criteria and reconcile any unsaved or pending state.
+function syncAchievements() {
+    const engine = ensureAchievementStoreLoaded();
+    const changed = collectPassiveAchievements();
+    if (changed) {
+        if (engine.status === ACHIEVEMENT_STATUS_DAMAGED) saveAchievementOutbox(engine.doc);
+        else persistAchievementDocument();
+    } else if (engine.status === ACHIEVEMENT_STATUS_WRITE_PENDING ||
+               engine.status === ACHIEVEMENT_STATUS_STORAGE ||
+               Object.keys(engine.unsaved).length > 0) {
+        if (engine.status === ACHIEVEMENT_STATUS_DAMAGED) saveAchievementOutbox(engine.doc);
+        else persistAchievementDocument();
+    }
+    return engine;
+}
+
+// Start a new run identity so earlier event claims cannot repeat.
+function resetAchievementRun() {
+    const engine = ACHIEVEMENT_ENGINE;
+    engine.runSerial += 1;
+    engine.runFacts = {};
+}
+
+// Validate event details against a declared small plug-in field schema.
+function validAchievementEventDetails(details, fields) {
+    if (!isPlainAchievementObject(details) || !isPlainAchievementObject(fields)) return false;
+    const keys = Object.keys(details);
+    for (let index = 0; index < keys.length; index += 1) {
+        const key = keys[index];
+        if (!Object.prototype.hasOwnProperty.call(fields, key)) return false;
+        const spec = fields[key];
+        if (!isPlainAchievementObject(spec)) return false;
+        const value = details[key];
+        if (spec.type === "number") {
+            if (typeof value !== "number" || !Number.isFinite(value)) return false;
+            if (typeof spec.min === "number" && value < spec.min) return false;
+            if (typeof spec.max === "number" && value > spec.max) return false;
+        } else if (spec.type === "string") {
+            if (typeof value !== "string" || value.length > ACHIEVEMENT_STRING_LIMIT) return false;
+        } else if (spec.type === "boolean") {
+            if (typeof value !== "boolean") return false;
+        } else {
+            return false;
+        }
+    }
+    const fieldKeys = Object.keys(fields);
+    for (let index = 0; index < fieldKeys.length; index += 1) {
+        const fieldKey = fieldKeys[index];
+        const spec = fields[fieldKey];
+        if (isPlainAchievementObject(spec) && spec.optional === true) continue;
+        if (!Object.prototype.hasOwnProperty.call(details, fieldKey)) return false;
+    }
+    return true;
+}
+
+// Game-module helper: validate and record one achievement event claim.
+function reportAchievementEvent(gameId, eventName, details) {
+    try {
+        const engine = ensureAchievementStoreLoaded();
+        const activeModule = typeof ACTIVE === "object" && ACTIVE ? ACTIVE.module : null;
+        if (typeof gameId !== "string" || !isValidAchievementEventName(eventName) ||
+            !activeModule || activeModule.id !== gameId) {
+            console.warn("Achievements: rejected event for an inactive game.", gameId, eventName);
+            return "unknown";
+        }
+        if (typeof endingHoldActive === "function" && endingHoldActive()) {
+            console.warn("Achievements: rejected event after the ending hold started.", eventName);
+            return "unknown";
+        }
+        const plugin = findAchievementPlugin(gameId);
+        const eventSpec = plugin && plugin.events ? plugin.events[eventName] : null;
+        if (!eventSpec || !validAchievementEventDetails(details, eventSpec.fields)) {
+            console.warn("Achievements: rejected unknown event or malformed details.", gameId, eventName);
+            return "unknown";
+        }
+        const detailsKey = canonicalAchievementJson(details);
+        const factKey = gameId + "|" + eventName + "|" + engine.runSerial + "|" + detailsKey;
+        if (engine.runFacts[factKey]) return "already";
+        engine.runFacts[factKey] = true;
+        const counterKey = gameId + "." + eventName;
+        const nextCount = Math.max(engine.doc.counters[counterKey] || 0, 0) + 1;
+        engine.doc.counters[counterKey] = nextCount;
+        const eventFacts = {
+            count: nextCount,
+            details: details,
+            gameId: gameId,
+            eventName: eventName
         };
+        plugin.achievements.forEach(function (definition) {
+            if (definition.status !== "active" || definition.kind !== "event" ||
+                definition.event !== eventName) return;
+            if (engine.doc.earned[definition.id]) return;
+            const criterion = ACHIEVEMENT_EVENT_CRITERIA[definition.test];
+            if (typeof criterion !== "function" || !criterion(eventFacts)) return;
+            const record = {};
+            record.at = localDateString(new Date());
+            record.context = counterKey;
+            engine.doc.earned[definition.id] = record;
+            engine.unsaved[definition.id] = true;
+            if (!engine.announced[definition.id] &&
+                engine.queuedNotes.indexOf(definition.id) === -1) {
+                engine.queuedNotes.push(definition.id);
+            }
+        });
+        if (engine.status === ACHIEVEMENT_STATUS_DAMAGED) {
+            saveAchievementOutbox(engine.doc);
+            return "not-saved";
+        }
+        const durable = persistAchievementDocument();
+        return durable ? "recorded" : "not-saved";
+    } catch (error) {
+        console.warn("Achievements: event helper failed safely.", error);
+        return "unknown";
+    }
+}
+
+// Return the one-way store status for notices and diagnostics.
+function getAchievementStatus() {
+    return ensureAchievementStoreLoaded().status;
+}
+
+// Count earned active achievements against the active catalog denominator.
+function achievementActiveCounts() {
+    const engine = ensureAchievementStoreLoaded();
+    const counts = { earned: 0, active: 0 };
+    ACHIEVEMENT_PLUGINS.forEach(function (plugin) {
+        plugin.achievements.forEach(function (definition) {
+            if (definition.status !== "active") return;
+            counts.active += 1;
+            if (engine.doc.earned[definition.id]) counts.earned += 1;
+        });
+    });
+    return counts;
+}
+
+// Return the stored record for an earned achievement ID, or null.
+function achievementEarnedRecord(itemId) {
+    const engine = ensureAchievementStoreLoaded();
+    return engine.doc.earned[itemId] || null;
+}
+
+// True when an earned achievement is only in memory or the session outbox.
+function achievementIsUnsaved(itemId) {
+    ensureAchievementStoreLoaded();
+    return Boolean(ACHIEVEMENT_ENGINE.unsaved[itemId]);
+}
+
+// Count achievements earned this visit that are not in a verified save.
+function unsavedAchievementCount() {
+    return Object.keys(ensureAchievementStoreLoaded().unsaved).length;
+}
+
+// Return queued new-achievement IDs without removing them.
+function queuedAchievementNotes() {
+    return ensureAchievementStoreLoaded().queuedNotes.slice();
+}
+
+// Remove one queued note ID after it has been announced.
+function discardAchievementNote(itemId) {
+    const engine = ensureAchievementStoreLoaded();
+    engine.announced[itemId] = true;
+    engine.queuedNotes = engine.queuedNotes.filter(function (entry) {
+        return entry !== itemId;
     });
 }
 
-function syncBadges() {
-    const today = localDateString(new Date());
-    const stored = readBadges();
-    const fresh = [];
-    computeBadges().forEach(function (badge) {
-        if (badge.earned && !stored[badge.id]) {
-            stored[badge.id] = today;
-            fresh.push(badge.id);
-        }
-    });
-    if (fresh.length) saveBadges(stored);
-    return fresh;
+// Queue a note ID again when it was never announced.
+function ensureAchievementNoteQueued(itemId) {
+    const engine = ensureAchievementStoreLoaded();
+    if (engine.announced[itemId]) return;
+    if (engine.queuedNotes.indexOf(itemId) === -1) engine.queuedNotes.push(itemId);
 }
+
+// Acknowledge the one-time recovery notice; degraded statuses stay until resolved.
+function acknowledgeAchievementRecovery() {
+    const engine = ensureAchievementStoreLoaded();
+    if (engine.status === ACHIEVEMENT_STATUS_RECOVERED) engine.status = ACHIEVEMENT_STATUS_OK;
+}
+
+// Plain-language notice for the current store status, or an empty string.
+function achievementNoticeText() {
+    const engine = ensureAchievementStoreLoaded();
+    if (engine.status === ACHIEVEMENT_STATUS_RECOVERED) {
+        return "Achievements were restored from the backup copy on this device.";
+    }
+    if (engine.status === ACHIEVEMENT_STATUS_WRITE_PENDING) {
+        return "Achievements are not fully saved on this device yet. Keep this tab open; saving will be retried.";
+    }
+    if (engine.status === ACHIEVEMENT_STATUS_DAMAGED) {
+        return "Saved achievement data could not be read, so it was left untouched. New unlocks last for this visit only; RESET MY DATA can clear it.";
+    }
+    if (engine.status === ACHIEVEMENT_STATUS_STORAGE) {
+        const base = "Achievements cannot be saved on this device right now. New unlocks last for this visit only.";
+        if (engine.sessionAvailable) return base + " An emergency copy is kept in this tab's session.";
+        return base + " This browser also refused emergency session storage.";
+    }
+    return "";
+}
+
+// True while a persistent degraded or recovery notice should be visible.
+function achievementNoticeIsActive() {
+    return achievementNoticeText() !== "";
+}
+
+// True when a storage event touched one of the achievement keys.
+function achievementStorageEventAffects(event) {
+    if (!event) return false;
+    return event.key === ACHIEVEMENT_KEY_MAIN || event.key === ACHIEVEMENT_KEY_BACKUP ||
+        event.key === ACHIEVEMENT_KEY_BAD || event.key === ACHIEVEMENT_KEY_PENDING ||
+        event.key === null;
+}
+
+// Merge a concurrent tab's verified write into memory and refresh the UI data.
+function refreshAchievementsFromStorage() {
+    const engine = ensureAchievementStoreLoaded();
+    if (engine.status === ACHIEVEMENT_STATUS_DAMAGED || engine.status === ACHIEVEMENT_STATUS_STORAGE) {
+        syncAchievements();
+        return;
+    }
+    const local = getAchievementStorage("local");
+    if (!local) return;
+    const mainRead = readAchievementStorage(local, "local", ACHIEVEMENT_KEY_MAIN);
+    const backupRead = readAchievementStorage(local, "local", ACHIEVEMENT_KEY_BACKUP);
+    if (!mainRead.readable || !backupRead.readable) return;
+    let remoteDoc = null;
+    if (mainRead.value !== null) {
+        const mainCheck = validateAchievementDocument(mainRead.value);
+        if (mainCheck.valid) remoteDoc = mainCheck.doc;
+    }
+    if (!remoteDoc && backupRead.value !== null) {
+        const backupCheck = validateAchievementDocument(backupRead.value);
+        if (backupCheck.valid) remoteDoc = backupCheck.doc;
+    }
+    if (remoteDoc) {
+        const beforeEarned = engine.doc.earned;
+        engine.doc = mergeAchievementDocuments(engine.doc, remoteDoc);
+        Object.keys(engine.doc.earned).forEach(function (itemId) {
+            if (!beforeEarned[itemId] && !engine.unsaved[itemId]) ensureAchievementNoteQueued(itemId);
+        });
+        Object.keys(remoteDoc.earned).forEach(function (itemId) {
+            if (engine.unsaved[itemId]) delete engine.unsaved[itemId];
+        });
+    }
+    syncAchievements();
+}
+/* END:achievements-engine */
 
 /* ==================================================================
    PART 4 — the app runtime: registry, screens, one shared stage,
    one shared input layer, one loop
    ================================================================== */
+
+
 
 const GAMES = [];               // every game module pushes itself in here
 const ACTIVE = { module: null, paused: false, errorReported: false };
@@ -4131,6 +5247,7 @@ function holdEnding(seconds) {
     endingHoldEl.hidden = false;
     updateEndingHoldBadge();
     ENDING_HOLD.timer = window.setInterval(updateEndingHoldBadge, ENDING_HOLD_TICK_MS);
+    syncAchievements();               // run-end checkpoint; notes wait for the shelf
 }
 
 /* ---------- settings dialog (build 021, shelf only) ---------- */
@@ -4148,6 +5265,8 @@ const dataConfirmEl = document.getElementById("dataConfirm");
 const resetDataBtnEl = document.getElementById("btnResetData");
 const cancelResetBtnEl = document.getElementById("btnCancelReset");
 const eraseDataBtnEl = document.getElementById("btnEraseData");
+const dataUnsavedEl = document.getElementById("dataUnsaved");
+const dataResetErrorEl = document.getElementById("dataResetError");
 const DATA_SETTLE_MS = 400;      // a double tap cannot reach ERASE
 let dataConfirmAt = 0;
 let settingsReturnFocus = null;
@@ -4242,15 +5361,32 @@ function buildSoundOptions() {
 
 function showDataRow() {
     dataConfirmEl.hidden = true;
+    dataUnsavedEl.hidden = true;
+    dataResetErrorEl.hidden = true;
+    dataResetErrorEl.textContent = "";
     dataRowEl.hidden = false;
     resetDataBtnEl.focus();
 }
 
+// Shows the reset confirmation and counts this visit's unsaved achievements.
 function showDataConfirm() {
     dataConfirmAt = performance.now();
     dataRowEl.hidden = true;
     dataConfirmEl.hidden = false;
+    const unsaved = unsavedAchievementCount();
+    dataUnsavedEl.hidden = unsaved === 0;
+    dataUnsavedEl.textContent = unsaved === 1
+        ? "1 achievement from this visit is not saved yet and will be erased."
+        : unsaved + " achievements from this visit are not saved yet and will be erased.";
+    dataResetErrorEl.hidden = true;
+    dataResetErrorEl.textContent = "";
     cancelResetBtnEl.focus();       // CANCEL first; ERASE is never focused by default
+}
+
+// Show a plain reset failure message and stay on the shelf without reloading.
+function showResetError() {
+    dataResetErrorEl.textContent = "Could not erase all data on this device, so nothing was reloaded. Close other tabs and try again.";
+    dataResetErrorEl.hidden = false;
 }
 
 function cancelDataConfirm() {
@@ -4271,23 +5407,69 @@ function buildEraseKeys() {
         keys.push(APP.savePrefix + game.id + ".opens");
     });
     keys.push("KANTMICROGAMES.ui.pick", "KANTMICROGAMES.ui.days",
-              "KANTMICROGAMES.ui.pickhit", "KANTMICROGAMES.ui.badges");
+              "KANTMICROGAMES.ui.pickhit", ACHIEVEMENT_KEY_MAIN,
+              ACHIEVEMENT_KEY_BACKUP, ACHIEVEMENT_KEY_BAD);
     return keys;
 }
 
+// Removes every data key, checks each removal, and reloads only when all succeeded.
 function eraseMyData() {
     const ERASED_KEYS = buildEraseKeys();
-    ERASED_KEYS.forEach(function (key) {
-        try {
-            window.localStorage.removeItem(key);
-        } catch (error) {
-            /* private browsing: the key cannot be removed, the reload still runs */
-        }
-    });
+    const failures = [];
+    let local = null;
     try {
-        window.sessionStorage.setItem("KANTMICROGAMES.erased", "1");
+        local = window.localStorage;
     } catch (error) {
-        /* no sessionStorage: the note is skipped, the data is still gone */
+        console.warn("Achievements: localStorage is not available for reset.", error);
+    }
+    ERASED_KEYS.forEach(function (key) {
+        if (!local) {
+            failures.push(key);
+            return;
+        }
+        try {
+            local.removeItem(key);
+        } catch (error) {
+            console.warn("Achievements: reset could not remove " + key + ".", error);
+        }
+        let remaining = "unreadable";
+        try {
+            remaining = local.getItem(key);
+        } catch (error) {
+            console.warn("Achievements: reset could not verify " + key + ".", error);
+        }
+        if (remaining !== null) failures.push(key);
+    });
+    let session = null;
+    try {
+        session = window.sessionStorage;
+    } catch (error) {
+        console.warn("Achievements: sessionStorage is not available for reset.", error);
+    }
+    if (!session) {
+        failures.push(ACHIEVEMENT_KEY_PENDING);
+    } else {
+        try {
+            session.removeItem(ACHIEVEMENT_KEY_PENDING);
+        } catch (error) {
+            console.warn("Achievements: reset could not remove the session outbox.", error);
+        }
+        let pendingLeft = "unreadable";
+        try {
+            pendingLeft = session.getItem(ACHIEVEMENT_KEY_PENDING);
+        } catch (error) {
+            console.warn("Achievements: reset could not verify the session outbox.", error);
+        }
+        if (pendingLeft !== null) failures.push(ACHIEVEMENT_KEY_PENDING);
+    }
+    if (failures.length) {
+        showResetError();
+        return;
+    }
+    try {
+        session.setItem("KANTMICROGAMES.erased", "1");
+    } catch (error) {
+        console.warn("Achievements: the post-erase note flag could not be stored.", error);
     }
     window.location.reload();
 }
@@ -4371,183 +5553,288 @@ settingsDialogEl.addEventListener("keydown", function (event) {
     }
 });
 
-/* ---------- badges dialog and new-badge note (build 024, shelf only) ---------- */
+/* ---------- achievements dialog, notices and new-achievement note (build 093) ---------- */
 
-const badgesBtnEl = document.getElementById("btnBadges");
-const badgesScrimEl = document.getElementById("badgesScrim");
-const badgesDialogEl = document.getElementById("badgesDialog");
-const badgesEarnedLineEl = document.getElementById("badgesEarnedLine");
-const badgeListEl = document.getElementById("badgeList");
-const badgesCloseEl = document.getElementById("badgesClose");
-const badgeToastEl = document.getElementById("badgeToast");
-const badgeToastLabelEl = document.getElementById("badgeToastLabel");
-const badgeToastNameEl = document.getElementById("badgeToastName");
-const badgeToastLiveEl = document.getElementById("badgeToastLive");
-let badgesReturnFocus = null;
-let badgeToastTimer = 0;
+const achievementsBtnEl = document.getElementById("btnBadges");
+const achievementsBtnFlagEl = document.getElementById("achievementBtnFlag");
+const achievementsShelfNoticeEl = document.getElementById("achievementsShelfNotice");
+const achievementsScrimEl = document.getElementById("achievementsScrim");
+const achievementsDialogEl = document.getElementById("achievementsDialog");
+const achievementsEarnedLineEl = document.getElementById("achievementsEarnedLine");
+const achievementsNoticeEl = document.getElementById("achievementsNotice");
+const achievementsNoticeTextEl = document.getElementById("achievementsNoticeText");
+const achievementsNoticeAckEl = document.getElementById("achievementsNoticeAck");
+const achievementsListEl = document.getElementById("achievementsList");
+const achievementsCloseEl = document.getElementById("achievementsClose");
+const achievementToastEl = document.getElementById("achievementToast");
+const achievementToastLabelEl = document.getElementById("achievementToastLabel");
+const achievementToastNameEl = document.getElementById("achievementToastName");
+const achievementToastLiveEl = document.getElementById("achievementToastLive");
+let achievementsReturnFocus = null;
+let achievementToastTimer = 0;
+const ACHIEVEMENT_NOTE_MS = 3200;
 
-function badgeRuleSpoken(rule) {
+/* Grey palette for locked icons: colour is never the only locked cue. */
+const ACHIEVEMENT_LOCKED_COLORS = {
+    O: "#6B6259",
+    A: "#C9C2B8",
+    B: "#A79F93",
+    C: "#DCD6CC",
+    D: "#8F877D"
+};
+
+// Paint one 10 x 10 achievement icon; locked icons reuse the grey palette.
+function paintAchievementIcon(canvas, iconKey, earned) {
+    const art = ACHIEVEMENT_ICONS[iconKey];
+    if (!canvas || !art) return;
+    const dpr = window.devicePixelRatio || 1;
+    const pixel = Math.max(1, Math.round(4 * dpr));
+    canvas.width = 10 * pixel;
+    canvas.height = 10 * pixel;
+    canvas.style.width = (canvas.width / dpr) + "px";
+    canvas.style.height = (canvas.height / dpr) + "px";
+    canvas.style.imageRendering = "pixelated";       // last, as the house rule asks
+    const ctx = canvas.getContext("2d");
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    paintPixels(ctx, art.map, earned ? art.colors : ACHIEVEMENT_LOCKED_COLORS, 0, 0, false, pixel);
+}
+
+// Turn one rule sentence into a spoken phrase for an accessible label.
+function achievementRuleSpoken(rule) {
     const plain = rule.replace(/\.$/, "");
     return plain.charAt(0).toLowerCase() + plain.slice(1);
 }
 
-function syncBadgesButton() {
-    const total = BADGE_DEFS.length;
-    let earned = 0;
-    computeBadges().forEach(function (badge) { if (badge.earned) earned += 1; });
-    const label = badgesBtnEl.querySelector("canvas[data-label]");
-    if (label) label.setAttribute("data-label", "BADGES " + earned + "/" + total);
-    badgesBtnEl.setAttribute("aria-label", "Badges: " + earned + " of " + total + " earned");
+// Find an active catalog definition by ID, or null.
+function findActiveAchievement(itemId) {
+    for (let index = 0; index < ACHIEVEMENT_PLUGINS.length; index += 1) {
+        const plugin = ACHIEVEMENT_PLUGINS[index];
+        for (let sub = 0; sub < plugin.achievements.length; sub += 1) {
+            const definition = plugin.achievements[sub];
+            if (definition.id === itemId && definition.status === "active") return definition;
+        }
+    }
+    return null;
+}
+
+// Refresh the shelf BADGES count, flag and persistent notices.
+function syncAchievementsButton() {
+    const counts = achievementActiveCounts();
+    const notice = achievementNoticeText();
+    const label = achievementsBtnEl.querySelector("canvas[data-label]");
+    if (label) label.setAttribute("data-label", "BADGES " + counts.earned + "/" + counts.active);
+    achievementsBtnEl.setAttribute("aria-label",
+        "Badges: " + counts.earned + " of " + counts.active + " earned" +
+        (notice ? ". " + notice : ""));
+    achievementsBtnFlagEl.hidden = !notice;
+    achievementsBtnFlagEl.title = notice;
+    achievementsShelfNoticeEl.hidden = !notice;
+    achievementsShelfNoticeEl.textContent = notice;
+    achievementsNoticeEl.hidden = !notice;
+    achievementsNoticeTextEl.textContent = notice;
+    achievementsNoticeAckEl.hidden = getAchievementStatus() !== "recovered";
     refreshPixelLabels();
 }
 
-function buildBadgeTiles() {
-    const stored = readBadges();
-    const badges = computeBadges();
-    let earned = 0;
-    badges.forEach(function (badge) { if (badge.earned) earned += 1; });
-    drawPixelLabel(badgesEarnedLineEl, "EARNED " + earned + " OF " + badges.length, "--opt-label");
-    badgeListEl.innerHTML = "";
-    badges.forEach(function (badge) {
-        const tile = document.createElement("div");
-        tile.className = "badgeTile";
-        tile.setAttribute("role", "group");
-        tile.setAttribute("data-earned", badge.earned ? "true" : "false");
-        tile.setAttribute("aria-label", badge.earned
-            ? badge.name + ", earned"
-            : badge.name + ", locked: " + badgeRuleSpoken(badge.rule));
+// Refresh button and the open dialog after a store change from any source.
+function refreshAchievementUI() {
+    syncAchievementsButton();
+    if (!achievementsScrimEl.hidden) buildAchievementTiles();
+}
 
-        const icon = document.createElement("canvas");
-        icon.className = "badgeIcon";
-        icon.setAttribute("aria-hidden", "true");
-        paintBadgeIcon(icon, badge.id, badge.earned);
-        tile.appendChild(icon);
-
-        const name = document.createElement("canvas");
-        name.className = "badgeName";
-        name.setAttribute("data-label", badge.name);
-        name.setAttribute("data-scale", "--corner-label");
-        name.setAttribute("aria-hidden", "true");
-        name.width = 1;
-        name.height = 5;
-        tile.appendChild(name);
-
-        const rule = document.createElement("p");
-        rule.className = "badgeRule";
-        rule.textContent = badge.rule;
-        tile.appendChild(rule);
-
-        const state = document.createElement("p");
-        state.className = "badgeState";
-        state.textContent = badge.earned
-            ? "EARNED " + (stored[badge.id] || localDateString(new Date()))
-            : "LOCKED";
-        tile.appendChild(state);
-
-        badgeListEl.appendChild(tile);
+// Build the achievement dialog tiles grouped CORE first, then games.
+function buildAchievementTiles() {
+    const counts = achievementActiveCounts();
+    drawPixelLabel(achievementsEarnedLineEl, "EARNED " + counts.earned + " OF " + counts.active, "--opt-label");
+    achievementsListEl.innerHTML = "";
+    ACHIEVEMENT_PLUGINS.forEach(function (plugin) {
+        const activeDefinitions = plugin.achievements.filter(function (definition) {
+            return definition.status === "active";
+        });
+        if (!activeDefinitions.length) return;
+        const heading = document.createElement("h3");
+        heading.className = "achGroupTitle";
+        heading.textContent = plugin.namespace === "core" ? "CORE" : plugin.namespace;
+        achievementsListEl.appendChild(heading);
+        activeDefinitions.forEach(function (definition) {
+            const record = achievementEarnedRecord(definition.id);
+            const earned = Boolean(record);
+            const saved = earned && !achievementIsUnsaved(definition.id);
+            const tile = document.createElement("div");
+            tile.className = "achTile";
+            tile.setAttribute("role", "group");
+            tile.setAttribute("data-earned", earned ? "true" : "false");
+            const stateText = earned ? "EARNED " + record.at : "LOCKED";
+            let spoken = definition.name + ", ";
+            if (earned) spoken += "earned " + record.at + (saved ? "" : ", not saved this visit only");
+            else spoken += "locked: " + achievementRuleSpoken(definition.rule);
+            tile.setAttribute("aria-label", spoken);
+            const iconWrap = document.createElement("div");
+            iconWrap.className = "achIconWrap";
+            const icon = document.createElement("canvas");
+            icon.className = "achIcon";
+            icon.setAttribute("aria-hidden", "true");
+            paintAchievementIcon(icon, definition.icon, earned);
+            iconWrap.appendChild(icon);
+            if (!earned) {
+                const lockMark = document.createElement("span");
+                lockMark.className = "achLockMark";
+                lockMark.setAttribute("aria-hidden", "true");
+                lockMark.textContent = "LOCKED";
+                iconWrap.appendChild(lockMark);
+            }
+            tile.appendChild(iconWrap);
+            const name = document.createElement("canvas");
+            name.className = "achName";
+            name.setAttribute("data-label", definition.name);
+            name.setAttribute("data-scale", "--corner-label");
+            name.setAttribute("aria-hidden", "true");
+            name.width = 1;
+            name.height = 5;
+            tile.appendChild(name);
+            const rule = document.createElement("p");
+            rule.className = "achRule";
+            rule.textContent = definition.rule;
+            tile.appendChild(rule);
+            const state = document.createElement("p");
+            state.className = "achState";
+            state.textContent = stateText;
+            if (earned && !saved) {
+                const unsaved = document.createElement("span");
+                unsaved.className = "achUnsaved";
+                unsaved.textContent = "NOT SAVED — THIS VISIT ONLY";
+                state.appendChild(unsaved);
+            }
+            tile.appendChild(state);
+            achievementsListEl.appendChild(tile);
+        });
     });
     refreshPixelLabels();
 }
 
-function openBadges() {
-    badgesReturnFocus = badgesBtnEl;
-    syncBadges();
-    syncBadgesButton();
-    buildBadgeTiles();
-    badgesScrimEl.hidden = false;
+// Open the achievement dialog: sync checkpoints, tiles, notice and focus.
+function openAchievements() {
+    achievementsReturnFocus = achievementsBtnEl;
+    syncAchievements();
+    buildAchievementTiles();
+    syncAchievementsButton();
+    achievementsListEl.scrollTop = 0;
+    achievementsScrimEl.hidden = false;
     refreshShelfMotion();
-    badgeListEl.focus();
+    achievementsListEl.focus();
 }
 
-function closeBadges() {
-    if (badgesScrimEl.hidden) return;
+// Close the achievement dialog with the shared settle gate and focus return.
+function closeAchievements() {
+    if (achievementsScrimEl.hidden) return;
     cueTick();
-    badgesScrimEl.hidden = true;
+    achievementsScrimEl.hidden = true;
     refreshShelfMotion();
     lastScreenSwap = performance.now();   // settle gate: a closing tap cannot open a card
-    if (badgesReturnFocus && typeof badgesReturnFocus.focus === "function") {
-        badgesReturnFocus.focus();
+    if (achievementsReturnFocus && typeof achievementsReturnFocus.focus === "function") {
+        achievementsReturnFocus.focus();
     }
+    drainAchievementNotes();
 }
 
-function showBadgeToast(ids) {
-    if (!ids || !ids.length) return;
-    badgeToastNameEl.hidden = false;
-    const names = ids.map(function (id) {
-        const def = BADGE_DEFS.find(function (entry) { return entry.id === id; });
-        return def ? def.name : id;
-    });
-    if (ids.length === 1) {
-        drawPixelLabel(badgeToastLabelEl, "NEW BADGE", "--corner-label");
-        drawPixelLabel(badgeToastNameEl, names[0], "--corner-label");
-    } else {
-        drawPixelLabel(badgeToastLabelEl, "NEW BADGES", "--corner-label");
-        drawPixelLabel(badgeToastNameEl, String(ids.length), "--corner-label");
+// Hide the new-achievement note and stop its timer.
+function hideAchievementToast() {
+    if (achievementToastTimer) {
+        window.clearTimeout(achievementToastTimer);
+        achievementToastTimer = 0;
     }
-    badgeToastLiveEl.textContent = ids.length === 1
-        ? "New badge: " + names[0]
-        : "New badges: " + names.join(", ");
-    badgeToastEl.hidden = false;
-    if (badgeToastTimer) window.clearTimeout(badgeToastTimer);
-    badgeToastTimer = window.setTimeout(function () {
-        badgeToastTimer = 0;
-        badgeToastEl.hidden = true;
-    }, 4000);
+    achievementToastEl.hidden = true;
 }
 
-function hideBadgeToast() {
-    if (badgeToastTimer) {
-        window.clearTimeout(badgeToastTimer);
-        badgeToastTimer = 0;
+// Show one queued new-achievement note, then advance to the next queued one.
+function drainAchievementNotes() {
+    if (achievementToastTimer) return;
+    if (shelfScreenEl.hidden || document.hidden || endingHoldActive()) return;
+    if (!achievementsScrimEl.hidden || !settingsScrimEl.hidden || !aboutScrimEl.hidden) return;
+    const queue = queuedAchievementNotes();
+    if (!queue.length) {
+        achievementToastEl.hidden = true;
+        return;
     }
-    badgeToastEl.hidden = true;
+    let nextId = null;
+    let definition = null;
+    while (queue.length && !definition) {
+        const candidate = queue.shift();
+        const found = findActiveAchievement(candidate);
+        if (found) {
+            nextId = candidate;
+            definition = found;
+        } else {
+            discardAchievementNote(candidate);
+        }
+    }
+    if (!definition) return;
+    drawPixelLabel(achievementToastLabelEl, "NEW ACHIEVEMENT", "--corner-label");
+    achievementToastNameEl.hidden = false;
+    drawPixelLabel(achievementToastNameEl, definition.name, "--corner-label");
+    achievementToastLiveEl.textContent = "New achievement: " + definition.name;
+    achievementToastEl.hidden = false;
+    discardAchievementNote(nextId);
+    playSoundCue("CHIRP");
+    achievementToastTimer = window.setTimeout(function () {
+        achievementToastTimer = 0;
+        achievementToastEl.hidden = true;
+        drainAchievementNotes();
+    }, ACHIEVEMENT_NOTE_MS);
 }
 
-/* Build 025: the one note after ERASE, reusing the shelf note. */
+/* Build 025: the one note after ERASE, reusing the shelf note element. */
 function showErasedNote() {
-    drawPixelLabel(badgeToastLabelEl, "ERASED", "--corner-label");
-    badgeToastNameEl.hidden = true;
-    badgeToastLiveEl.textContent = "Your scores, opened counts and badges were erased on this device.";
-    badgeToastEl.hidden = false;
-    if (badgeToastTimer) window.clearTimeout(badgeToastTimer);
-    badgeToastTimer = window.setTimeout(function () {
-        badgeToastTimer = 0;
-        badgeToastEl.hidden = true;
-    }, 4000);
+    if (achievementToastTimer) window.clearTimeout(achievementToastTimer);
+    drawPixelLabel(achievementToastLabelEl, "ERASED", "--corner-label");
+    achievementToastNameEl.hidden = true;
+    achievementToastLiveEl.textContent = "Your scores, opened counts and achievements were erased on this device.";
+    achievementToastEl.hidden = false;
+    achievementToastTimer = window.setTimeout(function () {
+        achievementToastTimer = 0;
+        achievementToastEl.hidden = true;
+        drainAchievementNotes();
+    }, ACHIEVEMENT_NOTE_MS);
     return true;
 }
 
-badgesBtnEl.addEventListener("click", function (event) {
+achievementsNoticeAckEl.addEventListener("click", function () {
+    acknowledgeAchievementRecovery();
+    refreshAchievementUI();
+});
+
+achievementsBtnEl.addEventListener("click", function (event) {
     event.stopPropagation();
     cueTick();
-    openBadges();
+    openAchievements();
 });
 
-badgesCloseEl.addEventListener("click", function () {
-    closeBadges();
+achievementsCloseEl.addEventListener("click", function () {
+    closeAchievements();
 });
 
-badgesScrimEl.addEventListener("click", function (event) {
-    if (event.target === badgesScrimEl) closeBadges();
+achievementsScrimEl.addEventListener("click", function (event) {
+    if (event.target === achievementsScrimEl) closeAchievements();
 });
 
-badgeToastEl.addEventListener("click", function (event) {
+achievementToastEl.addEventListener("click", function (event) {
     event.stopPropagation();
-    hideBadgeToast();
+    hideAchievementToast();
+    drainAchievementNotes();
 });
 
-badgesDialogEl.addEventListener("keydown", function (event) {
+achievementsDialogEl.addEventListener("keydown", function (event) {
     if (event.key === "Escape") {
         event.preventDefault();
         event.stopPropagation();
-        closeBadges();
+        closeAchievements();
         return;
     }
     if (event.key !== "Tab") return;
     const focusables = Array.prototype.slice.call(
-        badgesDialogEl.querySelectorAll("button, [tabindex=\"0\"]")
-    ).filter(function (el) {
-        return !el.disabled && el.offsetParent !== null;
+        achievementsDialogEl.querySelectorAll("button, [tabindex=\"0\"]")
+    ).filter(function (element) {
+        return !element.disabled && element.offsetParent !== null;
     });
     if (!focusables.length) return;
     const first = focusables[0];
@@ -4560,6 +5847,14 @@ badgesDialogEl.addEventListener("keydown", function (event) {
         first.focus();
     }
 });
+
+window.addEventListener("storage", function (event) {
+    if (!achievementStorageEventAffects(event)) return;
+    refreshAchievementsFromStorage();
+    refreshAchievementUI();
+    drainAchievementNotes();
+});
+
 /* ==================================================================
    ABOUT DIALOG (build 045, shelf only)
    Modal dialog on the shelf presenting project reflections, a four-panel
@@ -5655,7 +6950,7 @@ let aboutAnimationHandle = 0;
 function refreshShelfMotion() {
     const dialogIsOpen = !aboutScrimEl.hidden ||
         !settingsScrimEl.hidden ||
-        !badgesScrimEl.hidden;
+        !achievementsScrimEl.hidden;
     document.body.classList.toggle("shelfPaused", dialogIsOpen || document.hidden);
 }
 
@@ -5796,6 +7091,7 @@ function markRunBoundary() {
     runBestAtStart = Number.isFinite(b) ? b : 0;
     const s = parseInt(scoreEl.textContent, 10);
     lastSeenScore = Number.isFinite(s) ? s : 0;
+    resetAchievementRun();
 }
 
 function handleScoreChange() {
@@ -5854,9 +7150,10 @@ function openGame(gameId) {
     if (ACTIVE.module && ACTIVE.module.id === gameId) return;   // idempotent
     stopEndingHold();
     saveOpens(gameId, readOpens(gameId) + 1);                   // one per open
-    recordOpenDay();                                            // build 024: badge data
+    recordOpenDay();                                            // day list for achievement rules
     recordPickHit(gameId);
-    hideBadgeToast();                                           // never during a game
+    syncAchievements();                                         // open-game checkpoint after records
+    hideAchievementToast();                                     // never during a game
     if (ACTIVE.module) { releaseAllDirs(ACTIVE.module); ACTIVE.module.stop(); }
     ACTIVE.module = module2;
     ACTIVE.paused = false;
@@ -5903,6 +7200,7 @@ function openShelf() {
     bodyEl.removeAttribute("data-layout");
     gameIdentityEl.hidden = true;
     buildShelf();                     // fresh best-score lines on the cards
+    syncAchievements();               // return-to-shelf checkpoint
     setScoreChipsHidden(false);
     removeScoreObservers();
     setHash("");

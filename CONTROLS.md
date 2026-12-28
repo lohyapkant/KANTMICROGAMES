@@ -63,7 +63,7 @@ SETTINGS is on the shelf only; no game screen has it. It opens a dialog with thr
   tone does.
 - **SOUND** is the second row: **ON** (the default) or **OFF**, saved under `KANTMICROGAMES.ui.sound`. The sounds are short effects made inside the page; no audio files are loaded. A browser only allows sound after your first tap or key press, and on some phones the ringer switch can mute it.
 - What you hear: a blip on the action button or a tap on the stage, a chirp when the score goes up, a short fanfare when you beat your best (not on your very first run), a boop on RESTART, a pop when a game opens or you go back to the shelf, and a soft tick in settings. Direction buttons are silent.
-- **DATA** has one button, **RESET MY DATA**. It asks you to confirm, then erases this device's best scores, opened counts, badges, days played and today's pick, and reloads the page. COLOUR, SOUND and SORT are kept. Nothing is sent anywhere, so nothing is erased anywhere else.
+- **DATA** has one button, **RESET MY DATA**. It asks you to confirm, then erases this device's best scores, opened counts, achievements, days played and today's pick, and reloads the page. It also removes the achievement backup and damaged copy and this tab's pending outbox, checks that every removal succeeded, and shows a plain error without reloading if anything could not be removed. COLOUR, SOUND and SORT are kept. Nothing is sent anywhere, so nothing is erased anywhere else.
 
 ## Shelf
 
@@ -73,11 +73,11 @@ The shelf has three helpers. None of them change a game.
 - **SORT** reorders the cards: **DEFAULT** (the usual order), **A-Z** (by name), **BEST** (highest saved best score first), **UNPLAYED** (never-opened games first) or **MOST OPENED**. The choice is saved under `KANTMICROGAMES.ui.sort`. COMING SOON always stays last.
 - Each card shows its best score and how many times you opened it. The count is saved on your device under `KANTMICROGAMES.<GAME>.opens`; it counts opens, not runs, and restarting does not add one.
 
-## Badges
+## Achievements
 
-Badges reward what you try. They are worked out on your device from your best scores, your opened counts and the days you played; nothing is sent anywhere. **BADGES** on the shelf, with your count such as 3/8, opens the list: earned badges show in colour with the day you earned them, and locked ones are grey with the rule in plain words. A short note appears on the shelf when you earn a new one. No badge changes a game.
+Achievements reward what you try. They are stored on your device only and worked out by the shell from your best scores, your opened counts, the days you played and the pick of the day; nothing is sent anywhere. **BADGES** on the shelf shows your active count such as `0/8` (earned out of active achievements) and opens the achievements dialog. It groups `CORE` first, then a section for each game in shelf order that has active achievements; games with none add no empty section. Earned achievements show their icon in colour with `EARNED <date>`; locked ones show a grey icon with a `LOCKED` mark and the rule in plain words, so the state never depends on colour alone. The list scrolls when it is long. No achievement changes a game. The eight core achievements ship now; any future game achievements appear in that game's section.
 
-| Badge | How to earn it |
+| Core achievement | How to earn it |
 |---|---|
 | FIRST STEPS | Open any game. |
 | EXPLORER | Open every game at least once. |
@@ -88,7 +88,9 @@ Badges reward what you try. They are worked out on your device from your best sc
 | FAN | Open the same game 10 times. |
 | DAILY PICK | Open the pick of the day on the day it is picked. |
 
-The days you opened games (the last 60) are saved under `KANTMICROGAMES.ui.days`, earned badges under `KANTMICROGAMES.ui.badges`, and a note that you opened the pick of the day under `KANTMICROGAMES.ui.pickhit`.
+When you earn one or more achievements at a checkpoint, a queued note names each fresh one in turn, with a short chirp only when SOUND is on; no note appears during the five-second ending hold. If saved data cannot be written or read, a plain notice stays on the shelf entry and in the dialog: achievements were restored from the backup copy (with OK to acknowledge), achievements are not fully saved on this device yet (keep the tab open; saving is retried), or saved data could not be read and was left untouched so new unlocks last for this visit only and show `NOT SAVED — THIS VISIT ONLY`. RESET MY DATA is the explicit way to clear protected damaged data.
+
+The days you opened games (the last 60) are saved under `KANTMICROGAMES.ui.days` and a note that you opened the pick of the day under `KANTMICROGAMES.ui.pickhit`. Achievements use their own store: the canonical document is `KANTMICROGAMES.achievements.v1`, a last-known-good mirror is `KANTMICROGAMES.achievements.v1.bak`, a damaged main copy is quarantined in `KANTMICROGAMES.achievements.v1.bad` (never loaded as truth), and a failing session keeps an emergency pending outbox in session storage under `KANTMICROGAMES.achievements.v1.pending`. The store checks a checksum on every copy and restores from the backup copy when the main copy is damaged.
 
 ## Controls on the game screen
 
