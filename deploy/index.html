@@ -6,14 +6,14 @@
   Repository : https://github.com/lohyapkant/KANTMICROGAMES
   Play online: https://kantmicrogames.lohyapkant.workers.dev/
   Hosting    : Cloudflare Workers (https://workers.cloudflare.com/)
-  Current    : build 093-20261228 — achievements registry engine, shell
-               only: the old first-generation shelf badge subsystem is
-               replaced by the pinned achievements-engine (v1 store,
-               checksum, recovery, reset and event helper), the catalog
-               of eight fresh core achievements plus fourteen empty game
-               slots, fresh icons, the grouped achievements dialog,
-               queued notes and plain recovery notices; all fourteen game
-               modules are byte-identical and no game plug-in ships.
+  Current    : build 094-20261230 — PADDLEPALS v7: a vibrant hand-drawn
+               art refresh of the pond, maps, dressed banks and walls,
+               ending frame, select chips, how-to card and shelf preview;
+               the ending replay prompt returns to SELECT with fresh
+               MEDIUM + POND defaults; and the first game achievement
+               plug-in ships four PADDLEPALS win achievements with the
+               event_count_3 criterion. The other thirteen modules stay
+               byte-identical and frozen.
   Names      : project and on-screen brand KANTMICROGAMES ·
                save keys and the console tag use the KANTMICROGAMES prefix
   Build log  : build 028-20261114, DeepSeek V4.1 Flash Free (OpenCode) — a short
@@ -2163,7 +2163,7 @@
       037-20261115), CHASEKILLKANT (content 041-20261118), HESHETHEYIT
       (content 043-20261121), SIMONENUTS (content 046-20261121),
       CUTWORMFUN (content 072-20261206) and PADDLEPALS (content
-      091-20261225). Do not restyle,
+      094-20261230). Do not restyle,
       rebalance or refactor them unless the owner unfreezes one in the prompt. (Build 010 changed only their unused `saveKey` label
       string when the storage prefix was renamed; art, tuning and
       behaviour are untouched. Build 016 left all six earlier games
@@ -2214,7 +2214,7 @@
 
 const APP = {
     name: "KANTMICROGAMES",
-    fileVersion: "093-20261228",       // build number of THIS one-file app
+    fileVersion: "094-20261230",       // build number of THIS one-file app
     savePrefix: "KANTMICROGAMES."      // best scores live at prefix + GAMEID + ".best"
 };
 
@@ -3293,7 +3293,7 @@ function paintPandaSnackPreview(ctx) {
    the module's own versionNumber, the build where its content last changed.
    Keep this table in step with plans/game-versions.txt; the check script,
    tests/check-project.py, compares them. */
-const GAME_REVISIONS = { PANDASNACK: { revision: 2, frozen: true }, BOOPEEK: { revision: 3, frozen: true }, DUCKLINE: { revision: 1, frozen: true }, SPROUTUP: { revision: 2, frozen: true }, SLIMEHOP: { revision: 1, frozen: true }, SNAILRACE: { revision: 1, frozen: true }, HUGPARADE: { revision: 3, frozen: true }, CATNAPCATCH: { revision: 2, frozen: true }, PENGUINSLIDE: { revision: 10, frozen: true }, CHASEKILLKANT: { revision: 5, frozen: true }, HESHETHEYIT: { revision: 5, frozen: true }, SIMONENUTS: { revision: 2, frozen: true }, CUTWORMFUN: { revision: 10, frozen: true }, PADDLEPALS: { revision: 6, frozen: true } };
+const GAME_REVISIONS = { PANDASNACK: { revision: 2, frozen: true }, BOOPEEK: { revision: 3, frozen: true }, DUCKLINE: { revision: 1, frozen: true }, SPROUTUP: { revision: 2, frozen: true }, SLIMEHOP: { revision: 1, frozen: true }, SNAILRACE: { revision: 1, frozen: true }, HUGPARADE: { revision: 3, frozen: true }, CATNAPCATCH: { revision: 2, frozen: true }, PENGUINSLIDE: { revision: 10, frozen: true }, CHASEKILLKANT: { revision: 5, frozen: true }, HESHETHEYIT: { revision: 5, frozen: true }, SIMONENUTS: { revision: 2, frozen: true }, CUTWORMFUN: { revision: 10, frozen: true }, PADDLEPALS: { revision: 7, frozen: true } };
 
 /* The identity line's sizes, named so the code below has no loose numbers.
    The height is only a fallback: the real height comes from the CSS. */
@@ -4040,7 +4040,65 @@ const ACHIEVEMENT_PLUGINS = [
     { namespace: "HESHETHEYIT", schema: 1, events: {}, achievements: [] },
     { namespace: "SIMONENUTS", schema: 1, events: {}, achievements: [] },
     { namespace: "CUTWORMFUN", schema: 1, events: {}, achievements: [] },
-    { namespace: "PADDLEPALS", schema: 1, events: {}, achievements: [] }
+    {
+        namespace: "PADDLEPALS",
+        schema: 1,
+        events: {
+            MATCH_WON_EASY: { fields: { match: { type: "number", min: 1 } } },
+            MATCH_WON_MEDIUM: { fields: { match: { type: "number", min: 1 } } },
+            MATCH_WON_HARD: { fields: { match: { type: "number", min: 1 } } }
+        },
+        achievements: [
+            {
+                id: "PADDLEPALS.EASY_WIN",
+                name: "EASY WIN",
+                rule: "Win a match on EASY.",
+                icon: "PADDLEPALS_EASY_WIN",
+                kind: "event",
+                event: "MATCH_WON_EASY",
+                test: "event_seen",
+                scope: "solo",
+                since: "094-20261230",
+                status: "active"
+            },
+            {
+                id: "PADDLEPALS.MEDIUM_WIN",
+                name: "MEDIUM WIN",
+                rule: "Win a match on MEDIUM.",
+                icon: "PADDLEPALS_MEDIUM_WIN",
+                kind: "event",
+                event: "MATCH_WON_MEDIUM",
+                test: "event_seen",
+                scope: "solo",
+                since: "094-20261230",
+                status: "active"
+            },
+            {
+                id: "PADDLEPALS.HARD_WIN",
+                name: "HARD WIN",
+                rule: "Win a match on HARD.",
+                icon: "PADDLEPALS_HARD_WIN",
+                kind: "event",
+                event: "MATCH_WON_HARD",
+                test: "event_seen",
+                scope: "solo",
+                since: "094-20261230",
+                status: "active"
+            },
+            {
+                id: "PADDLEPALS.POND_MASTER",
+                name: "POND MASTER",
+                rule: "Win 3 matches on HARD.",
+                icon: "PADDLEPALS_POND_MASTER",
+                kind: "event",
+                event: "MATCH_WON_HARD",
+                test: "event_count_3",
+                scope: "solo",
+                since: "094-20261230",
+                status: "active"
+            }
+        ]
+    }
 ];
 
 /* Fresh 10 x 10 pixel maps for the re-authored core achievements. O is
@@ -4166,6 +4224,66 @@ const ACHIEVEMENT_ICONS = {
             ".........."
         ],
         colors: { O: "#4A3B32", A: "#F2A33C", B: "#4C86C6" }
+    },
+    PADDLEPALS_EASY_WIN: {
+        map: [
+            "..........",
+            "....GG....",
+            "...RRRR...",
+            "..RHRRRR..",
+            "..RHRRRR..",
+            ".OGGGGGGO.",
+            "OGGLGGGGGO",
+            "OGGGGGGGGO",
+            ".OGGGGGGO.",
+            "..OOOOOO.."
+        ],
+        colors: { O: "#4A3B32", G: "#5B8A42", L: "#8FD9A8", R: "#D95040", H: "#F08070" }
+    },
+    PADDLEPALS_MEDIUM_WIN: {
+        map: [
+            "..........",
+            "..AAAAAA..",
+            ".AOOOOOOA.",
+            "AO......OA",
+            "AO.BBBB.OA",
+            "AO.BCCB.OA",
+            "AO.BBBB.OA",
+            "AO......OA",
+            ".AOOOOOOA.",
+            "..AAAAAA.."
+        ],
+        colors: { A: "#A8E3EC", O: "#3E8F8C", B: "#5FB7B0", C: "#FFF3E2" }
+    },
+    PADDLEPALS_HARD_WIN: {
+        map: [
+            "..........",
+            "..OOOOOO..",
+            ".OMMMMMMO.",
+            "OMMMMMMMMO",
+            "OOMMMMMMOO",
+            "OMOMMMMOMO",
+            "OMCCMMCCMO",
+            "OMCOMMOCMO",
+            "OBMMOOMMBO",
+            "..OOOOOO.."
+        ],
+        colors: { O: "#4A3B32", M: "#8FD9A8", C: "#FFF3E2", B: "#F2A0A0" }
+    },
+    PADDLEPALS_POND_MASTER: {
+        map: [
+            ".Y..YY..Y.",
+            ".YYYYYYYY.",
+            "..YYYYYY..",
+            "..OOOOOO..",
+            ".OMMMMMMO.",
+            "OMMMMMMMMO",
+            "OMCCMMCCMO",
+            "OMCOMMOCMO",
+            "OBMMOOMMBO",
+            "..OOOOOO.."
+        ],
+        colors: { O: "#4A3B32", Y: "#F2C14E", M: "#8FD9A8", C: "#FFF3E2", B: "#F2A0A0" }
     }
 };
 
@@ -4736,6 +4854,10 @@ const ACHIEVEMENT_EVENT_CRITERIA = {
     // True once the same game event has been claimed at least once.
     event_seen: function (eventFacts) {
         return eventFacts.count >= 1;
+    },
+    // True once the same game event has been claimed at least three times.
+    event_count_3: function (eventFacts) {
+        return eventFacts.count >= 3;
     }
 };
 
@@ -24660,12 +24782,12 @@ syncSoundUI();
 })();
 
 /* ==================================================================
-   PART 5-N — PADDLEPALS module (content 091-20261225)
+   PART 5-N — PADDLEPALS module (content 094-20261230)
    PRIVATE to PADDLEPALS. Shared: the contract, the PART 1 pixel
    helpers, the one-pixel fonts, readBest / saveBest, playSoundCue with
    a registered cue name, motionIsReduced, holdEnding /
-   endingHoldActive, and msgEl / scoreEl / bestEl. Paint through
-   paint(ctx) only.
+   endingHoldActive, reportAchievementEvent, and msgEl / scoreEl /
+   bestEl. Paint through paint(ctx) only.
    ==================================================================
    HOW THIS GAME WORKS
    - PADDLEPALS is a cozy pond rally. YOU are the mint frog on the
@@ -24691,8 +24813,8 @@ syncSoundUI();
      palette and real animated decor: POND has shimmer, twinkles, a
      dragonfly, fish shadows and drifting lilies; NIGHT has a moon and
      star reflections with drifting fireflies; AUTUMN has tumbling
-     leaves and warm glints. A fresh start and a return to the card
-     restore MEDIUM and POND, while a rematch keeps the chosen pair.
+     leaves and warm glints. A fresh start, a return to the card and
+     choosing again after the ending all restore MEDIUM and POND.
    - The berry leaves a paddle at an angle set by where it landed:
      hit with the edge to send it wide, hit with the middle to send it
      straight. Every paddle hit speeds the berry up by six percent, up
@@ -24709,10 +24831,18 @@ syncSoundUI();
      its breakdown and NEW BEST! when earned. That art and those score
      details stay on screen for the entire ending; there is no swap
      to a separate results card. When the hold ends the same scene
-     stays and a blinking replay prompt appears inside the frame. A tap, the
-     action pad or any key then starts a fresh match at the countdown
-     with the current difficulty and map. R returns to this how-to
+     stays and a blinking TAP TO CHOOSE AGAIN prompt appears inside
+     the frame. A tap, the action pad, any key or a direction then
+     opens the select screen with the fresh defaults MEDIUM and POND,
+     so the next match is chosen afresh. R returns to this how-to
      card; ESC leaves to the shelf after the one-second grace.
+   - Winning a match reports one achievement event for the chosen
+     difficulty (MATCH_WON_EASY, MATCH_WON_MEDIUM or MATCH_WON_HARD)
+     through reportAchievementEvent, before the score and ending
+     change. Each match carries its own match number, so EASY WIN,
+     MEDIUM WIN and HARD WIN unlock on the first win at that
+     difficulty, while POND MASTER unlocks on the third HARD win
+     counted across the whole saved history.
    - The stage is the native 200 x 200 grid. Every sprite, map, icon
      and glyph is drawn one stage pixel at a time. The pals' bodies
      and the 64 px EXPAND-wide bodies are hand-drawn pixel maps; body
@@ -24735,7 +24865,7 @@ syncSoundUI();
 
     const SETTINGS = {
         gameName: "PADDLEPALS",
-        versionNumber: "091-20261225",
+        versionNumber: "094-20261230",
         stageSizePixels: 200,                   // the shared square stage, native art
         saveKey: "KANTMICROGAMES.PADDLEPALS.best", // label only; the shell builds the real key
 
@@ -24915,8 +25045,8 @@ syncSoundUI();
             { x: 92, y: 158, phase: 2.2 }
         ],
         nightStarPeriodSeconds: 2.8,           // one reflected-star twinkle cycle
-        nightMoonX: 140,                       // the reflected crescent's left edge
-        nightMoonY: 112,                       // the reflected crescent's top row
+        nightMoonX: 152,                       // the full moon's left edge in the NIGHT scene
+        nightMoonY: 24,                        // the full moon's top row
         nightFireflySpots: [                   // drifting fireflies with their own blink rhythm
             { x: 46, y: 78, driftX: 9, driftY: 6, phase: 0.0, blink: 1.7 },
             { x: 72, y: 126, driftX: 8, driftY: 5, phase: 1.3, blink: 2.1 },
@@ -24955,15 +25085,180 @@ syncSoundUI();
         wallStoneFirstY: 30,                   // the first stone speck row on the walls
         wallStoneSpacingPixels: 28,            // rows between stone specks
         wallStoneSecondOffsetY: 14,            // the right wall's specks sit lower
-        cattailLeftX: 4,                       // the left wall's cattail
-        cattailLeftY: 36,
-        cattailRightOffsetX: 11,               // the right cattail, in from the right edge
-        cattailRightY: 140,
         bankSproutFirstX: 24,                  // the first bank sprout's column
         bankSproutCount: 4,                    // sprouts along each bank
         bankSproutSpacingPixels: 46,           // pixels between bank sprouts
         bankSproutHeightPixels: 3,             // a bank sprout's stem height
         bankSproutSwayPixels: 1,               // how far a sprout leaf sways
+
+        /* ----- v7 art refresh: water, banks, walls and hand-drawn dressing ----- */
+        wallShadePixels: 2,                    // shaded strip inside each wall edge
+        wallShadeAlpha: 0.4,                   // how strong the wall shade strip is
+        wallHighlightAlpha: 0.45,              // how bright the outer wall highlight is
+        wallDecorAlpha: 0.96,                  // wall and bank dressing strength
+        shoreShadowPixels: 1,                  // shadow row beside each waterline strip
+        waterCausticAlpha: 0.3,                // calm caustic dash strength on the water
+        waterCausticSwayPixels: 2,             // how far a caustic dash sways
+        waterCausticSwaySeconds: 4.8,          // one caustic sway cycle
+        pondGlintPeriodSeconds: 2.6,           // one warm sun glint twinkle cycle
+        causticSpots: [                        // fixed caustic dashes across POND water
+            { x: 20, y: 34, len: 10, phase: 0.0 }, { x: 60, y: 40, len: 7, phase: 1.1 },
+            { x: 120, y: 30, len: 9, phase: 2.2 }, { x: 164, y: 44, len: 8, phase: 3.0 },
+            { x: 34, y: 70, len: 8, phase: 0.7 }, { x: 86, y: 78, len: 11, phase: 1.8 },
+            { x: 142, y: 84, len: 7, phase: 2.9 }, { x: 22, y: 112, len: 9, phase: 3.7 },
+            { x: 102, y: 120, len: 10, phase: 4.4 }, { x: 162, y: 116, len: 8, phase: 0.4 },
+            { x: 48, y: 152, len: 7, phase: 2.1 }, { x: 122, y: 158, len: 9, phase: 4.9 },
+            { x: 80, y: 172, len: 8, phase: 5.5 }, { x: 166, y: 170, len: 6, phase: 1.5 }
+        ],
+        pondGlintSpots: [                      // warm sun glints twinkling on POND
+            { x: 44, y: 46, phase: 0.2 }, { x: 112, y: 58, phase: 1.5 },
+            { x: 152, y: 96, phase: 2.8 }, { x: 76, y: 132, phase: 4.1 }
+        ],
+        pondFishAlpha: 0.62,                   // how bright the two coloured POND fish are
+        nightMoonHaloAlpha: 0.16,              // soft glow ring around the NIGHT full moon
+        nightMoonHaloSizePixels: 20,           // outer moon halo square
+        nightMoonHaloInsetPixels: 4,           // outer halo inset from the moon origin
+        nightMoonInnerHaloInsetPixels: 2,      // inner halo inset from the moon origin
+        nightMoonPathPeriodSeconds: 3.4,       // one moon-path reflection shimmer cycle
+        nightMoonPathSpots: [                  // shimmering moon-path dashes under the moon
+            { x: 150, y: 42, wide: 5, phase: 0.2 }, { x: 146, y: 48, wide: 4, phase: 1.4 },
+            { x: 154, y: 54, wide: 5, phase: 2.5 }, { x: 148, y: 60, wide: 6, phase: 0.8 },
+            { x: 152, y: 67, wide: 4, phase: 3.3 }, { x: 144, y: 74, wide: 5, phase: 4.4 },
+            { x: 150, y: 81, wide: 6, phase: 1.9 }, { x: 146, y: 89, wide: 4, phase: 5.1 },
+            { x: 152, y: 97, wide: 5, phase: 2.9 }, { x: 148, y: 105, wide: 4, phase: 4.0 },
+            { x: 150, y: 113, wide: 3, phase: 0.5 }
+        ],
+        nightFireflyHaloAlpha: 0.24,           // soft halo strength around each NIGHT firefly
+        butterflyFlapSeconds: 0.22,            // one butterfly wing-beat frame
+        butterflyOrbitSeconds: 6.8,            // one gentle butterfly loop
+        butterflySpots: [                      // two butterflies dancing over POND
+            { x: 62, y: 42, radiusX: 10, radiusY: 6, phase: 0.0 },
+            { x: 132, y: 148, radiusX: 8, radiusY: 5, phase: 2.2 }
+        ],
+        autumnWaterRippleSpots: [              // fixed warm ripple dashes on AUTUMN water
+            { x: 30, y: 36, wide: 8 }, { x: 96, y: 50, wide: 6 },
+            { x: 150, y: 36, wide: 7 }, { x: 56, y: 104, wide: 7 },
+            { x: 132, y: 122, wide: 8 }, { x: 88, y: 166, wide: 6 }
+        ],
+        pondDressing: [                        // POND reeds, pebbles, flowers and little friends
+            { kind: "reed", x: 2, y: 18 }, { kind: "stone", x: 3, y: 34 },
+            { kind: "flower", x: 3, y: 46 }, { kind: "grass", x: 2, y: 58 },
+            { kind: "clover", x: 4, y: 70 }, { kind: "mushroom", x: 3, y: 84 },
+            { kind: "cattail", x: 2, y: 96 }, { kind: "stone", x: 5, y: 114 },
+            { kind: "flower", x: 2, y: 126 }, { kind: "grass", x: 4, y: 138 },
+            { kind: "reed", x: 2, y: 150 }, { kind: "shell", x: 3, y: 166 },
+            { kind: "clover", x: 4, y: 176 },
+            { kind: "reed", x: 190, y: 16 }, { kind: "flower", x: 191, y: 34 },
+            { kind: "stone", x: 191, y: 44 }, { kind: "cattail", x: 190, y: 56 },
+            { kind: "clover", x: 190, y: 72 }, { kind: "grass", x: 190, y: 84 },
+            { kind: "mushroom", x: 191, y: 96 }, { kind: "stone", x: 189, y: 112 },
+            { kind: "flower", x: 191, y: 120 }, { kind: "reed", x: 190, y: 132 },
+            { kind: "shell", x: 190, y: 150 }, { kind: "grass", x: 190, y: 164 },
+            { kind: "clover", x: 192, y: 174 }, { kind: "flower", x: 191, y: 184 },
+            { kind: "grass", x: 66, y: 7 }, { kind: "flower", x: 74, y: 5 },
+            { kind: "clover", x: 80, y: 8 }, { kind: "flower", x: 118, y: 5 },
+            { kind: "grass", x: 128, y: 7 }, { kind: "clover", x: 132, y: 8 },
+            { kind: "grass", x: 56, y: 194 }, { kind: "flower", x: 64, y: 190 },
+            { kind: "clover", x: 72, y: 192 }, { kind: "stone", x: 78, y: 194 },
+            { kind: "clover", x: 116, y: 193 }
+        ],
+        nightDressing: [                       // NIGHT glowing reeds, moonflowers and hill silhouettes
+            { kind: "cattail", x: 2, y: 20 }, { kind: "stone", x: 3, y: 36 },
+            { kind: "flower", x: 3, y: 48 }, { kind: "reed", x: 2, y: 62 },
+            { kind: "grass", x: 2, y: 76 }, { kind: "cattail", x: 2, y: 90 },
+            { kind: "stone", x: 5, y: 108 }, { kind: "flower", x: 2, y: 120 },
+            { kind: "cattail", x: 2, y: 136 }, { kind: "reed", x: 2, y: 150 },
+            { kind: "stone", x: 3, y: 168 }, { kind: "grass", x: 2, y: 182 },
+            { kind: "reed", x: 190, y: 18 }, { kind: "flower", x: 191, y: 34 },
+            { kind: "stone", x: 191, y: 46 }, { kind: "cattail", x: 190, y: 58 },
+            { kind: "grass", x: 190, y: 74 }, { kind: "reed", x: 190, y: 88 },
+            { kind: "stone", x: 190, y: 106 }, { kind: "flower", x: 191, y: 118 },
+            { kind: "cattail", x: 190, y: 134 }, { kind: "cattail", x: 190, y: 148 },
+            { kind: "grass", x: 190, y: 164 }, { kind: "stone", x: 190, y: 176 },
+            { kind: "nighthill", x: 64, y: 3 }, { kind: "flower", x: 80, y: 6 },
+            { kind: "nighthill", x: 116, y: 4 }, { kind: "grass", x: 133, y: 8 },
+            { kind: "nighthill", x: 56, y: 191 }, { kind: "flower", x: 74, y: 192 },
+            { kind: "grass", x: 80, y: 194 }, { kind: "grass", x: 116, y: 193 }
+        ],
+        autumnDressing: [                      // AUTUMN golden reeds, pumpkins, acorns and leaf piles
+            { kind: "cattail", x: 2, y: 18 }, { kind: "pumpkin", x: 1, y: 32 },
+            { kind: "acorn", x: 3, y: 42 }, { kind: "reed", x: 2, y: 52 },
+            { kind: "leafpile", x: 1, y: 68 }, { kind: "mushroom", x: 3, y: 78 },
+            { kind: "cattail", x: 2, y: 90 }, { kind: "acorn", x: 3, y: 106 },
+            { kind: "pumpkin", x: 1, y: 112 }, { kind: "stone", x: 3, y: 124 },
+            { kind: "reed", x: 2, y: 136 }, { kind: "leafpile", x: 1, y: 152 },
+            { kind: "mushroom", x: 3, y: 162 }, { kind: "acorn", x: 3, y: 174 },
+            { kind: "grass", x: 2, y: 182 },
+            { kind: "reed", x: 190, y: 16 }, { kind: "pumpkin", x: 190, y: 30 },
+            { kind: "acorn", x: 191, y: 42 }, { kind: "cattail", x: 190, y: 52 },
+            { kind: "leafpile", x: 190, y: 68 }, { kind: "pumpkin", x: 190, y: 80 },
+            { kind: "stone", x: 191, y: 92 }, { kind: "reed", x: 190, y: 104 },
+            { kind: "mushroom", x: 191, y: 116 }, { kind: "acorn", x: 191, y: 128 },
+            { kind: "cattail", x: 190, y: 140 }, { kind: "leafpile", x: 190, y: 156 },
+            { kind: "stone", x: 191, y: 170 }, { kind: "grass", x: 190, y: 180 },
+            { kind: "acorn", x: 64, y: 5 }, { kind: "pumpkin", x: 72, y: 4 },
+            { kind: "mushroom", x: 118, y: 6 }, { kind: "acorn", x: 128, y: 5 },
+            { kind: "leafpile", x: 116, y: 9 },
+            { kind: "leafpile", x: 56, y: 194 }, { kind: "pumpkin", x: 66, y: 190 },
+            { kind: "acorn", x: 78, y: 193 }, { kind: "mushroom", x: 118, y: 193 }
+        ],
+
+        /* ----- v7 art refresh: select chips, card vignette, ending frame and preview ----- */
+        selectChipIconSizePixels: 8,           // tiny pip or map swatch icon inside a chip
+        selectChipIconGapPixels: 3,            // gap between a chip icon and its label
+        selectPipSizePixels: 2,                // one difficulty pip's width and height
+        selectPipGapPixels: 1,                 // gap between difficulty pips
+        selectChipRingInsetPixels: 1,          // outline drawn just outside a choice chip
+        selectUnderlineInsetPixels: 4,         // side inset of the selected chip underline
+        selectUnderlineHeightPixels: 1,        // thickness of the selected chip underline
+        cardVignetteFrogLeftX: 40,             // the cheering frog in the how-to card vignette
+        cardVignetteNewtLeftX: 124,            // the cheering newt in the how-to card vignette
+        cardVignetteTopY: 140,                 // both vignette pals' top row
+        cardVignetteBerryX: 96,                // the little berry between them
+        cardVignetteBerryY: 143,
+        cardVignetteBerryGlintOffsetXPixels: 9, // right-hand gold glint offset from the berry
+        cardVignetteLilyLeftX: 49,             // lily pads under the vignette pals
+        cardVignetteLilyRightX: 133,
+        cardVignetteLilyY: 156,
+        cardCornerFlourishInsetPixels: 8,      // corner motifs inside the card frame
+        cardCornerFlourishArmPixels: 4,        // each corner flourish's arm length
+        endingFrameTrimPixels: 3,              // map-toned trim band thickness
+        endingFramePanelInsetPixels: 5,        // parchment panel inset from the window edge
+        endingTrimShadeInsetPixels: 2,         // darker inner trim line inset
+        endingBannerPadXPixels: 6,             // title banner padding left and right
+        endingBannerPadYPixels: 2,             // title banner padding above and below
+        endingBannerHeightPixels: 14,          // title banner height
+        endingCornerMotifInsetPixels: 2,       // corner motifs inset inside the parchment
+        endingSparkleExtraInsetPixels: 4,      // sparkles sit just past the corner motif
+        endingSparkleBottomLiftPixels: 7,      // loss raindrops sit a pixel above their sparkle slot
+        previewWallWidthPixels: 8,             // side wall strip width in the shelf preview
+        previewTopBankSegments: [              // dressed bank pieces beside the title
+            { x: 0, y: 0, width: 56, height: 7 },
+            { x: 144, y: 0, width: 56, height: 7 }
+        ],
+        previewBottomBankSegments: [           // dressed bank pieces under the scene corners
+            { x: 0, y: 88, width: 56, height: 8 },
+            { x: 144, y: 88, width: 56, height: 8 }
+        ],
+        previewDressing: [                     // small POND decorations in the preview crop
+            { kind: "cattail", x: 1, y: 16 }, { kind: "reed", x: 1, y: 40 },
+            { kind: "flower", x: 2, y: 64 }, { kind: "clover", x: 2, y: 76 },
+            { kind: "grass", x: 2, y: 86 },
+            { kind: "reed", x: 192, y: 12 }, { kind: "cattail", x: 193, y: 36 },
+            { kind: "flower", x: 194, y: 58 }, { kind: "stone", x: 194, y: 72 },
+            { kind: "grass", x: 194, y: 84 },
+            { kind: "grass", x: 12, y: 3 }, { kind: "flower", x: 20, y: 1 },
+            { kind: "clover", x: 30, y: 3 }, { kind: "stone", x: 42, y: 3 },
+            { kind: "flower", x: 150, y: 1 }, { kind: "grass", x: 160, y: 3 },
+            { kind: "stone", x: 170, y: 3 }, { kind: "flower", x: 180, y: 1 },
+            { kind: "flower", x: 12, y: 88 }, { kind: "clover", x: 24, y: 91 },
+            { kind: "stone", x: 34, y: 91 }, { kind: "mushroom", x: 42, y: 88 },
+            { kind: "clover", x: 150, y: 91 }, { kind: "flower", x: 160, y: 88 },
+            { kind: "mushroom", x: 170, y: 88 }, { kind: "grass", x: 180, y: 90 }
+        ],
+        previewButterflySpots: [               // two butterflies in the preview crop
+            { x: 132, y: 24 }, { x: 52, y: 34 }
+        ],
 
         /* ----- how-to card and persistent ending layout ----- */
         cardLeftX: 2,                          // card plate left edge
@@ -24985,6 +25280,7 @@ syncSoundUI();
         selectMapChipTop: 94,                  // the POND / NIGHT / AUTUMN chips
         selectHintLevelY: 122,                 // the LEFT RIGHT DIFFICULTY hint row
         selectHintMapY: 134,                   // the UP DOWN MAP hint row
+        selectHintPlateAlpha: 0.84,            // cream ribbon behind each hint row
         selectChipHeightPixels: 16,            // one choice chip's height
         selectChipPadPixels: 4,                // space beside each chip's text
         selectChipGapPixels: 4,                // space between choice chips
@@ -25073,6 +25369,19 @@ syncSoundUI();
             blush: "#F2A0A0",      // cheek blush on both pals
             tongue: "#EF7E87",     // the EXPAND comedy tongue
             gold: "#F2C14E",       // the winner title, pip sparkle and frame dots
+            mintLight: "#C4F4CE",  // sunlit highlight on the frog's mint skin
+            peachLight: "#FFDFC4", // sunlit highlight on the newt's peach skin
+            waterLight: "#8FE3D8", // caustic dashes and bright water glints
+            sandShade: "#C9AF72",  // bank shadows, stone and cattail shade
+            grass: "#6CB45A",      // fresh bank grass and reed leaves
+            grassShade: "#3F7A4A", // shaded grass, stems and wall shadows
+            stone: "#C7BFA8",      // warm pebble bodies
+            stoneShade: "#8F8774", // pebble shadows
+            bloom: "#F7A8B8",      // little pink pond flowers and mushroom caps
+            bloomLight: "#FFD9E0", // flower highlights and moonlit shell edges
+            lilyShade: "#3F8450",  // shaded lily pad rim
+            fish: "#F2A65A",       // the little orange koi in POND
+            fishShade: "#D97F3C",  // koi fin and belly shading
         },
 
         /* ----- the NIGHT map palette (a moonlit variant of the pond) ----- */
@@ -25091,7 +25400,20 @@ syncSoundUI();
             reed: "#3F6B4A",       // darker night reeds
             blush: "#F2A0A0",
             tongue: "#EF7E87",
-            gold: "#F2C14E"        // the moon-gold accents
+            gold: "#F2C14E",       // the moon-gold accents
+            mintLight: "#BCEFCB",  // moonlit highlight on the frog's mint skin
+            peachLight: "#FFD9BC", // moonlit highlight on the newt's peach skin
+            waterLight: "#6D9DC8", // moonlit caustics and water highlights
+            sandShade: "#8B846C",  // moonlit bank shadows and reeds
+            grass: "#4E7E78",      // cool bank grass and reed leaves
+            grassShade: "#2C4A52", // shaded night grass and silhouettes
+            stone: "#8C96B4",      // moonlit pebbles
+            stoneShade: "#5C6688", // pebble shadows
+            bloom: "#BEB8F2",      // pale lavender night blossoms
+            bloomLight: "#EDE9FF", // moonlit petal highlights
+            lilyShade: "#2C5148",  // shaded night lily pad rim
+            fish: "#7C9BE0",       // a pale blue night fish
+            fishShade: "#4B66B0"   // night fish fins
         },
 
         /* ----- the AUTUMN map palette (a warm variant of the pond) ----- */
@@ -25099,8 +25421,8 @@ syncSoundUI();
             ink: "#3B2F27",        // the usual warm ink
             sand: "#E8C88A",       // warmer autumn sand
             cream: "#FFF3E2",
-            pondDeep: "#3F7A5F",   // the greenish autumn water
-            pondMid: "#6FA88A",    // the autumn shimmer bands
+            pondDeep: "#4A7A55",   // the golden-green autumn water
+            pondMid: "#7FA36A",    // the autumn shimmer bands
             mint: "#8FD9A8",
             mintShade: "#5FAE7C",
             peach: "#F2B48C",
@@ -25110,7 +25432,20 @@ syncSoundUI();
             reed: "#B5762A",       // golden autumn reeds
             blush: "#F2A0A0",
             tongue: "#EF7E87",
-            gold: "#F2C14E"        // the harvest-gold accents
+            gold: "#F2C14E",       // the harvest-gold accents
+            mintLight: "#C4F4CE",  // sunlit highlight on the frog's mint skin
+            peachLight: "#FFDFC4", // sunlit highlight on the newt's peach skin
+            waterLight: "#C4C87A", // warm caustic dashes on autumn water
+            sandShade: "#BE9556",  // warm bank shadows and reeds
+            grass: "#C99A3E",      // golden bank grass and reed leaves
+            grassShade: "#8F6528", // russet grass shadows and stems
+            stone: "#D2B88E",      // warm harvest pebbles
+            stoneShade: "#9E8358", // pebble shadows
+            bloom: "#F2A65A",      // amber autumn blossoms and mushroom caps
+            bloomLight: "#FFD9A0", // warm petal highlights
+            lilyShade: "#8C6A24",  // shaded golden lily pad rim
+            fish: "#E8A04A",       // amber fish-tone accents and pumpkin shade
+            fishShade: "#B8722A"   // deep russet accents
         }
     };
 
@@ -25120,46 +25455,48 @@ syncSoundUI();
 
     /* ---------- PADDLEPALS sprite maps (all prefixed, all local) ---------- */
 
-    // The frog's hand-drawn body: an ink outline, mint skin, a cream belly and
-    // a shaded bottom edge. The eyes and mouth are mood overlays painted later.
+    // The frog's hand-drawn body (36 x 12): an ink outline, mint skin with a
+    // sunlit highlight and a soft shoulder spot, a cream belly and a shaded
+    // bottom edge. The eyes, mouth and blush are mood overlays painted later.
     const FROG_MAP = [
         "..IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII..",
         ".IMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMI.",
-        "IMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMI",
-        "IMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMI",
-        "IMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMI",
-        "IMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMI",
-        "IMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMI",
+        "IMMMLLLLLMMMMMMMMMMMMMMMMMMMMMMMMMMI",
+        "IMMLLLMMMMMMMMMMMMMMMMMMMMMMMMMMMMMI",
+        "IMLLMMMMMMMMMMMMMMMMMMMMMMMMMSSSMMMI",
+        "IMLMMMMMMMMMMMMMMMMMMMMMMMMMMSSSMMMI",
+        "IMMMMMMMMMMMMMMMMMMMMMMMMMMMSSSMMMMI",
         "IMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMI",
         "IMMMMMMMMMCCCCCCCCCCCCCCCCMMMMMMMMMI",
         "ISSSSSSSSSCCCCCCCCCCCCCCCCSSSSSSSSSI",
         ".ISSSSSSSSCCCCCCCCCCCCCCCCSSSSSSSSSI",
         "..IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII."
     ];
-    // The same frog stretched wide for EXPAND: the middle columns are widened,
-    // so the outline and belly stay crisp at 64 px.
+    // The same frog stretched wide for EXPAND (64 x 12): the middle columns
+    // widen so the outline, highlights and belly stay crisp at 64 px.
     const FROG_EXPAND_MAP = [
         "..IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII..",
         ".IMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMI.",
-        "IMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMI",
-        "IMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMI",
-        "IMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMI",
-        "IMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMI",
-        "IMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMI",
+        "IMMMMLLLLLLLLLLMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMI",
+        "IMMMLLLLLMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMI",
+        "IMMLLLMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMSSSSMMMMMMMI",
+        "IMMLMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMSSSSMMMMMMMI",
+        "IMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMSSSSMMMMMMMMI",
         "IMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMI",
         "IMMMMMMMMMCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCMMMMMMMMMI",
         "ISSSSSSSSSCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCSSSSSSSSSI",
         ".ISSSSSSSSCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCSSSSSSSSSI",
         "..IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII."
     ];
-    // The newt's hand-drawn body: peach skin with shaded back spots and a belly.
+    // The newt's hand-drawn body (36 x 12): peach skin with sunlit highlights,
+    // shoulder spots, tiny back spots, a cream belly and a shaded lower edge.
     const NEWT_MAP = [
         "..IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII..",
         ".IPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPI.",
+        "IPLLLPSSSSPPPPPPPPPPPPPPPPSSSSPLLLPI",
         "IPPPPPSSSSPPPPPPPPPPPPPPPPSSSSPPPPPI",
-        "IPPPPPSSSSPPPPPPPPPPPPPPPPSSSSPPPPPI",
-        "IPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPI",
-        "IPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPI",
+        "IPPLLPPPPPPPPSSPPPPPPSSPPPPPPPPLLPPI",
+        "IPPLPPPPPPPPPPPPPPPPPPPPPPPPPPPPLPPI",
         "IPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPI",
         "IPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPI",
         "IPPPPPPPPPCCCCCCCCCCCCCCCCPPPPPPPPPI",
@@ -25167,15 +25504,15 @@ syncSoundUI();
         ".ISSSSSSSSCCCCCCCCCCCCCCCCSSSSSSSSSI",
         "..IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII."
     ];
-    // The same newt stretched wide for EXPAND: its back spots stay near
-    // the shoulders and the belly widens with the body to 64 px.
+    // The same newt stretched wide for EXPAND (64 x 12): its shoulder spots
+    // stay near the ends and the highlights and belly widen with the body.
     const NEWT_EXPAND_MAP = [
         "..IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII..",
         ".IPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPI.",
+        "IPPLLLPPPSSSSPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPSSSSPPPLLLPPI",
         "IPPPPPPPPSSSSPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPSSSSPPPPPPPPI",
-        "IPPPPPPPPSSSSPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPSSSSPPPPPPPPI",
-        "IPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPI",
-        "IPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPI",
+        "IPPPLLPPPPPPPPPPPPPPPPPPSSPPPPPPPPPPPPSSPPPPPPPPPPPPPPPPPPLLPPPI",
+        "IPPPLPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPLPPPI",
         "IPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPI",
         "IPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPI",
         "IPPPPPPPPPPCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCPPPPPPPPPPI",
@@ -25185,9 +25522,9 @@ syncSoundUI();
     ];
     // The body colour maps follow the active map palette through
     // applyMapPalette, so the pals keep their colours on every map.
-    const FROG_BODY_COLORS = { M: PALETTE.mint, S: PALETTE.mintShade,
+    const FROG_BODY_COLORS = { M: PALETTE.mint, L: PALETTE.mintLight, S: PALETTE.mintShade,
         C: PALETTE.cream, I: PALETTE.ink };
-    const NEWT_BODY_COLORS = { P: PALETTE.peach, S: PALETTE.peachShade,
+    const NEWT_BODY_COLORS = { P: PALETTE.peach, L: PALETTE.peachLight, S: PALETTE.peachShade,
         C: PALETTE.cream, I: PALETTE.ink };
 
     // The berry: a red disc with a cream shine and a little leaf.
@@ -25215,34 +25552,40 @@ syncSoundUI();
     const BERRY_COLORS = { R: PALETTE.berryRed, H: PALETTE.berryLight,
         L: PALETTE.reed, W: PALETTE.cream };
 
-    // A lily pad with its notch cut out of the right side.
+    // A hand-drawn lily pad (17 x 10) with its notch cut out of the right
+    // side, a shaded rim and a soft leafy highlight.
     const LILY_PAD_MAP = [
-        "....GGGGGGG....",
-        "..GGGGGGGGGG...",
-        ".GGGGGGGGGGG...",
-        ".GGGGGGG.......",
-        "GGGGGGG........",
-        "GGGGGGGG.......",
-        ".GGGGGGGGGG....",
-        "..GGGGGGGGGG...",
-        "....GGGGGGG...."
+        "....GGGGGGGG.....",
+        "..GGGGGGGGGGGG...",
+        ".GLLLLGGGGGGGGG..",
+        ".GGGGGGGGGGGG....",
+        "GGGGGGGGGGG......",
+        "GGGGGGGGGGGG.....",
+        ".GGGGGGGGGGGGG...",
+        "..GGGSSGGGGGGG...",
+        "....GGGGGGGG.....",
+        "......GGGG......."
     ];
-    const LILY_PAD_COLORS = { G: PALETTE.reed };
+    const LILY_PAD_COLORS = { G: PALETTE.reed, S: PALETTE.lilyShade, L: PALETTE.grass };
 
-    // A tiny blush flower with a cream centre for the first lily pad.
+    // A tiny five-pixel blossom with a gold heart and a short stem; it rides
+    // the lily pads in every map's own palette.
     const LILY_FLOWER_MAP = [
-        ".B.",
-        "BWB",
-        ".B."
+        ".BBB.",
+        "BLLLB",
+        "BLGLB",
+        ".BBB.",
+        "..S.."
     ];
-    const LILY_FLOWER_COLORS = { B: PALETTE.blush, W: PALETTE.cream };
+    const LILY_FLOWER_COLORS = { B: PALETTE.bloom, L: PALETTE.bloomLight,
+        G: PALETTE.gold, S: PALETTE.grassShade };
 
     // The dragonfly guest, wings spread and wings folded, one frame each.
     const DRAGONFLY_MAPS = [
         [
             "....I....",
             "WWW.I.WWW",
-            "....I....",
+            "..B.I.B..",
             "WWW.I.WWW",
             "....I....",
             "....I...."
@@ -25250,29 +25593,174 @@ syncSoundUI();
         [
             "....I....",
             ".WW.I.WW.",
-            "....I....",
+            "..B.I.B..",
             ".WW.I.WW.",
             "....I....",
             "....I...."
         ]
     ];
-    const DRAGONFLY_COLORS = { I: PALETTE.ink, W: PALETTE.cream };
+    const DRAGONFLY_COLORS = { I: PALETTE.ink, W: PALETTE.cream, B: PALETTE.bloom };
 
-    // A cattail for the wall corners: a stem, a dark head and a small leaf.
-    const CATTAIL_MAP = [
-        "..II..L.",
-        "..II.LL.",
-        "..II..L.",
-        "..II....",
-        "..II....",
-        "..II....",
-        "..II....",
-        "..II....",
-        "L.II....",
-        ".LII...."
+    // Two little butterflies (7 x 5) with open and folded wings, used as a
+    // gentle POND-only dance over the water.
+    const BUTTERFLY_MAPS = [
+        [
+            "WW...WW",
+            "WWW.WWW",
+            ".WBIBW.",
+            "WWW.WWW",
+            "WW...WW"
+        ],
+        [
+            ".W...W.",
+            "WWW.WWW",
+            ".WBIBW.",
+            "WWW.WWW",
+            ".W...W."
+        ]
     ];
-    const CATTAIL_COLORS = { I: PALETTE.ink, L: PALETTE.reed };
+    const BUTTERFLY_COLORS = { W: PALETTE.bloomLight, B: PALETTE.bloom, I: PALETTE.ink };
 
+    // A golden cattail (6 x 11): stem, leaves and a highlighted head.
+    const CATTAIL_MAP = [
+        ".HHL..",
+        ".HHH..",
+        ".HHH.G",
+        "..S.GG",
+        "..SGG.",
+        ".GSG..",
+        ".GS...",
+        "..S...",
+        "..S...",
+        "..S...",
+        "..S..."
+    ];
+    const CATTAIL_COLORS = { H: PALETTE.sandShade, L: PALETTE.gold,
+        G: PALETTE.grass, S: PALETTE.grassShade };
+
+    // A fuller reed bundle (7 x 11) with two seeded heads and crossing leaves.
+    const REED_BUNDLE_MAP = [
+        ".H...H.",
+        ".H...H.",
+        ".H.G.H.",
+        ".S.G.S.",
+        ".SGSGS.",
+        "..SGS..",
+        "..SGS..",
+        "..SSS..",
+        "..SSS..",
+        "..SSS..",
+        "..SSS.."
+    ];
+
+    // Bank and wall dressing maps: pebbles, grass tufts, clover, flowers,
+    // mushrooms, shells, fish, pumpkins, acorns, leaf piles and night hills.
+    const STONE_MAP = [
+        ".WWS.",
+        "WSSSD",
+        ".DDD."
+    ];
+    const STONE_COLORS = { W: PALETTE.waterLight, S: PALETTE.stone, D: PALETTE.stoneShade };
+    const GRASS_TUFT_MAP = [
+        ".G.G.",
+        "GGSGG",
+        "GSGSG",
+        ".GGG."
+    ];
+    const GRASS_COLORS = { G: PALETTE.grass, S: PALETTE.grassShade };
+    const CLOVER_MAP = [
+        ".G.G.",
+        "GSGSG",
+        "GSGSG",
+        ".GGG."
+    ];
+    const CLOVER_COLORS = { G: PALETTE.grass, S: PALETTE.grassShade };
+    const FLOWER_MAP = [
+        ".BBB.",
+        "BLLLB",
+        "BLGLB",
+        ".BSB.",
+        "..S.."
+    ];
+    const FLOWER_COLORS = { B: PALETTE.bloom, L: PALETTE.bloomLight,
+        G: PALETTE.gold, S: PALETTE.grassShade };
+    const MUSHROOM_MAP = [
+        ".CCC.",
+        "CWCDC",
+        "CCCCC",
+        "..W..",
+        "..W.."
+    ];
+    const MUSHROOM_COLORS = { C: PALETTE.bloom, D: PALETTE.sandShade, W: PALETTE.cream };
+    const SHELL_MAP = [
+        ".LLL.",
+        "LMLML",
+        ".LLL.",
+        "..W.."
+    ];
+    const SHELL_COLORS = { L: PALETTE.bloomLight, M: PALETTE.bloom, W: PALETTE.cream };
+    const FISH_MAP = [
+        "..FFFF...",
+        ".FWFFFF.F",
+        "FFFFSFFFF",
+        ".FFFFFF.F",
+        "..FFFF..."
+    ];
+    const FISH_COLORS = { F: PALETTE.fish, S: PALETTE.fishShade, W: PALETTE.cream };
+    const PUMPKIN_MAP = [
+        "...SS....",
+        "..OOOOO..",
+        ".OOOOOOO.",
+        "OOLOOOOOO",
+        "ODDOOOOOO",
+        ".OOOOOOO.",
+        "..OOOOO.."
+    ];
+    const PUMPKIN_COLORS = { O: PALETTE.gold, D: PALETTE.fish,
+        S: PALETTE.grassShade, L: PALETTE.cream };
+    const ACORN_MAP = [
+        ".CCC.",
+        "CCCCC",
+        "CCLCC",
+        ".NNN.",
+        "NNNNN",
+        ".NNN."
+    ];
+    const ACORN_COLORS = { C: PALETTE.reed, N: PALETTE.sandShade, L: PALETTE.cream };
+    const LEAF_PILE_MAP = [
+        ".L.G..S..",
+        "LGLGSLGL.",
+        "GLGLLGLGS",
+        ".GGGSGGG."
+    ];
+    const NIGHT_HILL_MAP = [
+        "....WWWW........",
+        "..WWWWWWWWW.....",
+        ".WWWWWWWWWWWW...",
+        "WWWWWWWWWWWWWW..",
+        "WWWWWWWWWWWWWWW.",
+        ".WWW.WW.WW.WW.W.",
+        "..W...W..W..W..."
+    ];
+    const NIGHT_HILL_COLORS = { W: PALETTE.ink, G: PALETTE.grassShade };
+
+    // Every dressing item kind maps to one pixel map; the live colour maps
+    // follow PALETTE through applyMapPalette, and the preview supplies its
+    // own fixed POND colour set for the same kinds.
+    const DRESSING_MAPS = {
+        reed: REED_BUNDLE_MAP,
+        cattail: CATTAIL_MAP,
+        grass: GRASS_TUFT_MAP,
+        clover: CLOVER_MAP,
+        flower: FLOWER_MAP,
+        stone: STONE_MAP,
+        mushroom: MUSHROOM_MAP,
+        shell: SHELL_MAP,
+        pumpkin: PUMPKIN_MAP,
+        acorn: ACORN_MAP,
+        leafpile: LEAF_PILE_MAP,
+        nighthill: NIGHT_HILL_MAP
+    };
     // A cherry-like filled score token: a gold stem, ink outline, side
     // tint fruit and a cream shine. Empty tokens use a hollow ring map,
     // so filled and empty differ in shape as well as colour.
@@ -25302,19 +25790,25 @@ syncSoundUI();
         G: PALETTE.gold };
     const TOKEN_EMPTY_COLORS = { I: PALETTE.ink };
 
-    // The reflected NIGHT crescent moon: cream pixels with an ink shadow.
+    // The full NIGHT moon (12 x 12): cream light, soft craters and a bright
+    // glint; paintMapDecor adds its halo and shimmering water path.
     const MOON_MAP = [
-        "..CCCC..",
-        ".CCCC...",
-        "CCC.....",
-        "CCC.....",
-        "CCC.....",
-        "CCCC....",
-        ".CCCC...",
-        "..CCCC.."
+        "...CCCCCC...",
+        ".CCCCCCCCCC.",
+        "CCCCCCCCCCCC",
+        "CCCGGCCCCCCC",
+        "CCCGGCCCCCCC",
+        "CCCCCCCHHCCC",
+        "CCCCCCCHHCCC",
+        "CCCCCCCCCCCC",
+        "CCCGGCCCCCCC",
+        "CCCGGCCCCCCC",
+        ".CCCCCCCCCC.",
+        "...CCCCCC..."
     ];
-    const MOON_COLORS = { C: PALETTE.cream };
+    const MOON_COLORS = { C: PALETTE.cream, G: PALETTE.gold, H: PALETTE.waterLight };
 
+    // A soft ink fish shadow that sits just under each coloured koi.
     const FISH_SHADOW_MAP = [
         ".BB...",
         "BBBB..",
@@ -25326,16 +25820,92 @@ syncSoundUI();
     const LEAF_MAPS = [
         [
             ".L.",
-            "LGL",
+            "LGS",
             ".L."
         ],
         [
             "LL.",
-            ".GL",
-            "..L"
+            ".GS",
+            "..S"
         ]
     ];
-    const LEAF_COLORS = { L: PALETTE.reed, G: PALETTE.gold };
+    const LEAF_COLORS = { L: PALETTE.reed, G: PALETTE.gold, S: PALETTE.fish };
+
+    // Live colour maps for every dressing kind; references stay current
+    // because applyMapPalette updates each colour map in place.
+    const DRESSING_LIVE_COLORS = {
+        reed: CATTAIL_COLORS,
+        cattail: CATTAIL_COLORS,
+        grass: GRASS_COLORS,
+        clover: CLOVER_COLORS,
+        flower: FLOWER_COLORS,
+        stone: STONE_COLORS,
+        mushroom: MUSHROOM_COLORS,
+        shell: SHELL_COLORS,
+        pumpkin: PUMPKIN_COLORS,
+        acorn: ACORN_COLORS,
+        leafpile: LEAF_COLORS,
+        nighthill: NIGHT_HILL_COLORS
+    };
+
+    // Fixed map-swatch icons for the SELECT chips and the ending corner
+    // motifs: each swatch keeps its own map's colours even when unselected.
+    const SELECT_LILY_SWATCH_MAP = [
+        "........",
+        "........",
+        "..BBB...",
+        ".GGGGG..",
+        "GGLGGGG.",
+        ".GGGGG..",
+        "..GGG...",
+        "........"
+    ];
+    const SELECT_LILY_SWATCH_COLORS = { G: SETTINGS.palette.reed,
+        L: SETTINGS.palette.lilyShade, B: SETTINGS.palette.bloom };
+    const SELECT_MOON_SWATCH_MAP = [
+        "DDDDDDDD",
+        "DDDDDCDD",
+        "DDGGDDDD",
+        "DDDCCDDD",
+        "DDCCDDDD",
+        "DDCCDDDD",
+        "DDDCCDDD",
+        "DDDDDDDD"
+    ];
+    const SELECT_MOON_SWATCH_COLORS = { D: SETTINGS.nightPalette.pondDeep,
+        C: SETTINGS.nightPalette.cream, G: SETTINGS.nightPalette.gold };
+    const SELECT_LEAF_SWATCH_MAP = [
+        "........",
+        "........",
+        "...L....",
+        "..LGL...",
+        ".LGSGL..",
+        "..LGL...",
+        "...L....",
+        "........"
+    ];
+    const SELECT_LEAF_SWATCH_COLORS = { L: SETTINGS.autumnPalette.reed,
+        G: SETTINGS.autumnPalette.gold, S: SETTINGS.autumnPalette.fish };
+
+    // Ending-frame decorations whose colours follow the active map palette.
+    const ENDING_SPARKLE_MAP = [
+        "..G..",
+        "..W..",
+        "GWWWG",
+        "..W..",
+        "..G.."
+    ];
+    const ENDING_SPARKLE_COLORS = { G: PALETTE.gold, W: PALETTE.cream };
+    const RAINDROP_MAP = [
+        "..W..",
+        "..W..",
+        ".WWW.",
+        "WLLWW",
+        "WWWWW",
+        ".WWW.",
+        "..W.."
+    ];
+    const RAINDROP_COLORS = { W: PALETTE.waterLight, L: PALETTE.cream };
 
     // A five-pixel diamond that sits beside each EXPAND meter: gold when
     // ready and dimmer pond blue while expanded or refilling.
@@ -25412,6 +25982,7 @@ syncSoundUI();
     let cpuAimOffset = 0;               // the newt's aim drift, fixed for the match
 
     let rippleList = [];                // live ripple rings
+    let matchSerial = 0;                // this visit's match number, sent with win events
 
     let messageText = "block the berry — first to four wins the pond";
     let scoreShown = null;              // last score written to the chrome chip
@@ -25485,9 +26056,10 @@ syncSoundUI();
         rippleList = [];
     }
 
-    // Fresh match: scores to zero, faces calm, straight into the countdown.
-    // The selected difficulty and map are kept for a rematch.
-    function resetMatch() {
+    // Wipe the round back to calm: scores to zero, faces idle, both pals
+    // centred, the berry at rest, the CPU calm and the ending flags cleared.
+    // The chosen difficulty and map are left untouched.
+    function resetRoundState() {
         clearHeldDirections();
         score = 0;
         youPoints = 0;
@@ -25501,11 +26073,29 @@ syncSoundUI();
         clearFaces();
         resetReach();
         restBerry();
-        selectCpuProfile();
         cpuReactionTimer = 0;
         cpuTargetX = SETTINGS.stageCentreX;
+        cpuAimOffset = 0;
+    }
+
+    // Fresh match from SELECT: wipe the round, take the next match number
+    // for the achievement events and go straight into the countdown with
+    // the chosen difficulty and map.
+    function resetMatch() {
+        resetRoundState();
+        matchSerial += 1;
+        selectCpuProfile();
         cpuAimOffset = (Math.random() * 2 - 1) * cpuAimErrorLimitPixels;
         beginCountdown();
+    }
+
+    // Choose again after the ending's replay prompt: wipe the round, put
+    // the fresh MEDIUM and POND defaults back (with the POND palette) and
+    // open SELECT, so no match starts until the player chooses one there.
+    function chooseAgainFromEnding() {
+        resetRoundState();
+        resetChoicesToDefaults();
+        openSelect();
     }
 
     // Open the game the way a first visit sees it: the how-to card with
@@ -25580,19 +26170,71 @@ syncSoundUI();
         BERRY_COLORS.L = PALETTE.reed;
         BERRY_COLORS.W = PALETTE.cream;
         LILY_PAD_COLORS.G = PALETTE.reed;
-        LILY_FLOWER_COLORS.B = PALETTE.blush;
-        LILY_FLOWER_COLORS.W = PALETTE.cream;
+        LILY_PAD_COLORS.S = PALETTE.lilyShade;
+        LILY_PAD_COLORS.L = PALETTE.grass;
+        LILY_FLOWER_COLORS.B = PALETTE.bloom;
+        LILY_FLOWER_COLORS.L = PALETTE.bloomLight;
+        LILY_FLOWER_COLORS.G = PALETTE.gold;
+        LILY_FLOWER_COLORS.S = PALETTE.grassShade;
         DRAGONFLY_COLORS.I = PALETTE.ink;
         DRAGONFLY_COLORS.W = PALETTE.cream;
-        CATTAIL_COLORS.I = PALETTE.ink;
-        CATTAIL_COLORS.L = PALETTE.reed;
+        DRAGONFLY_COLORS.B = PALETTE.bloom;
+        BUTTERFLY_COLORS.W = PALETTE.bloomLight;
+        BUTTERFLY_COLORS.B = PALETTE.bloom;
+        BUTTERFLY_COLORS.I = PALETTE.ink;
+        CATTAIL_COLORS.H = PALETTE.sandShade;
+        CATTAIL_COLORS.L = PALETTE.gold;
+        CATTAIL_COLORS.G = PALETTE.grass;
+        CATTAIL_COLORS.S = PALETTE.grassShade;
+        STONE_COLORS.W = PALETTE.waterLight;
+        STONE_COLORS.S = PALETTE.stone;
+        STONE_COLORS.D = PALETTE.stoneShade;
+        GRASS_COLORS.G = PALETTE.grass;
+        GRASS_COLORS.S = PALETTE.grassShade;
+        CLOVER_COLORS.G = PALETTE.grass;
+        CLOVER_COLORS.S = PALETTE.grassShade;
+        FLOWER_COLORS.B = PALETTE.bloom;
+        FLOWER_COLORS.L = PALETTE.bloomLight;
+        FLOWER_COLORS.G = PALETTE.gold;
+        FLOWER_COLORS.S = PALETTE.grassShade;
+        MUSHROOM_COLORS.C = PALETTE.bloom;
+        MUSHROOM_COLORS.D = PALETTE.sandShade;
+        MUSHROOM_COLORS.W = PALETTE.cream;
+        SHELL_COLORS.L = PALETTE.bloomLight;
+        SHELL_COLORS.M = PALETTE.bloom;
+        SHELL_COLORS.W = PALETTE.cream;
+        FISH_COLORS.F = PALETTE.fish;
+        FISH_COLORS.S = PALETTE.fishShade;
+        FISH_COLORS.W = PALETTE.cream;
+        PUMPKIN_COLORS.O = PALETTE.gold;
+        PUMPKIN_COLORS.D = PALETTE.fish;
+        PUMPKIN_COLORS.S = PALETTE.grassShade;
+        PUMPKIN_COLORS.L = PALETTE.cream;
+        ACORN_COLORS.C = PALETTE.reed;
+        ACORN_COLORS.N = PALETTE.sandShade;
+        ACORN_COLORS.L = PALETTE.cream;
+        LEAF_COLORS.L = PALETTE.reed;
+        LEAF_COLORS.G = PALETTE.gold;
+        LEAF_COLORS.S = PALETTE.fish;
+        NIGHT_HILL_COLORS.W = PALETTE.ink;
+        NIGHT_HILL_COLORS.G = PALETTE.grassShade;
+        MOON_COLORS.C = PALETTE.cream;
+        MOON_COLORS.G = PALETTE.gold;
+        MOON_COLORS.H = PALETTE.waterLight;
+        FISH_SHADOW_COLORS.B = PALETTE.ink;
+        ENDING_SPARKLE_COLORS.G = PALETTE.gold;
+        ENDING_SPARKLE_COLORS.W = PALETTE.cream;
+        RAINDROP_COLORS.W = PALETTE.waterLight;
+        RAINDROP_COLORS.L = PALETTE.cream;
         EXPAND_ICON_READY_COLORS.G = PALETTE.gold;
         EXPAND_ICON_WAIT_COLORS.G = PALETTE.pondMid;
         FROG_BODY_COLORS.M = PALETTE.mint;
+        FROG_BODY_COLORS.L = PALETTE.mintLight;
         FROG_BODY_COLORS.S = PALETTE.mintShade;
         FROG_BODY_COLORS.C = PALETTE.cream;
         FROG_BODY_COLORS.I = PALETTE.ink;
         NEWT_BODY_COLORS.P = PALETTE.peach;
+        NEWT_BODY_COLORS.L = PALETTE.peachLight;
         NEWT_BODY_COLORS.S = PALETTE.peachShade;
         NEWT_BODY_COLORS.C = PALETTE.cream;
         NEWT_BODY_COLORS.I = PALETTE.ink;
@@ -25605,10 +26247,6 @@ syncSoundUI();
         TOKEN_OPP_COLORS.W = PALETTE.cream;
         TOKEN_OPP_COLORS.G = PALETTE.gold;
         TOKEN_EMPTY_COLORS.I = PALETTE.ink;
-        MOON_COLORS.C = PALETTE.cream;
-        FISH_SHADOW_COLORS.B = PALETTE.ink;
-        LEAF_COLORS.L = PALETTE.reed;
-        LEAF_COLORS.G = PALETTE.gold;
     }
 
     // Copy the chosen difficulty's CPU profile into the active limits.
@@ -25976,10 +26614,20 @@ syncSoundUI();
         syncChrome(true);
     }
 
-    // The match is decided: save the best first, then hand the shell the hold.
+    // The match is decided: report the difficulty's win achievement event,
+    // save the best, then hand the shell the hold. Only a win reports; the
+    // event is chosen by the chosen difficulty alone, never by the map or
+    // score, and never delays or changes the match itself.
     function finishMatch(matchWonByYou) {
         youWon = matchWonByYou;
         if (youWon) {
+            if (difficulty === "easy") {
+                reportAchievementEvent("PADDLEPALS", "MATCH_WON_EASY", { match: matchSerial });
+            } else if (difficulty === "medium") {
+                reportAchievementEvent("PADDLEPALS", "MATCH_WON_MEDIUM", { match: matchSerial });
+            } else if (difficulty === "hard") {
+                reportAchievementEvent("PADDLEPALS", "MATCH_WON_HARD", { match: matchSerial });
+            }
             score += SETTINGS.matchWinBonusPoints;
             setPalMood(YOU, "happy", 0);
             setPalMood(OPP, "droop", 0);
@@ -26218,7 +26866,9 @@ syncSoundUI();
         return motionReduced ? 0 : playTime;
     }
 
-    // Paint the pond: water, shimmer bands and the two banks.
+    // Paint the pond: layered water, calm caustic dashes, warm glints,
+    // twinkling sparkles, the two sand banks and their cream waterline strips.
+    // Decorative motion is driven only by the frozen-under-reduced-motion clock.
     function paintPond(canvasContext) {
         const decorTime = decorTimeSeconds();
         canvasContext.fillStyle = PALETTE.pondDeep;
@@ -26232,6 +26882,20 @@ syncSoundUI();
                 + (bandIndex % 2 === 0 ? shimmerStep : -shimmerStep);
             canvasContext.fillRect(SETTINGS.wallThicknessPixels, bandY,
                 SETTINGS.stageSizePixels - SETTINGS.wallThicknessPixels * 2, 2);
+        }
+        // Two-layer caustic dashes drift gently across the water; reduced
+        // motion freezes their clock so they rest as a calm still pattern.
+        const causticRate = Math.PI * 2 / SETTINGS.waterCausticSwaySeconds;
+        for (let spotIndex = 0; spotIndex < SETTINGS.causticSpots.length; spotIndex++) {
+            const spot = SETTINGS.causticSpots[spotIndex];
+            const sway = Math.round(Math.sin(decorTime * causticRate + spot.phase)
+                * SETTINGS.waterCausticSwayPixels);
+            canvasContext.globalAlpha = SETTINGS.waterCausticAlpha;
+            canvasContext.fillStyle = PALETTE.waterLight;
+            canvasContext.fillRect(spot.x + sway, spot.y, spot.len, 1);
+            canvasContext.globalAlpha = SETTINGS.waterCausticAlpha * SETTINGS.waveMidpoint;
+            canvasContext.fillRect(spot.x + sway + 2, spot.y + 2,
+                Math.max(2, spot.len - 4), 1);
         }
         // Twinkling sparkles drift over the water, brightest at mid-cycle.
         for (let spotIndex = 0; spotIndex < SETTINGS.pondSparkleSpots.length; spotIndex++) {
@@ -26248,12 +26912,39 @@ syncSoundUI();
                 canvasContext.fillRect(spot.x, spot.y + 1, 1, 1);
             }
         }
+        // Warm sun glints settle on the water and twinkle on the POND map.
+        if (currentMap === "pond") {
+            const glintRate = Math.PI * 2 / SETTINGS.pondGlintPeriodSeconds;
+            for (let spotIndex = 0; spotIndex < SETTINGS.pondGlintSpots.length; spotIndex++) {
+                const spot = SETTINGS.pondGlintSpots[spotIndex];
+                const wave = SETTINGS.waveMidpoint + SETTINGS.waveMidpoint
+                    * Math.sin(decorTime * glintRate + spot.phase);
+                canvasContext.globalAlpha = SETTINGS.waterBandAlpha
+                    * (SETTINGS.waveMidpoint + wave * SETTINGS.waveMidpoint);
+                canvasContext.fillStyle = PALETTE.gold;
+                canvasContext.fillRect(spot.x, spot.y, 1, 1);
+                if (!motionReduced && wave > SETTINGS.pondSparkleCrossThreshold) {
+                    canvasContext.fillStyle = PALETTE.cream;
+                    canvasContext.fillRect(spot.x - 1, spot.y, 1, 1);
+                    canvasContext.fillRect(spot.x + 1, spot.y, 1, 1);
+                    canvasContext.fillRect(spot.x, spot.y - 1, 1, 1);
+                    canvasContext.fillRect(spot.x, spot.y + 1, 1, 1);
+                }
+            }
+        }
         canvasContext.globalAlpha = 1;
+        // The two sand banks, a soft shore shadow and the cream waterline
+        // strips stay exactly where the walls and bounce edges expect them.
         canvasContext.fillStyle = PALETTE.sand;
         canvasContext.fillRect(0, 0, SETTINGS.stageSizePixels,
             SETTINGS.wallThicknessPixels);
         canvasContext.fillRect(0, SETTINGS.stageSizePixels - SETTINGS.wallThicknessPixels,
             SETTINGS.stageSizePixels, SETTINGS.wallThicknessPixels);
+        canvasContext.fillStyle = PALETTE.sandShade;
+        canvasContext.fillRect(0, SETTINGS.wallThicknessPixels - SETTINGS.shoreShadowPixels,
+            SETTINGS.stageSizePixels, SETTINGS.shoreShadowPixels);
+        canvasContext.fillRect(0, SETTINGS.stageSizePixels - SETTINGS.wallThicknessPixels,
+            SETTINGS.stageSizePixels, SETTINGS.shoreShadowPixels);
         canvasContext.fillStyle = PALETTE.cream;
         canvasContext.fillRect(0, SETTINGS.wallThicknessPixels,
             SETTINGS.stageSizePixels, SETTINGS.bankCreamStripPixels);
@@ -26262,27 +26953,79 @@ syncSoundUI();
             SETTINGS.bankCreamStripPixels);
     }
 
-    // Paint the reed walls with their stone specks and two cattails.
-    function paintWalls(canvasContext) {
-        canvasContext.fillStyle = PALETTE.reed;
-        canvasContext.fillRect(0, 0, SETTINGS.wallThicknessPixels, SETTINGS.stageSizePixels);
-        canvasContext.fillRect(SETTINGS.stageSizePixels - SETTINGS.wallThicknessPixels, 0,
-            SETTINGS.wallThicknessPixels, SETTINGS.stageSizePixels);
-        canvasContext.globalAlpha = SETTINGS.decorAlpha;
-        canvasContext.fillStyle = PALETTE.ink;
-        for (let stoneIndex = 0; stoneIndex < 6; stoneIndex++) {
-            const stoneY = SETTINGS.wallStoneFirstY + stoneIndex
-                * SETTINGS.wallStoneSpacingPixels;
-            canvasContext.fillRect(2 + (stoneIndex % 2), stoneY, 2, 2);
-            canvasContext.fillRect(SETTINGS.stageSizePixels - 4 - (stoneIndex % 2),
-                stoneY + SETTINGS.wallStoneSecondOffsetY, 2, 2);
+    // Paint one dressing item from a list using the live map palette.
+    function paintDressingItem(canvasContext, item) {
+        const itemMap = DRESSING_MAPS[item.kind];
+        const itemColors = DRESSING_LIVE_COLORS[item.kind];
+        if (!itemMap || !itemColors) {
+            return;
         }
-        paintPixels(canvasContext, CATTAIL_MAP, CATTAIL_COLORS,
-            SETTINGS.cattailLeftX, SETTINGS.cattailLeftY);
-        paintPixels(canvasContext, CATTAIL_MAP, CATTAIL_COLORS,
-            SETTINGS.stageSizePixels - SETTINGS.cattailRightOffsetX, SETTINGS.cattailRightY);
+        paintPixels(canvasContext, itemMap, itemColors, item.x, item.y, item.flip);
+    }
+
+    // Paint one dressing list in order along the walls and banks.
+    function paintDressingList(canvasContext, items) {
+        for (let itemIndex = 0; itemIndex < items.length; itemIndex++) {
+            paintDressingItem(canvasContext, items[itemIndex]);
+        }
+    }
+
+    // Paint a soft glow and bright tip on every NIGHT reed and cattail.
+    function paintNightReedGlow(canvasContext, items) {
+        for (let itemIndex = 0; itemIndex < items.length; itemIndex++) {
+            const item = items[itemIndex];
+            if (item.kind !== "reed" && item.kind !== "cattail") {
+                continue;
+            }
+            const headX = item.x + 2;
+            const headY = item.y + 1;
+            canvasContext.globalAlpha = SETTINGS.nightFireflyHaloAlpha;
+            canvasContext.fillStyle = PALETTE.gold;
+            canvasContext.fillRect(headX - 1, headY - 1, 3, 3);
+            canvasContext.globalAlpha = SETTINGS.wallDecorAlpha;
+            canvasContext.fillStyle = PALETTE.gold;
+            canvasContext.fillRect(headX, headY, 1, 2);
+            canvasContext.fillStyle = PALETTE.cream;
+            canvasContext.fillRect(headX, headY + 2, 1, 1);
+        }
+        canvasContext.globalAlpha = SETTINGS.wallDecorAlpha;
+    }
+
+    // Paint the two reed walls with shaded inner edges, bright outer rims,
+    // woven stalk ticks, bank sprouts and the map's hand-drawn dressing.
+    function paintWalls(canvasContext) {
+        const wallWidth = SETTINGS.wallThicknessPixels;
+        const stageWidth = SETTINGS.stageSizePixels;
+        canvasContext.fillStyle = PALETTE.reed;
+        canvasContext.fillRect(0, 0, wallWidth, SETTINGS.stageSizePixels);
+        canvasContext.fillRect(stageWidth - wallWidth, 0, wallWidth, SETTINGS.stageSizePixels);
+        // Shaded inner edge and a slim bright outer rim give each wall depth.
+        canvasContext.globalAlpha = SETTINGS.wallShadeAlpha;
+        canvasContext.fillStyle = PALETTE.grassShade;
+        canvasContext.fillRect(wallWidth - SETTINGS.wallShadePixels, 0,
+            SETTINGS.wallShadePixels, SETTINGS.stageSizePixels);
+        canvasContext.fillRect(stageWidth - wallWidth, 0,
+            SETTINGS.wallShadePixels, SETTINGS.stageSizePixels);
+        canvasContext.globalAlpha = SETTINGS.wallHighlightAlpha;
+        canvasContext.fillStyle = PALETTE.grass;
+        canvasContext.fillRect(0, 0, SETTINGS.wallShadePixels, SETTINGS.stageSizePixels);
+        canvasContext.fillRect(stageWidth - SETTINGS.wallShadePixels, 0,
+            SETTINGS.wallShadePixels, SETTINGS.stageSizePixels);
+        // Woven stalk ticks keep the walls reading as reed matting.
+        canvasContext.globalAlpha = SETTINGS.wallShadeAlpha * SETTINGS.waveMidpoint;
+        for (let stoneIndex = 0; stoneIndex < 6; stoneIndex++) {
+            const tickY = SETTINGS.wallStoneFirstY
+                + stoneIndex * SETTINGS.wallStoneSpacingPixels;
+            canvasContext.fillRect(SETTINGS.wallShadePixels + 1, tickY, 1, 3);
+            const rightTickY = tickY + SETTINGS.wallStoneSecondOffsetY;
+            if (rightTickY < SETTINGS.stageSizePixels) {
+                canvasContext.fillRect(stageWidth - SETTINGS.wallShadePixels - 2,
+                    rightTickY, 1, 3);
+            }
+        }
         // Little sprouts dot both banks and sway gently in the pond breeze.
         const decorTime = decorTimeSeconds();
+        canvasContext.globalAlpha = SETTINGS.wallDecorAlpha;
         canvasContext.fillStyle = PALETTE.reed;
         for (let sproutIndex = 0; sproutIndex < SETTINGS.bankSproutCount; sproutIndex++) {
             const sproutX = SETTINGS.bankSproutFirstX
@@ -26299,6 +27042,16 @@ syncSoundUI();
             canvasContext.fillRect(sproutX + 1 + sway, SETTINGS.stageSizePixels
                 - SETTINGS.wallThicknessPixels + stemHeight - 1, 1, 1);
         }
+        // Hand-drawn reeds, pebbles, flowers, mushrooms and map-specific
+        // props sit inside the 12 px walls and banks; NIGHT adds glow.
+        if (currentMap === "night") {
+            paintDressingList(canvasContext, SETTINGS.nightDressing);
+            paintNightReedGlow(canvasContext, SETTINGS.nightDressing);
+        } else if (currentMap === "autumn") {
+            paintDressingList(canvasContext, SETTINGS.autumnDressing);
+        } else {
+            paintDressingList(canvasContext, SETTINGS.pondDressing);
+        }
         canvasContext.globalAlpha = 1;
     }
 
@@ -26307,9 +27060,38 @@ syncSoundUI();
     // reduced motion freezes it and holds the fireflies at a steady glow.
     function paintMapDecor(canvasContext, decorTime) {
         if (currentMap === "night") {
+            // A two-step halo behind the full moon gives it a gentle glow.
+            canvasContext.fillStyle = PALETTE.gold;
+            canvasContext.globalAlpha = SETTINGS.mapDecorAlpha
+                * SETTINGS.nightMoonHaloAlpha * SETTINGS.waveMidpoint;
+            canvasContext.fillRect(SETTINGS.nightMoonX - SETTINGS.nightMoonHaloInsetPixels,
+                SETTINGS.nightMoonY - SETTINGS.nightMoonHaloInsetPixels,
+                SETTINGS.nightMoonHaloSizePixels, SETTINGS.nightMoonHaloSizePixels);
+            canvasContext.globalAlpha = SETTINGS.mapDecorAlpha
+                * SETTINGS.nightMoonHaloAlpha;
+            canvasContext.fillRect(SETTINGS.nightMoonX - SETTINGS.nightMoonInnerHaloInsetPixels,
+                SETTINGS.nightMoonY - SETTINGS.nightMoonInnerHaloInsetPixels,
+                SETTINGS.nightMoonHaloSizePixels - SETTINGS.nightMoonInnerHaloInsetPixels * 2,
+                SETTINGS.nightMoonHaloSizePixels - SETTINGS.nightMoonInnerHaloInsetPixels * 2);
             canvasContext.globalAlpha = SETTINGS.mapDecorAlpha;
             paintPixels(canvasContext, MOON_MAP, MOON_COLORS,
                 SETTINGS.nightMoonX, SETTINGS.nightMoonY);
+            // The moon's reflection: a broken column of shimmering dashes.
+            const moonPathRate = Math.PI * 2 / SETTINGS.nightMoonPathPeriodSeconds;
+            for (let index = 0; index < SETTINGS.nightMoonPathSpots.length; index++) {
+                const spot = SETTINGS.nightMoonPathSpots[index];
+                const wave = SETTINGS.waveMidpoint + SETTINGS.waveMidpoint
+                    * Math.sin(decorTime * moonPathRate + spot.phase);
+                canvasContext.globalAlpha = SETTINGS.mapDecorAlpha
+                    * (SETTINGS.waveMidpoint * SETTINGS.waveMidpoint
+                        + wave * SETTINGS.waveMidpoint);
+                canvasContext.fillStyle = PALETTE.waterLight;
+                canvasContext.fillRect(spot.x, spot.y, spot.wide, 1);
+                canvasContext.globalAlpha = SETTINGS.mapDecorAlpha * wave;
+                canvasContext.fillStyle = PALETTE.cream;
+                canvasContext.fillRect(spot.x + 1, spot.y,
+                    Math.max(1, spot.wide - 2), 1);
+            }
             const starRate = Math.PI * 2 / SETTINGS.nightStarPeriodSeconds;
             for (let index = 0; index < SETTINGS.nightStarSpots.length; index++) {
                 const spot = SETTINGS.nightStarSpots[index];
@@ -26338,6 +27120,11 @@ syncSoundUI();
                         / spot.blink + spot.phase);
                 const blinkAlpha = SETTINGS.nightFireflyBlinkFloor
                     + (1 - SETTINGS.nightFireflyBlinkFloor) * blinkWave;
+                // A tiny steady halo keeps each firefly glowing softly.
+                canvasContext.globalAlpha = SETTINGS.mapDecorAlpha * blinkAlpha
+                    * SETTINGS.nightFireflyHaloAlpha;
+                canvasContext.fillStyle = PALETTE.gold;
+                canvasContext.fillRect(flyX - 1, flyY - 1, 3, 3);
                 canvasContext.globalAlpha = SETTINGS.mapDecorAlpha * blinkAlpha;
                 canvasContext.fillStyle = PALETTE.gold;
                 canvasContext.fillRect(flyX, flyY, 1, 1);
@@ -26354,6 +27141,23 @@ syncSoundUI();
                 }
             }
         } else if (currentMap === "autumn") {
+            // Warm ripple dashes sit on the autumn water and breathe slowly.
+            const rippleRate = Math.PI * 2 / SETTINGS.autumnGlintPeriodSeconds;
+            for (let index = 0; index < SETTINGS.autumnWaterRippleSpots.length; index++) {
+                const spot = SETTINGS.autumnWaterRippleSpots[index];
+                const wave = SETTINGS.waveMidpoint + SETTINGS.waveMidpoint
+                    * Math.sin(decorTime * rippleRate + index);
+                canvasContext.globalAlpha = SETTINGS.mapDecorAlpha
+                    * (SETTINGS.waveMidpoint * SETTINGS.waveMidpoint
+                        + wave * SETTINGS.waveMidpoint);
+                canvasContext.fillStyle = PALETTE.waterLight;
+                canvasContext.fillRect(spot.x, spot.y, spot.wide, 1);
+                canvasContext.globalAlpha = SETTINGS.mapDecorAlpha * wave
+                    * SETTINGS.waveMidpoint;
+                canvasContext.fillStyle = PALETTE.gold;
+                canvasContext.fillRect(spot.x + 1, spot.y,
+                    Math.max(1, spot.wide - 2), 1);
+            }
             const swayRate = Math.PI * 2 / SETTINGS.autumnLeafSwayPeriodSeconds;
             for (let index = 0; index < SETTINGS.autumnLeafSpots.length; index++) {
                 const spot = SETTINGS.autumnLeafSpots[index];
@@ -26391,14 +27195,21 @@ syncSoundUI();
             }
         } else {
             const glideRate = Math.PI * 2 / SETTINGS.pondDecorPeriodSeconds;
-            canvasContext.globalAlpha = SETTINGS.mapDecorAlpha * SETTINGS.waveMidpoint;
+            // Two bright little koi glide along their own soft shadows.
             for (let index = 0; index < SETTINGS.pondFishSpots.length; index++) {
                 const spot = SETTINGS.pondFishSpots[index];
                 const angle = decorTime * glideRate + spot.phase;
-                const fishX = spot.x + Math.round(Math.sin(angle) * spot.drift);
-                const fishY = spot.y + Math.round(Math.cos(angle) * SETTINGS.pondFishBobPixels);
+                const swimX = Math.max(SETTINGS.wallThicknessPixels + 5,
+                    Math.min(SETTINGS.stageSizePixels - SETTINGS.wallThicknessPixels - 5,
+                        spot.x + Math.round(Math.sin(angle) * spot.drift)));
+                const fishY = spot.y + Math.round(Math.cos(angle)
+                    * SETTINGS.pondFishBobPixels);
+                canvasContext.globalAlpha = SETTINGS.mapDecorAlpha * SETTINGS.waveMidpoint;
                 paintPixels(canvasContext, FISH_SHADOW_MAP, FISH_SHADOW_COLORS,
-                    fishX, fishY);
+                    swimX + 1, fishY + 2);
+                canvasContext.globalAlpha = SETTINGS.decorAlpha * SETTINGS.pondFishAlpha;
+                paintPixels(canvasContext, FISH_MAP, FISH_COLORS,
+                    swimX - 3, fishY - 2, Math.cos(angle) > 0);
             }
             for (let index = 0; index < SETTINGS.pondBubbleSpots.length; index++) {
                 const spot = SETTINGS.pondBubbleSpots[index];
@@ -26409,6 +27220,23 @@ syncSoundUI();
                     * (1 - progress * SETTINGS.waveMidpoint);
                 canvasContext.fillStyle = PALETTE.cream;
                 canvasContext.fillRect(spot.x, bubbleY, 1, 1);
+                canvasContext.globalAlpha = SETTINGS.mapDecorAlpha * SETTINGS.waveMidpoint
+                    * (1 - progress * SETTINGS.waveMidpoint);
+                canvasContext.fillStyle = PALETTE.waterLight;
+                canvasContext.fillRect(spot.x + 1, bubbleY + 1, 1, 1);
+            }
+            // Two blossom butterflies loop gently over the daytime pond.
+            const butterflyRate = Math.PI * 2 / SETTINGS.butterflyOrbitSeconds;
+            for (let index = 0; index < SETTINGS.butterflySpots.length; index++) {
+                const spot = SETTINGS.butterflySpots[index];
+                const angle = decorTime * butterflyRate + spot.phase;
+                const butterflyX = Math.round(spot.x + Math.sin(angle) * spot.radiusX);
+                const butterflyY = Math.round(spot.y + Math.cos(angle) * spot.radiusY);
+                const flapFrame = motionReduced ? 0 : Math.floor(decorTime
+                    / SETTINGS.butterflyFlapSeconds + index) % 2;
+                canvasContext.globalAlpha = SETTINGS.decorAlpha;
+                paintPixels(canvasContext, BUTTERFLY_MAPS[flapFrame], BUTTERFLY_COLORS,
+                    butterflyX - 3, butterflyY - 2, Math.cos(angle) < 0);
             }
         }
         canvasContext.globalAlpha = 1;
@@ -26429,11 +27257,14 @@ syncSoundUI();
             SETTINGS.lilyOneY);
         paintPixels(canvasContext, LILY_PAD_MAP, LILY_PAD_COLORS, lilyTwoX,
             SETTINGS.lilyTwoY);
-        // A tiny flower rides the first lily pad on the daytime POND map.
+        // A tiny blossom rides each lily pad on the daytime POND map.
         if (currentMap === "pond") {
             paintPixels(canvasContext, LILY_FLOWER_MAP, LILY_FLOWER_COLORS,
                 lilyOneX + SETTINGS.lilyFlowerXOffsetPixels,
                 SETTINGS.lilyOneY + SETTINGS.lilyFlowerYOffsetPixels);
+            paintPixels(canvasContext, LILY_FLOWER_MAP, LILY_FLOWER_COLORS,
+                lilyTwoX + SETTINGS.lilyFlowerXOffsetPixels,
+                SETTINGS.lilyTwoY + SETTINGS.lilyFlowerYOffsetPixels);
         }
         // The looping dragonfly is a daytime POND guest only.
         if (currentMap === "pond") {
@@ -26793,7 +27624,57 @@ syncSoundUI();
             PALETTE.ink, PALETTE.cream);
     }
 
-    // Paint the how-to card: the pond dimmed behind a paper plate.
+    // Paint one tiny cheering pal for the how-to card vignette. It reuses
+    // the hand-drawn body maps and the bright eyes, blush and smile, held
+    // still so the card stays calm (and fully still under reduced motion).
+    function paintCardPal(canvasContext, side, leftX, topY) {
+        const isTop = side === OPP;
+        const bodyMap = isTop ? NEWT_MAP : FROG_MAP;
+        const bodyColors = isTop ? NEWT_BODY_COLORS : FROG_BODY_COLORS;
+        const centreX = leftX + bodyMap[0].length / 2;
+        paintPixels(canvasContext, bodyMap, bodyColors, leftX, topY);
+        const eyeY = isTop ? topY + 3 : topY - 3;
+        const eyeOneX = Math.round(centreX) - SETTINGS.eyeInsetPixels;
+        const eyeTwoX = Math.round(centreX) + SETTINGS.eyeInsetPixels
+            - SETTINGS.eyeSizePixels;
+        for (let eyeIndex = 0; eyeIndex < 2; eyeIndex++) {
+            const eyeX = eyeIndex === 0 ? eyeOneX : eyeTwoX;
+            if (isTop) {
+                canvasContext.fillStyle = PALETTE.cream;
+                canvasContext.fillRect(eyeX, eyeY, SETTINGS.eyeSizePixels - 2,
+                    SETTINGS.eyeSizePixels - 2);
+            } else {
+                paintRoundBlob(canvasContext, eyeX, eyeY, SETTINGS.eyeSizePixels,
+                    SETTINGS.eyeSizePixels, PALETTE.mint);
+            }
+            canvasContext.fillStyle = PALETTE.ink;
+            canvasContext.fillRect(eyeX + 2, eyeY + 2, SETTINGS.pupilSizePixels,
+                SETTINGS.pupilSizePixels);
+            canvasContext.fillStyle = PALETTE.cream;
+            canvasContext.fillRect(eyeX + 2, eyeY + 2, SETTINGS.eyeHighlightPixels,
+                SETTINGS.eyeHighlightPixels);
+        }
+        const blushY = isTop ? topY + SETTINGS.blushTopOffsetPixels
+            : topY + SETTINGS.blushBottomOffsetPixels;
+        canvasContext.fillStyle = PALETTE.blush;
+        canvasContext.fillRect(leftX + SETTINGS.blushEdgeInsetPixels, blushY,
+            SETTINGS.blushSizePixels, 1);
+        canvasContext.fillRect(leftX + bodyMap[0].length
+            - SETTINGS.blushEdgeInsetPixels - SETTINGS.blushSizePixels, blushY,
+            SETTINGS.blushSizePixels, 1);
+        const mouthX = Math.round(centreX) - 3;
+        const mouthY = topY + 8;
+        canvasContext.fillStyle = PALETTE.ink;
+        canvasContext.fillRect(mouthX - 1, mouthY - 1, 1, 1);
+        canvasContext.fillRect(mouthX + 6, mouthY - 1, 1, 1);
+        canvasContext.fillRect(mouthX, mouthY, 6, 1);
+        canvasContext.fillStyle = PALETTE.tongue;
+        canvasContext.fillRect(mouthX + 2, mouthY, 2, 1);
+    }
+
+    // Paint the how-to card: the pond dimmed behind a paper plate dressed
+    // with a map-toned ring, corner flourishes and a little cheering
+    // vignette below the exact title and four instruction rows.
     function paintHowToCard(canvasContext) {
         paintPond(canvasContext);
         paintWalls(canvasContext);
@@ -26802,14 +27683,45 @@ syncSoundUI();
         canvasContext.fillStyle = PALETTE.ink;
         canvasContext.fillRect(0, 0, SETTINGS.stageSizePixels, SETTINGS.stageSizePixels);
         canvasContext.globalAlpha = 1;
+        const cardLeft = SETTINGS.cardLeftX;
+        const cardTop = SETTINGS.cardTopY;
         canvasContext.fillStyle = PALETTE.ink;
-        canvasContext.fillRect(SETTINGS.cardLeftX - 2, SETTINGS.cardTopY - 2,
+        canvasContext.fillRect(cardLeft - 2, cardTop - 2,
             SETTINGS.cardWidth + 4, SETTINGS.cardHeight + 4);
-        paintRoundBlob(canvasContext, SETTINGS.cardLeftX, SETTINGS.cardTopY,
+        paintRoundBlob(canvasContext, cardLeft, cardTop,
             SETTINGS.cardWidth, SETTINGS.cardHeight, PALETTE.cream);
-        paintRoundBlob(canvasContext, SETTINGS.cardLeftX + 2, SETTINGS.cardTopY + 2,
+        paintRoundBlob(canvasContext, cardLeft + 2, cardTop + 2,
             SETTINGS.cardWidth - 4, SETTINGS.cardHeight - 4, PALETTE.sand);
-        const textCentreX = SETTINGS.cardLeftX + SETTINGS.cardWidth / 2;
+        // A slim reed-green ring and four gold corner flourishes frame the
+        // words without ever entering a text row.
+        paintRingOutline(canvasContext, cardLeft + 3, cardTop + 3,
+            SETTINGS.cardWidth - 6, SETTINGS.cardHeight - 6, PALETTE.reed);
+        const flourishInset = SETTINGS.cardCornerFlourishInsetPixels;
+        const flourishArm = SETTINGS.cardCornerFlourishArmPixels;
+        const flourishCorners = [
+            { x: cardLeft + flourishInset, y: cardTop + flourishInset, stepX: 1, stepY: 1 },
+            { x: cardLeft + SETTINGS.cardWidth - flourishInset - 1,
+                y: cardTop + flourishInset, stepX: -1, stepY: 1 },
+            { x: cardLeft + flourishInset,
+                y: cardTop + SETTINGS.cardHeight - flourishInset - 1, stepX: 1, stepY: -1 },
+            { x: cardLeft + SETTINGS.cardWidth - flourishInset - 1,
+                y: cardTop + SETTINGS.cardHeight - flourishInset - 1, stepX: -1, stepY: -1 }
+        ];
+        for (let cornerIndex = 0; cornerIndex < flourishCorners.length; cornerIndex++) {
+            const corner = flourishCorners[cornerIndex];
+            canvasContext.fillStyle = PALETTE.gold;
+            for (let step = 0; step < flourishArm; step++) {
+                canvasContext.fillRect(corner.x + corner.stepX * step, corner.y, 1, 1);
+                canvasContext.fillRect(corner.x, corner.y + corner.stepY * step, 1, 1);
+            }
+            canvasContext.fillStyle = PALETTE.berryRed;
+            canvasContext.fillRect(corner.x, corner.y, 1, 1);
+            canvasContext.fillRect(corner.x + corner.stepX * (flourishArm - 1),
+                corner.y, 1, 1);
+            canvasContext.fillRect(corner.x,
+                corner.y + corner.stepY * (flourishArm - 1), 1, 1);
+        }
+        const textCentreX = cardLeft + SETTINGS.cardWidth / 2;
         paintPixelTitleOnePixel(canvasContext, SETTINGS.gameName, textCentreX,
             SETTINGS.cardTitleY, PALETTE.ink, null);
         const cardLines = ["BLOCK THE BERRY", "FIRST TO 4 WINS", "SPACE OR TAP TO EXPAND"];
@@ -26825,6 +27737,34 @@ syncSoundUI();
                 SETTINGS.cardFirstLineY + SETTINGS.cardLineSpaceY * 3, PALETTE.berryRed,
                 null);
         }
+        // Vignette footer: two lily pads, the frog and newt cheering, and
+        // the berry they both came to guard, all below the instruction rows.
+        paintPixels(canvasContext, LILY_PAD_MAP, LILY_PAD_COLORS,
+            SETTINGS.cardVignetteLilyLeftX, SETTINGS.cardVignetteLilyY);
+        paintPixels(canvasContext, LILY_PAD_MAP, LILY_PAD_COLORS,
+            SETTINGS.cardVignetteLilyRightX, SETTINGS.cardVignetteLilyY);
+        paintPixels(canvasContext, LILY_FLOWER_MAP, LILY_FLOWER_COLORS,
+            SETTINGS.cardVignetteLilyLeftX + SETTINGS.lilyFlowerXOffsetPixels,
+            SETTINGS.cardVignetteLilyY + SETTINGS.lilyFlowerYOffsetPixels);
+        paintPixels(canvasContext, LILY_FLOWER_MAP, LILY_FLOWER_COLORS,
+            SETTINGS.cardVignetteLilyRightX + SETTINGS.lilyFlowerXOffsetPixels,
+            SETTINGS.cardVignetteLilyY + SETTINGS.lilyFlowerYOffsetPixels);
+        paintCardPal(canvasContext, YOU, SETTINGS.cardVignetteFrogLeftX,
+            SETTINGS.cardVignetteTopY);
+        paintCardPal(canvasContext, OPP, SETTINGS.cardVignetteNewtLeftX,
+            SETTINGS.cardVignetteTopY);
+        paintPixels(canvasContext, BERRY_MAP, BERRY_COLORS,
+            SETTINGS.cardVignetteBerryX, SETTINGS.cardVignetteBerryY);
+        // Four quiet gold glints surround the berry between the two pals.
+        canvasContext.fillStyle = PALETTE.gold;
+        canvasContext.fillRect(SETTINGS.cardVignetteBerryX - 4,
+            SETTINGS.cardVignetteBerryY - 1, 1, 1);
+        canvasContext.fillRect(SETTINGS.cardVignetteBerryX + 11,
+            SETTINGS.cardVignetteBerryY + 4, 1, 1);
+        canvasContext.fillRect(SETTINGS.cardVignetteBerryX - 2,
+            SETTINGS.cardVignetteBerryY + 11, 1, 1);
+        canvasContext.fillRect(SETTINGS.cardVignetteBerryX + SETTINGS.cardVignetteBerryGlintOffsetXPixels,
+            SETTINGS.cardVignetteBerryY - 4, 1, 1);
     }
 
     // Choose the newt preview's expression for the selected CPU difficulty:
@@ -26839,14 +27779,46 @@ syncSoundUI();
         return "wide";
     }
 
-    // Measure one choice chip from its pixel-font text and its padding.
+    // Measure one choice chip from its icon, gap, pixel-font text and padding.
     function selectChipWidth(choice) {
-        return onePixelTextWidth(choice.toUpperCase()) + SETTINGS.selectChipPadPixels * 2;
+        return SETTINGS.selectChipIconSizePixels + SETTINGS.selectChipIconGapPixels
+            + onePixelTextWidth(choice.toUpperCase()) + SETTINGS.selectChipPadPixels * 2;
     }
 
-    // Paint one labelled row of choice chips and highlight the chosen chip.
+    // Paint a chip's icon: 1-3 difficulty pips, or the map's tiny swatch.
+    function paintSelectChipIcon(canvasContext, rowKind, choice, leftX, topY, selected) {
+        const iconSize = SETTINGS.selectChipIconSizePixels;
+        if (rowKind === "difficulty") {
+            const level = choice === "easy" ? 1 : (choice === "medium" ? 2 : 3);
+            const pipSize = SETTINGS.selectPipSizePixels;
+            const pipGap = SETTINGS.selectPipGapPixels;
+            const totalWidth = level * pipSize + (level - 1) * pipGap;
+            const startX = leftX + Math.floor((iconSize - totalWidth) / 2);
+            const pipY = topY + Math.floor((iconSize - pipSize) / 2);
+            canvasContext.fillStyle = selected ? PALETTE.gold : PALETTE.ink;
+            for (let pipIndex = 0; pipIndex < level; pipIndex++) {
+                canvasContext.fillRect(startX + pipIndex * (pipSize + pipGap),
+                    pipY, pipSize, pipSize);
+            }
+            return;
+        }
+        if (choice === "night") {
+            paintPixels(canvasContext, SELECT_MOON_SWATCH_MAP, SELECT_MOON_SWATCH_COLORS,
+                leftX, topY);
+        } else if (choice === "autumn") {
+            paintPixels(canvasContext, SELECT_LEAF_SWATCH_MAP, SELECT_LEAF_SWATCH_COLORS,
+                leftX, topY);
+        } else {
+            paintPixels(canvasContext, SELECT_LILY_SWATCH_MAP, SELECT_LILY_SWATCH_COLORS,
+                leftX, topY);
+        }
+    }
+
+    // Paint one labelled row of choice chips: each chip carries an icon or
+    // map swatch and the chosen chip gets a gold ring, gold underline and
+    // gold icon so the current difficulty and map read at a glance.
     function paintSelectChoiceRow(canvasContext, labelText, choices, chosenChoice,
-            labelTop, chipTop) {
+            labelTop, chipTop, rowKind) {
         const centreX = SETTINGS.stageCentreX;
         paintPixelTextOnePixel(canvasContext, labelText, centreX, labelTop,
             PALETTE.ink, PALETTE.cream);
@@ -26856,16 +27828,36 @@ syncSoundUI();
         }
         let leftX = Math.round((SETTINGS.stageSizePixels - totalWidth) / 2);
         for (let choiceIndex = 0; choiceIndex < choices.length; choiceIndex++) {
-            const displayChoice = choices[choiceIndex].toUpperCase();
-            const chipWidth = selectChipWidth(choices[choiceIndex]);
-            const selected = choices[choiceIndex] === chosenChoice;
+            const choice = choices[choiceIndex];
+            const displayChoice = choice.toUpperCase();
+            const chipWidth = selectChipWidth(choice);
+            const textWidth = onePixelTextWidth(displayChoice);
+            const selected = choice === chosenChoice;
             const chipColor = selected ? PALETTE.ink : PALETTE.cream;
             const textColor = selected ? PALETTE.cream : PALETTE.ink;
+            const ringInset = SETTINGS.selectChipRingInsetPixels;
+            paintRingOutline(canvasContext, leftX - ringInset, chipTop - ringInset,
+                chipWidth + ringInset * 2,
+                SETTINGS.selectChipHeightPixels + ringInset * 2,
+                selected ? PALETTE.gold : PALETTE.ink);
             paintRoundBlob(canvasContext, leftX, chipTop, chipWidth,
                 SETTINGS.selectChipHeightPixels, chipColor);
-            paintPixelTextOnePixel(canvasContext, displayChoice,
-                leftX + chipWidth / 2, chipTop + SETTINGS.selectChipTextOffsetY,
-                textColor, null);
+            if (selected) {
+                canvasContext.fillStyle = PALETTE.gold;
+                canvasContext.fillRect(leftX + SETTINGS.selectUnderlineInsetPixels,
+                    chipTop + SETTINGS.selectChipHeightPixels
+                        - SETTINGS.selectUnderlineHeightPixels - 1,
+                    chipWidth - SETTINGS.selectUnderlineInsetPixels * 2,
+                    SETTINGS.selectUnderlineHeightPixels);
+            }
+            const iconX = leftX + SETTINGS.selectChipPadPixels;
+            const iconY = chipTop + Math.floor((SETTINGS.selectChipHeightPixels
+                - SETTINGS.selectChipIconSizePixels) / 2);
+            paintSelectChipIcon(canvasContext, rowKind, choice, iconX, iconY, selected);
+            const textCentreX = Math.round(iconX + SETTINGS.selectChipIconSizePixels
+                + SETTINGS.selectChipIconGapPixels + textWidth / 2);
+            paintPixelTextOnePixel(canvasContext, displayChoice, textCentreX,
+                chipTop + SETTINGS.selectChipTextOffsetY, textColor, null);
             leftX += chipWidth + SETTINGS.selectChipGapPixels;
         }
     }
@@ -26881,6 +27873,12 @@ syncSoundUI();
         paintRoundBlob(canvasContext, leftX, topY, width, height, PALETTE.cream);
         paintRoundBlob(canvasContext, leftX + 2, topY + 2, width - 4, height - 4,
             PALETTE.sand);
+        // Four little gold studs echo the choice chips' selected ring.
+        canvasContext.fillStyle = PALETTE.gold;
+        canvasContext.fillRect(leftX + 1, topY + 1, 2, 2);
+        canvasContext.fillRect(leftX + width - 3, topY + 1, 2, 2);
+        canvasContext.fillRect(leftX + 1, topY + height - 3, 2, 2);
+        canvasContext.fillRect(leftX + width - 3, topY + height - 3, 2, 2);
         const centreX = leftX + width / 2;
         paintPixelTitleOnePixel(canvasContext, "CHOOSE", centreX,
             SETTINGS.selectPlaqueTitleY, PALETTE.ink, null);
@@ -26895,24 +27893,51 @@ syncSoundUI();
     }
 
     // Paint the visible pond, the CPU expression preview and the choice chips.
+    // Paint one control hint on a soft cream ribbon so it stays readable
+    // over the dressed pond on every map, including moonlit NIGHT.
+    function paintSelectHint(canvasContext, text, centreX, topY) {
+        const textWidth = onePixelTextWidth(text);
+        const plateLeft = Math.round(centreX - textWidth / 2) - 4;
+        canvasContext.globalAlpha = SETTINGS.selectHintPlateAlpha;
+        paintRoundBlob(canvasContext, plateLeft, topY - 2, textWidth + 8, 11,
+            PALETTE.cream);
+        canvasContext.globalAlpha = 1;
+        paintPixelTextOnePixel(canvasContext, text, centreX, topY, PALETTE.ink, null);
+    }
+
+    // Paint the SELECT screen: pond, walls, dressed banks, title, newt
+    // preview, illustrated difficulty and map chips, hints and the plaque.
     function paintSelectScreen(canvasContext) {
         paintPond(canvasContext);
         paintWalls(canvasContext);
         paintSceneLife(canvasContext);
         const centreX = SETTINGS.stageCentreX;
+        // A clean sand strip and cream waterline under the title keep the
+        // name crisp while the side walls and the pond stay fully dressed.
+        const wallWidth = SETTINGS.wallThicknessPixels;
+        canvasContext.fillStyle = PALETTE.sand;
+        canvasContext.fillRect(wallWidth, 0,
+            SETTINGS.stageSizePixels - wallWidth * 2, SETTINGS.wallThicknessPixels);
+        canvasContext.fillStyle = PALETTE.sandShade;
+        canvasContext.fillRect(wallWidth,
+            SETTINGS.wallThicknessPixels - SETTINGS.shoreShadowPixels,
+            SETTINGS.stageSizePixels - wallWidth * 2, SETTINGS.shoreShadowPixels);
+        canvasContext.fillStyle = PALETTE.cream;
+        canvasContext.fillRect(wallWidth, SETTINGS.wallThicknessPixels,
+            SETTINGS.stageSizePixels - wallWidth * 2, SETTINGS.bankCreamStripPixels);
         paintPixelTitleOnePixel(canvasContext, SETTINGS.gameName, centreX,
             SETTINGS.selectTitleY, PALETTE.ink, PALETTE.cream);
         paintPal(canvasContext, OPP, selectPreviewMood());
         paintPixelTextOnePixel(canvasContext, "CPU", centreX,
             SETTINGS.selectPreviewLabelY, PALETTE.ink, PALETTE.cream);
         paintSelectChoiceRow(canvasContext, "DIFFICULTY", SETTINGS.difficulties,
-            difficulty, SETTINGS.selectDifficultyLabelY, SETTINGS.selectDifficultyChipTop);
+            difficulty, SETTINGS.selectDifficultyLabelY, SETTINGS.selectDifficultyChipTop,
+            "difficulty");
         paintSelectChoiceRow(canvasContext, "MAP", SETTINGS.maps, currentMap,
-            SETTINGS.selectMapLabelY, SETTINGS.selectMapChipTop);
-        paintPixelTextOnePixel(canvasContext, "LEFT RIGHT DIFFICULTY", centreX,
-            SETTINGS.selectHintLevelY, PALETTE.ink, PALETTE.cream);
-        paintPixelTextOnePixel(canvasContext, "UP DOWN MAP", centreX,
-            SETTINGS.selectHintMapY, PALETTE.ink, PALETTE.cream);
+            SETTINGS.selectMapLabelY, SETTINGS.selectMapChipTop, "map");
+        paintSelectHint(canvasContext, "LEFT RIGHT DIFFICULTY", centreX,
+            SETTINGS.selectHintLevelY);
+        paintSelectHint(canvasContext, "UP DOWN MAP", centreX, SETTINGS.selectHintMapY);
         paintSelectPlaque(canvasContext);
     }
 
@@ -27014,11 +28039,28 @@ syncSoundUI();
         }
     }
 
-    // Paint the one persistent ending scene: a framed window with the
-    // block-letter outcome, both pals, the final points, SCORE, the score
-    // breakdown and NEW BEST! when earned. The same art and score details
-    // stay for the whole ending; after the shell hold and release guard the
-    // only addition is a blinking replay prompt inside the frame, below the
+    // Paint the map's own corner motif for the ending frame parchment:
+    // a lily pad on POND, a crescent moon on NIGHT and an autumn leaf.
+    function paintEndingCornerMotif(canvasContext, leftX, topY) {
+        if (currentMap === "night") {
+            paintPixels(canvasContext, SELECT_MOON_SWATCH_MAP, SELECT_MOON_SWATCH_COLORS,
+                leftX, topY);
+        } else if (currentMap === "autumn") {
+            paintPixels(canvasContext, SELECT_LEAF_SWATCH_MAP, SELECT_LEAF_SWATCH_COLORS,
+                leftX, topY);
+        } else {
+            paintPixels(canvasContext, SELECT_LILY_SWATCH_MAP, SELECT_LILY_SWATCH_COLORS,
+                leftX, topY);
+        }
+    }
+
+    // Paint the one persistent ending scene: a map-toned framed window with
+    // the block-letter outcome on an ink banner, both pals, the final points,
+    // SCORE, the score breakdown and NEW BEST! when earned. Winning adds a
+    // gold inner line and four gold corner sparkles; losing uses a cool muted
+    // line and four soft raindrops. The same art and score details stay for
+    // the whole ending; after the shell hold and release guard the only
+    // addition is a blinking replay prompt inside the frame, below the
     // breakdown and above NEW BEST!.
     function paintEndingScene(canvasContext) {
         paintPond(canvasContext);
@@ -27034,28 +28076,98 @@ syncSoundUI();
         canvasContext.globalAlpha = 1;
         const windowLeft = SETTINGS.endingWindowLeftX;
         const windowTop = SETTINGS.endingWindowTopY;
+        const windowWidth = SETTINGS.endingWindowWidth;
+        const windowHeight = SETTINGS.endingWindowHeight;
+        const trim = SETTINGS.endingFrameTrimPixels;
+        const trimInset = SETTINGS.endingTrimShadeInsetPixels;
+        const panelInset = SETTINGS.endingFramePanelInsetPixels;
+        const centreX = SETTINGS.stageCentreX;
+        // Ink outline, a map-toned trim band with a darker inner line, a
+        // cream ring and the parchment panel stack in tidy layers.
         canvasContext.fillStyle = PALETTE.ink;
         canvasContext.fillRect(windowLeft - 2, windowTop - 2,
-            SETTINGS.endingWindowWidth + 4, SETTINGS.endingWindowHeight + 4);
+            windowWidth + 4, windowHeight + 4);
         paintRoundBlob(canvasContext, windowLeft, windowTop,
-            SETTINGS.endingWindowWidth, SETTINGS.endingWindowHeight, PALETTE.cream);
-        paintRoundBlob(canvasContext, windowLeft + 2, windowTop + 2,
-            SETTINGS.endingWindowWidth - 4, SETTINGS.endingWindowHeight - 4, PALETTE.sand);
-        paintRingOutline(canvasContext, windowLeft + 4, windowTop + 4,
-            SETTINGS.endingWindowWidth - 8, SETTINGS.endingWindowHeight - 8, PALETTE.gold);
-        // Decorated frame corners.
-        canvasContext.fillStyle = PALETTE.gold;
+            windowWidth, windowHeight, PALETTE.reed);
+        paintRingOutline(canvasContext, windowLeft + trimInset, windowTop + trimInset,
+            windowWidth - trimInset * 2, windowHeight - trimInset * 2,
+            PALETTE.grassShade);
+        paintRoundBlob(canvasContext, windowLeft + trim, windowTop + trim,
+            windowWidth - trim * 2, windowHeight - trim * 2, PALETTE.cream);
+        paintRoundBlob(canvasContext, windowLeft + panelInset, windowTop + panelInset,
+            windowWidth - panelInset * 2, windowHeight - panelInset * 2, PALETTE.sand);
+        // Cream corner studs sit on the trim band.
+        canvasContext.fillStyle = PALETTE.cream;
         canvasContext.fillRect(windowLeft + 1, windowTop + 1, 2, 2);
-        canvasContext.fillRect(windowLeft + SETTINGS.endingWindowWidth - 3, windowTop + 1, 2, 2);
-        canvasContext.fillRect(windowLeft + 1,
-            windowTop + SETTINGS.endingWindowHeight - 3, 2, 2);
-        canvasContext.fillRect(windowLeft + SETTINGS.endingWindowWidth - 3,
-            windowTop + SETTINGS.endingWindowHeight - 3, 2, 2);
-        const centreX = SETTINGS.stageCentreX;
+        canvasContext.fillRect(windowLeft + windowWidth - 3, windowTop + 1, 2, 2);
+        canvasContext.fillRect(windowLeft + 1, windowTop + windowHeight - 3, 2, 2);
+        canvasContext.fillRect(windowLeft + windowWidth - 3,
+            windowTop + windowHeight - 3, 2, 2);
+        const panelLeft = windowLeft + panelInset;
+        const panelTop = windowTop + panelInset;
+        const panelWidth = windowWidth - panelInset * 2;
+        const panelHeight = windowHeight - panelInset * 2;
+        // A win earns a warm gold inner line; a loss takes a cool muted one.
+        paintRingOutline(canvasContext, panelLeft + 1, panelTop + 1,
+            panelWidth - 2, panelHeight - 2,
+            youWon ? PALETTE.gold : PALETTE.stoneShade);
+        // Map corner motifs sit inside the parchment, clear of every text row.
+        const motifInset = SETTINGS.endingCornerMotifInsetPixels;
+        const motifSize = 8;
+        const motifLeftX = panelLeft + motifInset;
+        const motifRightX = panelLeft + panelWidth - motifInset - motifSize;
+        const motifTopY = panelTop + motifInset;
+        const motifBottomY = panelTop + panelHeight - motifInset - motifSize;
+        paintEndingCornerMotif(canvasContext, motifLeftX, motifTopY);
+        paintEndingCornerMotif(canvasContext, motifRightX, motifTopY);
+        paintEndingCornerMotif(canvasContext, motifLeftX, motifBottomY);
+        paintEndingCornerMotif(canvasContext, motifRightX, motifBottomY);
+        // Win: four gold sparkles sit diagonally past the corner motifs.
+        // Loss: four soft blue raindrops take their place.
+        const sparkleInset = motifInset + SETTINGS.endingSparkleExtraInsetPixels + motifSize;
+        const topSparkleLeftX = panelLeft + sparkleInset;
+        const topSparkleRightX = panelLeft + panelWidth - sparkleInset - 5;
+        const topSparkleY = panelTop + sparkleInset;
+        const bottomSparkleLeftX = motifLeftX + 1;
+        const bottomSparkleRightX = motifRightX + 2;
+        const bottomSparkleY = motifBottomY - SETTINGS.endingSparkleBottomLiftPixels;
+        if (youWon) {
+            paintPixels(canvasContext, ENDING_SPARKLE_MAP, ENDING_SPARKLE_COLORS,
+                topSparkleLeftX, topSparkleY);
+            paintPixels(canvasContext, ENDING_SPARKLE_MAP, ENDING_SPARKLE_COLORS,
+                topSparkleRightX, topSparkleY);
+            paintPixels(canvasContext, ENDING_SPARKLE_MAP, ENDING_SPARKLE_COLORS,
+                bottomSparkleLeftX, bottomSparkleY);
+            paintPixels(canvasContext, ENDING_SPARKLE_MAP, ENDING_SPARKLE_COLORS,
+                bottomSparkleRightX, bottomSparkleY);
+        } else {
+            canvasContext.globalAlpha = SETTINGS.mapDecorAlpha;
+            paintPixels(canvasContext, RAINDROP_MAP, RAINDROP_COLORS,
+                topSparkleLeftX, topSparkleY);
+            paintPixels(canvasContext, RAINDROP_MAP, RAINDROP_COLORS,
+                topSparkleRightX, topSparkleY);
+            paintPixels(canvasContext, RAINDROP_MAP, RAINDROP_COLORS,
+                bottomSparkleLeftX, bottomSparkleY - 1);
+            paintPixels(canvasContext, RAINDROP_MAP, RAINDROP_COLORS,
+                bottomSparkleRightX, bottomSparkleY - 1);
+            canvasContext.globalAlpha = 1;
+        }
         const titleText = youWon ? "YOU WIN!" : "YOU LOST!";
-        paintPixelTitleOnePixel(canvasContext, titleText, centreX,
-            windowTop + SETTINGS.endingTitleOffsetY,
-            youWon ? PALETTE.gold : PALETTE.berryRed, PALETTE.ink);
+        const titleY = windowTop + SETTINGS.endingTitleOffsetY;
+        // The outcome sits on a small ink banner ringed in gold for a win
+        // or cool grey for a loss, keeping both words high-contrast.
+        const titleWidth = onePixelTitleWidth(titleText);
+        const bannerLeft = Math.round(centreX - titleWidth / 2)
+            - SETTINGS.endingBannerPadXPixels;
+        const bannerTop = titleY - SETTINGS.endingBannerPadYPixels;
+        const bannerWidth = titleWidth + SETTINGS.endingBannerPadXPixels * 2;
+        paintRoundBlob(canvasContext, bannerLeft, bannerTop, bannerWidth,
+            SETTINGS.endingBannerHeightPixels, PALETTE.ink);
+        paintRingOutline(canvasContext, bannerLeft - 1, bannerTop - 1,
+            bannerWidth + 2, SETTINGS.endingBannerHeightPixels + 2,
+            youWon ? PALETTE.gold : PALETTE.stoneShade);
+        paintPixelTitleOnePixel(canvasContext, titleText, centreX, titleY,
+            youWon ? PALETTE.gold : PALETTE.berryRed, null);
         const portraitY = windowTop + SETTINGS.endingPortraitOffsetY;
         const winnerSide = youWon ? YOU : OPP;
         const loserSide = youWon ? OPP : YOU;
@@ -27085,7 +28197,7 @@ syncSoundUI();
             const promptVisible = motionReduced || (stateTime % SETTINGS.promptBlinkSeconds)
                 < SETTINGS.promptBlinkSeconds / 2;
             if (promptVisible) {
-                paintPixelTextOnePixel(canvasContext, "TAP TO PLAY AGAIN", centreX,
+                paintPixelTextOnePixel(canvasContext, "TAP TO CHOOSE AGAIN", centreX,
                     windowTop + SETTINGS.endingReplayPromptOffsetY, PALETTE.berryRed, null);
             }
         }
@@ -27109,26 +28221,50 @@ syncSoundUI();
     /* ---------- PADDLEPALS shelf card preview (private) ---------- */
 
     // A still 200 x 96 crop of the POND map for the shelf card, always in
-    // the default POND colours whatever map the live module last used.
-    // Both hand-drawn pals, the berry, lily pads, cattails, a fish shadow,
-    // a dragonfly and fixed sparkles and bubbles make it a real crop of the
-    // animated scene rather than a flat placeholder.
+    // the default POND colours whatever map the live module last used. It
+    // is a dressed miniature of the real scene: reed side walls, corner
+    // banks, caustic-dashed water, two koi over their shadows, butterflies,
+    // lily pads with blossoms, the dragonfly, both hand-drawn pals, the
+    // flying berry and the title, all held still for a calm shelf card.
     function paintPreview(canvasContext) {
         const pond = SETTINGS.palette;
         const width = SETTINGS.stageSizePixels;
         const height = SETTINGS.previewWaterHeight;
-        const previewNewtColors = { "P": pond.peach, "S": pond.peachShade,
-            "C": pond.cream, "I": pond.ink };
-        const previewFrogColors = { "M": pond.mint, "S": pond.mintShade,
-            "C": pond.cream, "I": pond.ink };
+        const previewNewtColors = { "P": pond.peach, "L": pond.peachLight,
+            "S": pond.peachShade, "C": pond.cream, "I": pond.ink };
+        const previewFrogColors = { "M": pond.mint, "L": pond.mintLight,
+            "S": pond.mintShade, "C": pond.cream, "I": pond.ink };
         const previewBerryColors = { "R": pond.berryRed, "H": pond.berryLight,
             "L": pond.reed, "W": pond.cream };
-        const previewLilyColors = { "G": pond.reed };
-        const previewFlowerColors = { "B": pond.blush, "W": pond.cream };
-        const previewCattailColors = { "I": pond.ink, "L": pond.reed };
-        const previewDragonflyColors = { "I": pond.ink, "W": pond.cream };
-        const previewFishColors = { "B": pond.ink };
-        // Water, shimmer bands and fixed sparkles.
+        const previewLilyColors = { "G": pond.reed, "S": pond.lilyShade,
+            "L": pond.grass };
+        const previewFlowerColors = { "B": pond.bloom, "L": pond.bloomLight,
+            "G": pond.gold, "S": pond.grassShade };
+        const previewCattailColors = { "H": pond.sandShade, "L": pond.gold,
+            "G": pond.grass, "S": pond.grassShade };
+        const previewDragonflyColors = { "I": pond.ink, "W": pond.cream,
+            "B": pond.bloom };
+        const previewButterflyColors = { "W": pond.bloomLight, "B": pond.bloom,
+            "I": pond.ink };
+        const previewFishColors = { "F": pond.fish, "S": pond.fishShade,
+            "W": pond.cream };
+        const previewFishShadowColors = { "B": pond.ink };
+        const previewDressingColors = {
+            reed: previewCattailColors,
+            cattail: previewCattailColors,
+            grass: { "G": pond.grass, "S": pond.grassShade },
+            clover: { "G": pond.grass, "S": pond.grassShade },
+            flower: previewFlowerColors,
+            stone: { "W": pond.waterLight, "S": pond.stone, "D": pond.stoneShade },
+            mushroom: { "C": pond.bloom, "D": pond.sandShade, "W": pond.cream },
+            shell: { "L": pond.bloomLight, "M": pond.bloom, "W": pond.cream },
+            pumpkin: { "O": pond.gold, "D": pond.fish, "S": pond.grassShade,
+                "L": pond.cream },
+            acorn: { "C": pond.reed, "N": pond.sandShade, "L": pond.cream },
+            leafpile: { "L": pond.reed, "G": pond.gold, "S": pond.fish },
+            nighthill: { "W": pond.ink, "G": pond.grassShade }
+        };
+        // Water, shimmer bands, calm caustic dashes and fixed sparkles/bubbles.
         canvasContext.fillStyle = pond.pondDeep;
         canvasContext.fillRect(0, 0, width, height);
         canvasContext.globalAlpha = SETTINGS.waterBandAlpha;
@@ -27136,6 +28272,18 @@ syncSoundUI();
         for (let bandIndex = 0; bandIndex < 4; bandIndex++) {
             canvasContext.fillRect(0, SETTINGS.previewBandStartY
                 + bandIndex * SETTINGS.waterBandGapPixels, width, 2);
+        }
+        canvasContext.globalAlpha = SETTINGS.waterCausticAlpha;
+        canvasContext.fillStyle = pond.waterLight;
+        for (let spotIndex = 0; spotIndex < SETTINGS.causticSpots.length; spotIndex++) {
+            const spot = SETTINGS.causticSpots[spotIndex];
+            if (spot.y < SETTINGS.previewBandStartY || spot.y > height - 3) {
+                continue;
+            }
+            canvasContext.fillRect(spot.x, spot.y, spot.len, 1);
+            canvasContext.globalAlpha = SETTINGS.waterCausticAlpha * SETTINGS.waveMidpoint;
+            canvasContext.fillRect(spot.x + 2, spot.y, Math.max(2, spot.len - 4), 1);
+            canvasContext.globalAlpha = SETTINGS.waterCausticAlpha;
         }
         canvasContext.globalAlpha = SETTINGS.previewSparkleAlpha;
         canvasContext.fillStyle = pond.cream;
@@ -27148,16 +28296,18 @@ syncSoundUI();
             canvasContext.fillRect(spot.x, spot.y - 1, 1, 1);
             canvasContext.fillRect(spot.x, spot.y + 1, 1, 1);
         }
-        canvasContext.fillStyle = pond.gold;
         for (let bubbleIndex = 0; bubbleIndex < SETTINGS.previewBubbleSpots.length;
                 bubbleIndex++) {
             const bubble = SETTINGS.previewBubbleSpots[bubbleIndex];
             canvasContext.globalAlpha = SETTINGS.previewBubbleAlpha;
+            canvasContext.fillStyle = pond.cream;
             canvasContext.fillRect(bubble.x, bubble.y, 1, 1);
             canvasContext.fillRect(bubble.x + 1, bubble.y + 3, 1, 1);
+            canvasContext.fillStyle = pond.gold;
+            canvasContext.fillRect(bubble.x + 1, bubble.y + 1, 1, 1);
         }
-        // Fixed pond life: two lily pads with a flower, two cattails, one
-        // quiet fish shadow, the dragonfly and a ripple ring.
+        // Fixed pond life: two lily pads with blossoms, two koi over their
+        // shadows, two butterflies, the dragonfly and one ripple ring.
         canvasContext.globalAlpha = SETTINGS.previewPondLifeAlpha;
         paintPixels(canvasContext, LILY_PAD_MAP, previewLilyColors,
             SETTINGS.previewLilyX, SETTINGS.previewLilyY);
@@ -27166,22 +28316,104 @@ syncSoundUI();
         paintPixels(canvasContext, LILY_FLOWER_MAP, previewFlowerColors,
             SETTINGS.previewLilyX + SETTINGS.lilyFlowerXOffsetPixels,
             SETTINGS.previewLilyY + SETTINGS.lilyFlowerYOffsetPixels);
+        paintPixels(canvasContext, LILY_FLOWER_MAP, previewFlowerColors,
+            SETTINGS.previewLilyTwoX + SETTINGS.lilyFlowerXOffsetPixels,
+            SETTINGS.previewLilyTwoY + SETTINGS.lilyFlowerYOffsetPixels);
         paintPixels(canvasContext, CATTAIL_MAP, previewCattailColors,
             SETTINGS.previewCattailX, SETTINGS.previewCattailY);
         paintPixels(canvasContext, CATTAIL_MAP, previewCattailColors,
             SETTINGS.previewCattailTwoX, SETTINGS.previewCattailTwoY);
         canvasContext.globalAlpha = SETTINGS.previewFishAlpha;
-        paintPixels(canvasContext, FISH_SHADOW_MAP, previewFishColors,
-            SETTINGS.previewFishX, SETTINGS.previewFishY);
-        paintPixels(canvasContext, FISH_SHADOW_MAP, previewFishColors,
-            SETTINGS.previewFishTwoX, SETTINGS.previewFishTwoY);
+        paintPixels(canvasContext, FISH_SHADOW_MAP, previewFishShadowColors,
+            SETTINGS.previewFishX + 1, SETTINGS.previewFishY + 2);
+        paintPixels(canvasContext, FISH_SHADOW_MAP, previewFishShadowColors,
+            SETTINGS.previewFishTwoX + 1, SETTINGS.previewFishTwoY + 2);
+        canvasContext.globalAlpha = SETTINGS.previewPondLifeAlpha;
+        paintPixels(canvasContext, FISH_MAP, previewFishColors,
+            SETTINGS.previewFishX - 3, SETTINGS.previewFishY - 2);
+        paintPixels(canvasContext, FISH_MAP, previewFishColors,
+            SETTINGS.previewFishTwoX - 3, SETTINGS.previewFishTwoY - 2, true);
         canvasContext.globalAlpha = SETTINGS.previewDragonflyAlpha;
         paintPixels(canvasContext, DRAGONFLY_MAPS[0], previewDragonflyColors,
             SETTINGS.previewDragonflyX, SETTINGS.previewDragonflyY);
+        for (let butterflyIndex = 0;
+                butterflyIndex < SETTINGS.previewButterflySpots.length; butterflyIndex++) {
+            const butterfly = SETTINGS.previewButterflySpots[butterflyIndex];
+            paintPixels(canvasContext, BUTTERFLY_MAPS[0], previewButterflyColors,
+                butterfly.x - 3, butterfly.y - 2, butterflyIndex === 1);
+        }
         canvasContext.globalAlpha = SETTINGS.rippleStartAlpha;
         paintRingOutline(canvasContext, SETTINGS.previewRippleX,
             SETTINGS.previewRippleY, SETTINGS.previewRippleSizePixels,
             SETTINGS.previewRippleSizePixels, pond.pondMid);
+        canvasContext.globalAlpha = 1;
+        // Dressed side walls: reed fill, bright outer edge, shaded inner
+        // edge and woven stalk ticks, all inside the 8 px strips.
+        const wallWidth = SETTINGS.previewWallWidthPixels;
+        canvasContext.fillStyle = pond.reed;
+        canvasContext.fillRect(0, 0, wallWidth, height);
+        canvasContext.fillRect(width - wallWidth, 0, wallWidth, height);
+        canvasContext.globalAlpha = SETTINGS.wallHighlightAlpha;
+        canvasContext.fillStyle = pond.grass;
+        canvasContext.fillRect(0, 0, SETTINGS.wallShadePixels, height);
+        canvasContext.fillRect(width - SETTINGS.wallShadePixels, 0,
+            SETTINGS.wallShadePixels, height);
+        canvasContext.globalAlpha = SETTINGS.wallShadeAlpha;
+        canvasContext.fillStyle = pond.grassShade;
+        canvasContext.fillRect(wallWidth - SETTINGS.wallShadePixels, 0,
+            SETTINGS.wallShadePixels, height);
+        canvasContext.fillRect(width - wallWidth, 0,
+            SETTINGS.wallShadePixels, height);
+        canvasContext.globalAlpha = SETTINGS.wallShadeAlpha * SETTINGS.waveMidpoint;
+        for (let stoneIndex = 0; stoneIndex < 6; stoneIndex++) {
+            const tickY = SETTINGS.wallStoneFirstY
+                + stoneIndex * SETTINGS.wallStoneSpacingPixels;
+            if (tickY >= height) {
+                break;
+            }
+            const tickHeight = Math.min(3, height - tickY);
+            canvasContext.fillRect(SETTINGS.wallShadePixels + 1, tickY, 1, tickHeight);
+            const rightTickY = tickY + SETTINGS.wallStoneSecondOffsetY;
+            if (rightTickY < height) {
+                canvasContext.fillRect(width - SETTINGS.wallShadePixels - 2, rightTickY,
+                    1, Math.min(3, height - rightTickY));
+            }
+        }
+        // Dressed bank pieces frame the title at the top and the water
+        // below at the bottom corners, each with a cream waterline strip.
+        for (let segmentIndex = 0;
+                segmentIndex < SETTINGS.previewTopBankSegments.length; segmentIndex++) {
+            const segment = SETTINGS.previewTopBankSegments[segmentIndex];
+            canvasContext.globalAlpha = 1;
+            canvasContext.fillStyle = pond.sand;
+            canvasContext.fillRect(segment.x, segment.y, segment.width, segment.height);
+            canvasContext.fillStyle = pond.sandShade;
+            canvasContext.fillRect(segment.x, segment.y + segment.height
+                - SETTINGS.shoreShadowPixels, segment.width, SETTINGS.shoreShadowPixels);
+            canvasContext.fillStyle = pond.cream;
+            canvasContext.fillRect(segment.x, segment.y + segment.height,
+                segment.width, SETTINGS.bankCreamStripPixels);
+        }
+        for (let segmentIndex = 0;
+                segmentIndex < SETTINGS.previewBottomBankSegments.length; segmentIndex++) {
+            const segment = SETTINGS.previewBottomBankSegments[segmentIndex];
+            canvasContext.globalAlpha = 1;
+            canvasContext.fillStyle = pond.sand;
+            canvasContext.fillRect(segment.x, segment.y, segment.width, segment.height);
+            canvasContext.fillStyle = pond.sandShade;
+            canvasContext.fillRect(segment.x, segment.y, segment.width,
+                SETTINGS.shoreShadowPixels);
+            canvasContext.fillStyle = pond.cream;
+            canvasContext.fillRect(segment.x, segment.y - SETTINGS.bankCreamStripPixels,
+                segment.width, SETTINGS.bankCreamStripPixels);
+        }
+        // Hand-drawn POND dressing along the walls and the bank pieces.
+        canvasContext.globalAlpha = SETTINGS.wallDecorAlpha;
+        for (let itemIndex = 0; itemIndex < SETTINGS.previewDressing.length; itemIndex++) {
+            const item = SETTINGS.previewDressing[itemIndex];
+            paintPixels(canvasContext, DRESSING_MAPS[item.kind],
+                previewDressingColors[item.kind], item.x, item.y, item.flip);
+        }
         canvasContext.globalAlpha = 1;
         // The newt's hand-drawn body with open, bright eyes and a grin.
         const newtLeft = SETTINGS.previewNewtLeftX;
@@ -27299,6 +28531,7 @@ syncSoundUI();
     function start() {
         best = readBest(SETTINGS.gameName);
         motionReduced = motionIsReduced();
+        matchSerial = 0;
         messageText = "block the berry — first to four wins the pond";
         resetToCard();
     }
@@ -27351,12 +28584,12 @@ syncSoundUI();
             return;
         }
         if (state === STATE.ENDING && endingReplayReady) {
-            resetMatch();
+            chooseAgainFromEnding();
         }
     }
 
     // The action pad: open SELECT from the card, start from SELECT, EXPAND
-    // during play, and replay from the persistent ending once its guard ends.
+    // during play, and choose again from the persistent ending once its guard ends.
     function onAction() {
         if (state === STATE.CARD) {
             if (stateTime > SETTINGS.cardGuardSeconds) {
@@ -27375,7 +28608,7 @@ syncSoundUI();
             return;
         }
         if (state === STATE.ENDING && endingReplayReady) {
-            resetMatch();
+            chooseAgainFromEnding();
         }
     }
 
@@ -27384,8 +28617,8 @@ syncSoundUI();
         onAction();
     }
 
-    // Any other key: open SELECT from the card, start from SELECT, replay from
-    // the persistent ending once its guard ends.
+    // Any other key: open SELECT from the card, start from SELECT, choose
+    // again from the persistent ending once its guard ends.
     function onAnyKey() {
         if (state === STATE.CARD) {
             if (stateTime > SETTINGS.cardGuardSeconds) {
@@ -27400,7 +28633,7 @@ syncSoundUI();
             return;
         }
         if (state === STATE.ENDING && endingReplayReady) {
-            resetMatch();
+            chooseAgainFromEnding();
         }
     }
 
@@ -27419,7 +28652,8 @@ syncSoundUI();
         }
         // The shell hold keeps gameplay input quiet for five seconds. Once it
         // ends, the same ending scene stays while a short release guard runs;
-        // only then does the blinking replay prompt appear and input replay.
+        // only then does the blinking replay prompt appear and input return,
+        // opening SELECT afresh instead of repeating the last setup.
         if (state === STATE.ENDING) {
             if (endingHoldActive()) {
                 endingReplayReady = false;
@@ -27432,8 +28666,8 @@ syncSoundUI();
                 if (endingPostHoldTimer <= 0 && !endingReplayReady) {
                     endingReplayReady = true;
                     setMessage(youWon
-                        ? "you win the pond — tap or any key for a rematch · R to card"
-                        : "the newt wins — tap or any key for a rematch · R to card");
+                        ? "you win the pond — tap or any key chooses a new match · R to card"
+                        : "the newt wins — tap or any key chooses a new match · R to card");
                     syncChrome(true);
                 }
             }

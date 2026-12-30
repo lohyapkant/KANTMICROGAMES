@@ -1,4 +1,4 @@
-<!-- Applies to: build 091-20261225 · fourteen games · changes to controls are recorded in CHANGELOG.md -->
+<!-- Applies to: build 094-20261230 · fourteen games · changes to controls are recorded in CHANGELOG.md -->
 # KANTMICROGAMES — Controls
 
 Which controls exist, how they behave on each kind of device, and why.
@@ -45,7 +45,7 @@ SIMONENUTS glides the wooden mallet smoothly on both axes across the table, clam
 
 CUTWORMFUN glides the aim reticle smoothly on both axes over the soil, clamped within the play area; pressing the action button or tapping raises the current garden tool through its windup and then strikes where the reticle sits. R skips the how-to card or restarts.
 
-PADDLEPALS opens with a how-to card and then a select screen with the pond visible behind small choice chips and a newt expression preview: left and right choose the CPU difficulty (EASY, MEDIUM or HARD, default MEDIUM) and up and down choose the map (POND, NIGHT or AUTUMN, default POND); the action button starts the countdown. During play the frog slides along its bank on the horizontal axis only, clamped so its edge never enters the reed walls, and up and down do nothing; pressing the action button or tapping fires EXPAND during play, widens the frog for two seconds and then starts the eight-second refill. R returns to the how-to card, and every serve resets EXPAND. The match is first to four points.
+PADDLEPALS opens with a how-to card and then a select screen with the pond visible behind illustrated choice chips and a newt expression preview: left and right choose the CPU difficulty (EASY, MEDIUM or HARD, default MEDIUM) and up and down choose the map (POND, NIGHT or AUTUMN, default POND); the action button starts the countdown. During play the frog slides along its bank on the horizontal axis only, clamped so its edge never enters the reed walls, and up and down do nothing; pressing the action button or tapping fires EXPAND during play, widens the frog for two seconds and then starts the eight-second refill. R returns to the how-to card, and every serve resets EXPAND. The match is first to four points. After the ending hold and release guard the frame shows `TAP TO CHOOSE AGAIN`; action, tap, any key or a direction clears the ending and returns to the select screen with fresh defaults MEDIUM and POND and the message "choose difficulty and map", never a direct rematch. Winning a match reports that difficulty's event once for the four PADDLEPALS achievements (EASY WIN, MEDIUM WIN, HARD WIN and POND MASTER for three lifetime HARD wins).
 
 ## Settings
 
@@ -75,7 +75,7 @@ The shelf has three helpers. None of them change a game.
 
 ## Achievements
 
-Achievements reward what you try. They are stored on your device only and worked out by the shell from your best scores, your opened counts, the days you played and the pick of the day; nothing is sent anywhere. **BADGES** on the shelf shows your active count such as `0/8` (earned out of active achievements) and opens the achievements dialog. It groups `CORE` first, then a section for each game in shelf order that has active achievements; games with none add no empty section. Earned achievements show their icon in colour with `EARNED <date>`; locked ones show a grey icon with a `LOCKED` mark and the rule in plain words, so the state never depends on colour alone. The list scrolls when it is long. No achievement changes a game. The eight core achievements ship now; any future game achievements appear in that game's section.
+Achievements reward what you try. They are stored on your device only and recorded by the shell from your best scores, your opened counts, the days you played, the pick of the day and game win reports; nothing is sent anywhere. **BADGES** on the shelf shows your active count such as `0/12` (earned out of active achievements) and opens the achievements dialog. It groups `CORE` first, then a section for each game in shelf order that has active achievements; games with none add no empty section. Earned achievements show their icon in colour with `EARNED <date>`; locked ones show a grey icon with a `LOCKED` mark and the rule in plain words, so the state never depends on colour alone. The list scrolls when it is long. No achievement changes a game. The eight core achievements and the four PADDLEPALS achievements ship now (12 active), and any future game achievements appear in that game's section. PADDLEPALS adds EASY WIN ("Win a match on EASY."), MEDIUM WIN ("Win a match on MEDIUM."), HARD WIN ("Win a match on HARD.") and POND MASTER ("Win 3 matches on HARD.", counting lifetime HARD wins across matches, maps, restarts and visits, not consecutive wins); difficulty only, map ignored.
 
 | Core achievement | How to earn it |
 |---|---|
