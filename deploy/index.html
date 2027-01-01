@@ -6,13 +6,13 @@
   Repository : https://github.com/lohyapkant/KANTMICROGAMES
   Play online: https://kantmicrogames.lohyapkant.workers.dev/
   Hosting    : Cloudflare Workers (https://workers.cloudflare.com/)
-  Current    : build 094-20261230 — PADDLEPALS v7: a vibrant hand-drawn
-               art refresh of the pond, maps, dressed banks and walls,
-               ending frame, select chips, how-to card and shelf preview;
-               the ending replay prompt returns to SELECT with fresh
-               MEDIUM + POND defaults; and the first game achievement
-               plug-in ships four PADDLEPALS win achievements with the
-               event_count_3 criterion. The other thirteen modules stay
+  Current    : build 095-20270101 — PADDLEPALS v8: the opponent is now a
+               light-pink axolotl with three feathery neon-pink frills
+               on each side, subtle faux contact shadows sit under both
+               pals and the berry, and wall plants sway gently on the
+               breeze on POND, NIGHT and AUTUMN. The shelf guide, the
+               how-to card, the select screen, the shelf preview and the
+               docs follow; the other thirteen modules stay
                byte-identical and frozen.
   Names      : project and on-screen brand KANTMICROGAMES ·
                save keys and the console tag use the KANTMICROGAMES prefix
@@ -2163,7 +2163,7 @@
       037-20261115), CHASEKILLKANT (content 041-20261118), HESHETHEYIT
       (content 043-20261121), SIMONENUTS (content 046-20261121),
       CUTWORMFUN (content 072-20261206) and PADDLEPALS (content
-      094-20261230). Do not restyle,
+      095-20270101). Do not restyle,
       rebalance or refactor them unless the owner unfreezes one in the prompt. (Build 010 changed only their unused `saveKey` label
       string when the storage prefix was renamed; art, tuning and
       behaviour are untouched. Build 016 left all six earlier games
@@ -2214,7 +2214,7 @@
 
 const APP = {
     name: "KANTMICROGAMES",
-    fileVersion: "094-20261230",       // build number of THIS one-file app
+    fileVersion: "095-20270101",       // build number of THIS one-file app
     savePrefix: "KANTMICROGAMES."      // best scores live at prefix + GAMEID + ".best"
 };
 
@@ -3293,7 +3293,7 @@ function paintPandaSnackPreview(ctx) {
    the module's own versionNumber, the build where its content last changed.
    Keep this table in step with plans/game-versions.txt; the check script,
    tests/check-project.py, compares them. */
-const GAME_REVISIONS = { PANDASNACK: { revision: 2, frozen: true }, BOOPEEK: { revision: 3, frozen: true }, DUCKLINE: { revision: 1, frozen: true }, SPROUTUP: { revision: 2, frozen: true }, SLIMEHOP: { revision: 1, frozen: true }, SNAILRACE: { revision: 1, frozen: true }, HUGPARADE: { revision: 3, frozen: true }, CATNAPCATCH: { revision: 2, frozen: true }, PENGUINSLIDE: { revision: 10, frozen: true }, CHASEKILLKANT: { revision: 5, frozen: true }, HESHETHEYIT: { revision: 5, frozen: true }, SIMONENUTS: { revision: 2, frozen: true }, CUTWORMFUN: { revision: 10, frozen: true }, PADDLEPALS: { revision: 7, frozen: true } };
+const GAME_REVISIONS = { PANDASNACK: { revision: 2, frozen: true }, BOOPEEK: { revision: 3, frozen: true }, DUCKLINE: { revision: 1, frozen: true }, SPROUTUP: { revision: 2, frozen: true }, SLIMEHOP: { revision: 1, frozen: true }, SNAILRACE: { revision: 1, frozen: true }, HUGPARADE: { revision: 3, frozen: true }, CATNAPCATCH: { revision: 2, frozen: true }, PENGUINSLIDE: { revision: 10, frozen: true }, CHASEKILLKANT: { revision: 5, frozen: true }, HESHETHEYIT: { revision: 5, frozen: true }, SIMONENUTS: { revision: 2, frozen: true }, CUTWORMFUN: { revision: 10, frozen: true }, PADDLEPALS: { revision: 8, frozen: true } };
 
 /* The identity line's sizes, named so the code below has no loose numbers.
    The height is only a fallback: the real height comes from the CSS. */
@@ -3794,7 +3794,7 @@ const SHELF_GUIDES = {
         "save": "none",
         "online": "no",
         "players": 1,
-        "short": "PADDLEPALS is a pond rally against a cheerful newt. On the select screen, the pond stays visible while left and right choose difficulty and up and down choose the map; chips and the newt expression show your choices. Slide with A and D, the arrows or the direction pad, and block the red berry. SPACE, the action pad or a quick tap fires EXPAND: your frog widens to cover more water, then rests and refills, and every serve resets it. Where the berry lands aims your return, and each hit makes it faster. The first pal to four points keeps the pond, so watch the pips and guard your bank.",
+        "short": "PADDLEPALS is a pond rally against a cheerful axolotl. On the select screen, the pond stays visible while left and right choose difficulty and up and down choose the map; chips and the axolotl expression show your choices. Slide with A and D, the arrows or the direction pad, and block the red berry. SPACE, the action pad or a quick tap fires EXPAND: your frog widens to cover more water, then rests and refills, and every serve resets it. Where the berry lands aims your return, and each hit makes it faster. The first pal to four points keeps the pond, so watch the pips and guard your bank.",
         "full": null
     }
 };
@@ -24782,7 +24782,7 @@ syncSoundUI();
 })();
 
 /* ==================================================================
-   PART 5-N — PADDLEPALS module (content 094-20261230)
+   PART 5-N — PADDLEPALS module (content 095-20270101)
    PRIVATE to PADDLEPALS. Shared: the contract, the PART 1 pixel
    helpers, the one-pixel fonts, readBest / saveBest, playSoundCue with
    a registered cue name, motionIsReduced, holdEnding /
@@ -24791,7 +24791,7 @@ syncSoundUI();
    ==================================================================
    HOW THIS GAME WORKS
    - PADDLEPALS is a cozy pond rally. YOU are the mint frog on the
-     bottom bank; OPP is the peach newt on the top bank, and the newt
+     bottom bank; OPP is the light-pink axolotl on the top bank, and the axolotl
      is the pond's computer player. A red berry bounces between you:
      block it before it slips past your bank. The first pal to four
      points wins the pond.
@@ -24800,8 +24800,8 @@ syncSoundUI();
      EXPAND (SPACE, the action pad or a quick stage tap) widens a pal
      from 36 to 64 px for two seconds so it can cover more water;
      afterwards it needs eight seconds to fill again, and every serve
-     hands it back full. Both the frog and the CPU newt use EXPAND:
-     the newt triggers it on its reaction tick only when its base
+     hands it back full. Both the frog and the CPU axolotl use EXPAND:
+     the axolotl triggers it on its reaction tick only when its base
      coverage plus the slide it can still make cannot reach the
      predicted incoming berry, but the widened coverage can. Its
      speed, reaction and aim drift stay on the chosen profile.
@@ -24847,8 +24847,11 @@ syncSoundUI();
      and glyph is drawn one stage pixel at a time. The pals' bodies
      and the 64 px EXPAND-wide bodies are hand-drawn pixel maps; body
      text uses paintPixelTextOnePixel and titles use
-     paintPixelTitleOnePixel. The shelf preview is one still 200 x 96
-     crop of the POND art in default POND colours.
+     paintPixelTitleOnePixel. The opponent is a light-pink axolotl
+     with three feathery neon-pink frills on each side. Restrained
+     faux contact shadows sit under the two pals and the berry, and
+     the wall plants sway gently on the breeze. The shelf preview is
+     one still 200 x 96 crop of the POND art in default POND colours.
    - The HUD shows four cherry-like score tokens per side and a large
      framed EXPAND meter for each pal. Either pal's expanded body gets
      a non-colliding gold glow that dims and quickens gently as its
@@ -24865,7 +24868,7 @@ syncSoundUI();
 
     const SETTINGS = {
         gameName: "PADDLEPALS",
-        versionNumber: "094-20261230",
+        versionNumber: "095-20270101",
         stageSizePixels: 200,                   // the shared square stage, native art
         saveKey: "KANTMICROGAMES.PADDLEPALS.best", // label only; the shell builds the real key
 
@@ -24890,7 +24893,7 @@ syncSoundUI();
         paddleWidthPixels: 36,                 // the pals' resting body width
         paddleHeightPixels: 12,                // the pals' body height
         paddleBottomCentreY: 174,              // the frog's bank line
-        paddleTopCentreY: 26,                  // the newt's bank line
+        paddleTopCentreY: 26,                  // the axolotl's bank line
         paddleMinCentreX: 30,                  // resting edge never enters a wall
         paddleMaxCentreX: 170,
         paddleSpeedPixelsPerSecond: 130,       // your slide speed while a direction is held
@@ -24928,13 +24931,13 @@ syncSoundUI();
         defaultMap: "pond",                    // the select screen starts on POND
         difficulties: ["easy", "medium", "hard"], // left/right cycles these CPU profiles
         maps: ["pond", "night", "autumn"],     // up/down cycles these map variants
-        cpuEasyReactionSeconds: 0.25,          // EASY: the newt re-eyes the berry slowly
+        cpuEasyReactionSeconds: 0.25,          // EASY: the axolotl re-eyes the berry slowly
         cpuEasyAimErrorPixels: 24,             // EASY: its aim drifts this far all match
         cpuEasySpeedPixelsPerSecond: 100,      // EASY: its slide speed
         cpuMediumReactionSeconds: 0.16,        // MEDIUM: the current PAL profile
         cpuMediumAimErrorPixels: 14,           // MEDIUM: its aim drifts this far
         cpuMediumSpeedPixelsPerSecond: 115,    // MEDIUM: its slide speed
-        cpuHardReactionSeconds: 0.09,          // HARD: the newt reacts quickly
+        cpuHardReactionSeconds: 0.09,          // HARD: the axolotl reacts quickly
         cpuHardAimErrorPixels: 6,              // HARD: its aim drifts this far
         cpuHardSpeedPixelsPerSecond: 130,      // HARD: its slide speed
         cpuReturnCentreX: 100,                 // where it waits while the berry comes to you
@@ -24948,7 +24951,7 @@ syncSoundUI();
         tokenGapPixels: 2,                     // gap between score tokens
         youTokensStartX: 14,                   // frog tokens sit bottom-left, above the bank
         youTokensY: 180,
-        oppTokensEndX: 186,                    // newt tokens sit top-right, inside the top bank
+        oppTokensEndX: 186,                    // axolotl tokens sit top-right, inside the top bank
         oppTokensY: 2,
         tokenSparkleSeconds: 1.1,              // the newest token's sparkle pace
         youLabelY: 190,                        // YOU text row on the bottom bank bar
@@ -24962,8 +24965,8 @@ syncSoundUI();
         reachMeterInsetPixels: 2,              // dark backplate around the fill inside the frame
         youReachMeterEndX: 186,                // frog meter's right edge
         youReachMeterY: 181,                   // frog meter's top row
-        oppReachMeterStartX: 14,               // newt meter's left edge
-        oppReachMeterY: 2,                     // newt meter's top row
+        oppReachMeterStartX: 14,               // axolotl meter's left edge
+        oppReachMeterY: 2,                     // axolotl meter's top row
         reachMeterIconGapPixels: 4,            // gap between the meter icon and the bar
         reachMeterIconSizePixels: 5,           // the diamond icon's box width and height
         reachMeterLabelY: 190,                 // the frog meter's EXPAND label row on the bank
@@ -24974,7 +24977,7 @@ syncSoundUI();
         /* ----- faces and animation ----- */
         blinkPeriodSeconds: 3,                 // a blink every about three seconds
         blinkSeconds: 0.15,                    // how long a blink lasts
-        oppBlinkOffsetSeconds: 1.35,           // the newt blinks out of step with the frog
+        oppBlinkOffsetSeconds: 1.35,           // the axolotl blinks out of step with the frog
         bobSpeedRadiansPerSecond: 2.9,         // the idle bob pace
         bobAmplitudePixels: 1,                 // the idle bob depth
         squashSeconds: 0.24,                   // hit squash-and-stretch lasts this long
@@ -24989,9 +24992,14 @@ syncSoundUI();
         eyeHighlightPixels: 1,                 // the bright pixel inside each pupil
         blushSizePixels: 2,                    // one cheek blush dot width
         blushEdgeInsetPixels: 3,               // cheek dots in from the body ends
-        blushTopOffsetPixels: 8,               // the newt's cheek row below its body top
+        blushTopOffsetPixels: 8,               // the axolotl's cheek row below its body top
         blushBottomOffsetPixels: 2,            // the frog's cheek row below its body top
         leanRangePixels: 60,                   // berry distance that fully leans a pal
+        contactShadowAlpha: 0.42,              // first contact-shadow row strength
+        contactShadowSecondAlpha: 0.24,        // second, narrower contact-shadow row strength
+        contactShadowInsetPixels: 4,           // first shadow row inset from the body ends
+        contactShadowSecondInsetPixels: 8,     // second shadow row inset from the body ends
+        berryShadowAlpha: 0.3,                 // the tiny one-row berry contact shadow
 
         /* ----- scene life ----- */
         halfTurnDegrees: 180,                  // degrees in a half turn, for angle math
@@ -25090,6 +25098,10 @@ syncSoundUI();
         bankSproutSpacingPixels: 46,           // pixels between bank sprouts
         bankSproutHeightPixels: 3,             // a bank sprout's stem height
         bankSproutSwayPixels: 1,               // how far a sprout leaf sways
+        plantSwayPixels: 1,                    // how far a wall plant's upper rows lean
+        plantSwayPeriodSeconds: 4.2,           // one gentle wall-plant breeze cycle
+        plantSwayPhaseX: 0.37,                 // per-plant phase step along x
+        plantSwayPhaseY: 0.21,                 // per-plant phase step along y
 
         /* ----- v7 art refresh: water, banks, walls and hand-drawn dressing ----- */
         wallShadePixels: 2,                    // shaded strip inside each wall edge
@@ -25212,7 +25224,7 @@ syncSoundUI();
         selectUnderlineInsetPixels: 4,         // side inset of the selected chip underline
         selectUnderlineHeightPixels: 1,        // thickness of the selected chip underline
         cardVignetteFrogLeftX: 40,             // the cheering frog in the how-to card vignette
-        cardVignetteNewtLeftX: 124,            // the cheering newt in the how-to card vignette
+        cardVignetteAxolotlLeftX: 124,            // the cheering axolotl in the how-to card vignette
         cardVignetteTopY: 140,                 // both vignette pals' top row
         cardVignetteBerryX: 96,                // the little berry between them
         cardVignetteBerryY: 143,
@@ -25273,7 +25285,7 @@ syncSoundUI();
         promptBlinkSeconds: 0.8,               // the blinking start-prompt pace
         /* ----- select screen layout: a visible pond and small choice chips ----- */
         selectTitleY: 4,                       // the game name above the pond
-        selectPreviewLabelY: 38,               // the CPU label beneath the newt preview
+        selectPreviewLabelY: 38,               // the CPU label beneath the axolotl preview
         selectDifficultyLabelY: 50,            // the DIFFICULTY label row
         selectDifficultyChipTop: 60,           // the EASY / MEDIUM / HARD chips
         selectMapLabelY: 84,                   // the MAP label row
@@ -25316,8 +25328,8 @@ syncSoundUI();
         previewWaterHeight: 96,                // the shelf preview's full height
         previewTitleY: 2,                      // the game name row
         previewBandStartY: 24,                 // shimmer bands
-        previewNewtLeftX: 82,                  // the newt body's left edge in the crop
-        previewNewtTopY: 18,                   // the newt body's top edge
+        previewAxolotlLeftX: 82,                  // the axolotl body's left edge in the crop
+        previewAxolotlTopY: 18,                   // the axolotl body's top edge
         previewFrogLeftX: 82,                  // the frog body's left edge in the crop
         previewFrogTopY: 79,                   // the frog body's top edge
         previewBerryX: 96,                     // the berry mid-flight
@@ -25361,8 +25373,12 @@ syncSoundUI();
             pondMid: "#5FB7B0",    // shimmer bands and ripples
             mint: "#8FD9A8",       // the frog (YOU)
             mintShade: "#5FAE7C",  // the frog's shaded belly edge
-            peach: "#F2B48C",      // the newt (OPP)
-            peachShade: "#C98A64", // the newt's shaded belly edge
+            axolotl: "#FFC2D8",    // the axolotl (OPP)
+            axolotlShade: "#E893B4", // the axolotl's shaded belly edge
+            frill: "#FF3D9E",      // the axolotl's bright neon-pink frills
+            frillLight: "#FFB3E3", // sunlit frill highlight
+            frillShade: "#B8146E", // deep frill shade and feather edges
+            contactShadow: "#236264", // soft contact shadow under pals and berry
             berryRed: "#D95040",   // the berry
             berryLight: "#F08070", // the berry's shine and its trail
             reed: "#5B8A42",       // the walls, lily pads and reeds
@@ -25370,7 +25386,7 @@ syncSoundUI();
             tongue: "#EF7E87",     // the EXPAND comedy tongue
             gold: "#F2C14E",       // the winner title, pip sparkle and frame dots
             mintLight: "#C4F4CE",  // sunlit highlight on the frog's mint skin
-            peachLight: "#FFDFC4", // sunlit highlight on the newt's peach skin
+            axolotlLight: "#FFE6F0", // sunlit highlight on the axolotl's pink skin
             waterLight: "#8FE3D8", // caustic dashes and bright water glints
             sandShade: "#C9AF72",  // bank shadows, stone and cattail shade
             grass: "#6CB45A",      // fresh bank grass and reed leaves
@@ -25393,8 +25409,12 @@ syncSoundUI();
             pondMid: "#3E7288",    // the night shimmer bands
             mint: "#8FD9A8",       // the frog stays mint
             mintShade: "#5FAE7C",
-            peach: "#F2B48C",      // the newt stays peach
-            peachShade: "#C98A64",
+            axolotl: "#FFC2D8",    // the axolotl stays light pink
+            axolotlShade: "#E893B4",
+            frill: "#FF3D9E",      // the frills stay bright neon pink at night
+            frillLight: "#FFB3E3",
+            frillShade: "#B8146E",
+            contactShadow: "#142F45", // soft moonlit contact shadow
             berryRed: "#D95040",   // the berry keeps its red
             berryLight: "#F08070",
             reed: "#3F6B4A",       // darker night reeds
@@ -25402,7 +25422,7 @@ syncSoundUI();
             tongue: "#EF7E87",
             gold: "#F2C14E",       // the moon-gold accents
             mintLight: "#BCEFCB",  // moonlit highlight on the frog's mint skin
-            peachLight: "#FFD9BC", // moonlit highlight on the newt's peach skin
+            axolotlLight: "#FFE1EF", // moonlit highlight on the axolotl's pink skin
             waterLight: "#6D9DC8", // moonlit caustics and water highlights
             sandShade: "#8B846C",  // moonlit bank shadows and reeds
             grass: "#4E7E78",      // cool bank grass and reed leaves
@@ -25425,8 +25445,12 @@ syncSoundUI();
             pondMid: "#7FA36A",    // the autumn shimmer bands
             mint: "#8FD9A8",
             mintShade: "#5FAE7C",
-            peach: "#F2B48C",
-            peachShade: "#C98A64",
+            axolotl: "#FFC2D8",    // the axolotl stays light pink
+            axolotlShade: "#E893B4",
+            frill: "#FF3D9E",      // the frills stay bright neon pink in autumn
+            frillLight: "#FFB3E3",
+            frillShade: "#B8146E",
+            contactShadow: "#345B40", // soft harvest-toned contact shadow
             berryRed: "#D95040",
             berryLight: "#F08070",
             reed: "#B5762A",       // golden autumn reeds
@@ -25434,7 +25458,7 @@ syncSoundUI();
             tongue: "#EF7E87",
             gold: "#F2C14E",       // the harvest-gold accents
             mintLight: "#C4F4CE",  // sunlit highlight on the frog's mint skin
-            peachLight: "#FFDFC4", // sunlit highlight on the newt's peach skin
+            axolotlLight: "#FFE6F0", // sunlit highlight on the axolotl's pink skin
             waterLight: "#C4C87A", // warm caustic dashes on autumn water
             sandShade: "#BE9556",  // warm bank shadows and reeds
             grass: "#C99A3E",      // golden bank grass and reed leaves
@@ -25488,32 +25512,35 @@ syncSoundUI();
         ".ISSSSSSSSCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCSSSSSSSSSI",
         "..IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII."
     ];
-    // The newt's hand-drawn body (36 x 12): peach skin with sunlit highlights,
-    // shoulder spots, tiny back spots, a cream belly and a shaded lower edge.
-    const NEWT_MAP = [
-        "..IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII..",
-        ".IPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPI.",
-        "IPLLLPSSSSPPPPPPPPPPPPPPPPSSSSPLLLPI",
-        "IPPPPPSSSSPPPPPPPPPPPPPPPPSSSSPPPPPI",
-        "IPPLLPPPPPPPPSSPPPPPPSSPPPPPPPPLLPPI",
-        "IPPLPPPPPPPPPPPPPPPPPPPPPPPPPPPPLPPI",
-        "IPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPI",
+    // The axolotl's hand-drawn body (36 x 12): light-pink skin with sunlit
+    // highlights, three feathery neon-pink frills on each side, a cream belly
+    // and a shaded lower edge. The eyes, mouth and blush are mood overlays
+    // painted later.
+    const AXOLOTL_MAP = [
+        "..HD..IIIIIIIIIIIIIIIIIIIIIIII..DH..",
+        "...FD.IPPPLLLPPPPPPPPPPLLLPPPI.DF...",
+        "....FDIPPLLLLPPPPPPPPPPLLLLPPIDF....",
+        "DFHFFFIPPLLPPPPPPPPPPPPPPLLPPIFFFHFD",
+        "....FDIPPPPPPPPPPPPPPPPPPPPPPIDF....",
+        "...FD.IPPPPPPPPPPPPPPPPPPPPPPI.DF...",
+        "..HD..IPPPPPPPPPPPPPPPPPPPPPPI..DH..",
         "IPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPI",
         "IPPPPPPPPPCCCCCCCCCCCCCCCCPPPPPPPPPI",
         "ISSSSSSSSSCCCCCCCCCCCCCCCCSSSSSSSSSI",
         ".ISSSSSSSSCCCCCCCCCCCCCCCCSSSSSSSSSI",
         "..IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII."
     ];
-    // The same newt stretched wide for EXPAND (64 x 12): its shoulder spots
-    // stay near the ends and the highlights and belly widen with the body.
-    const NEWT_EXPAND_MAP = [
-        "..IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII..",
-        ".IPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPI.",
-        "IPPLLLPPPSSSSPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPSSSSPPPLLLPPI",
-        "IPPPPPPPPSSSSPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPSSSSPPPPPPPPI",
-        "IPPPLLPPPPPPPPPPPPPPPPPPSSPPPPPPPPPPPPSSPPPPPPPPPPPPPPPPPPLLPPPI",
-        "IPPPLPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPLPPPI",
-        "IPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPI",
+    // The same axolotl stretched wide for EXPAND (64 x 12): the middle
+    // columns widen while the three feathery frills per side keep their
+    // crisp shape, and the highlights and belly widen with the body.
+    const AXOLOTL_EXPAND_MAP = [
+        "..HD..IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII..DH..",
+        "...FD.IPPPLLLPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPLLLPPPI.DF...",
+        "....FDIPPLLLLPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPLLLLPPIDF....",
+        "DFHFFFIPPLLPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPLLPPIFFFHFD",
+        "....FDIPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPIDF....",
+        "...FD.IPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPI.DF...",
+        "..HD..IPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPI..DH..",
         "IPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPI",
         "IPPPPPPPPPPCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCPPPPPPPPPPI",
         "ISSSSSSSSSSCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCSSSSSSSSSSI",
@@ -25524,8 +25551,9 @@ syncSoundUI();
     // applyMapPalette, so the pals keep their colours on every map.
     const FROG_BODY_COLORS = { M: PALETTE.mint, L: PALETTE.mintLight, S: PALETTE.mintShade,
         C: PALETTE.cream, I: PALETTE.ink };
-    const NEWT_BODY_COLORS = { P: PALETTE.peach, L: PALETTE.peachLight, S: PALETTE.peachShade,
-        C: PALETTE.cream, I: PALETTE.ink };
+    const AXOLOTL_BODY_COLORS = { P: PALETTE.axolotl, L: PALETTE.axolotlLight,
+        S: PALETTE.axolotlShade, F: PALETTE.frill, H: PALETTE.frillLight,
+        D: PALETTE.frillShade, C: PALETTE.cream, I: PALETTE.ink };
 
     // The berry: a red disc with a cream shine and a little leaf.
     const BERRY_MAP = [
@@ -25786,7 +25814,7 @@ syncSoundUI();
     ];
     const TOKEN_YOU_COLORS = { I: PALETTE.ink, T: PALETTE.mint, W: PALETTE.cream,
         G: PALETTE.gold };
-    const TOKEN_OPP_COLORS = { I: PALETTE.ink, T: PALETTE.peach, W: PALETTE.cream,
+    const TOKEN_OPP_COLORS = { I: PALETTE.ink, T: PALETTE.axolotl, W: PALETTE.cream,
         G: PALETTE.gold };
     const TOKEN_EMPTY_COLORS = { I: PALETTE.ink };
 
@@ -25940,7 +25968,7 @@ syncSoundUI();
     let score = 0;                 // live score: 100 per point, 200 for the match
     let best = 0;                  // best score, read and saved through the shell
     let youPoints = 0;             // points the frog has won this match
-    let oppPoints = 0;             // points the newt has won this match
+    let oppPoints = 0;             // points the axolotl has won this match
     let youWon = false;            // set once the match ends
     let newBestSaved = false;      // true when this match beat the best
     let motionReduced = false;     // the player asked the page to move less
@@ -25948,7 +25976,7 @@ syncSoundUI();
     const heldDirections = { up: false, down: false, left: false, right: false };
 
     let youX = SETTINGS.stageCentreX;   // the frog's paddle centre
-    let oppX = SETTINGS.stageCentreX;   // the newt's paddle centre
+    let oppX = SETTINGS.stageCentreX;   // the axolotl's paddle centre
     // Each pal owns its EXPAND state: ready, expanded or recharging, with
     // the seconds left in that state. Both use the same rules and helpers.
     const youReach = { phase: "ready", timer: 0 };
@@ -25977,9 +26005,9 @@ syncSoundUI();
     let serveToward = YOU;              // who the next serve travels toward
     let pointPauseTimer = 0;            // the quiet beat after a point
 
-    let cpuReactionTimer = 0;           // counts down to the newt's next look
-    let cpuTargetX = SETTINGS.stageCentreX; // where the newt is heading
-    let cpuAimOffset = 0;               // the newt's aim drift, fixed for the match
+    let cpuReactionTimer = 0;           // counts down to the axolotl's next look
+    let cpuTargetX = SETTINGS.stageCentreX; // where the axolotl is heading
+    let cpuAimOffset = 0;               // the axolotl's aim drift, fixed for the match
 
     let rippleList = [];                // live ripple rings
     let matchSerial = 0;                // this visit's match number, sent with win events
@@ -26233,17 +26261,20 @@ syncSoundUI();
         FROG_BODY_COLORS.S = PALETTE.mintShade;
         FROG_BODY_COLORS.C = PALETTE.cream;
         FROG_BODY_COLORS.I = PALETTE.ink;
-        NEWT_BODY_COLORS.P = PALETTE.peach;
-        NEWT_BODY_COLORS.L = PALETTE.peachLight;
-        NEWT_BODY_COLORS.S = PALETTE.peachShade;
-        NEWT_BODY_COLORS.C = PALETTE.cream;
-        NEWT_BODY_COLORS.I = PALETTE.ink;
+        AXOLOTL_BODY_COLORS.P = PALETTE.axolotl;
+        AXOLOTL_BODY_COLORS.L = PALETTE.axolotlLight;
+        AXOLOTL_BODY_COLORS.S = PALETTE.axolotlShade;
+        AXOLOTL_BODY_COLORS.F = PALETTE.frill;
+        AXOLOTL_BODY_COLORS.H = PALETTE.frillLight;
+        AXOLOTL_BODY_COLORS.D = PALETTE.frillShade;
+        AXOLOTL_BODY_COLORS.C = PALETTE.cream;
+        AXOLOTL_BODY_COLORS.I = PALETTE.ink;
         TOKEN_YOU_COLORS.I = PALETTE.ink;
         TOKEN_YOU_COLORS.T = PALETTE.mint;
         TOKEN_YOU_COLORS.W = PALETTE.cream;
         TOKEN_YOU_COLORS.G = PALETTE.gold;
         TOKEN_OPP_COLORS.I = PALETTE.ink;
-        TOKEN_OPP_COLORS.T = PALETTE.peach;
+        TOKEN_OPP_COLORS.T = PALETTE.axolotl;
         TOKEN_OPP_COLORS.W = PALETTE.cream;
         TOKEN_OPP_COLORS.G = PALETTE.gold;
         TOKEN_EMPTY_COLORS.I = PALETTE.ink;
@@ -26319,7 +26350,7 @@ syncSoundUI();
         reach.timer = SETTINGS.reachDurationSeconds;
         setPalMood(side, "wide", SETTINGS.reachDurationSeconds);
         clampPaddleCentres();
-        setMessage(side === YOU ? "EXPAND! widen and block" : "the newt EXPANDs!");
+        setMessage(side === YOU ? "EXPAND! widen and block" : "the axolotl EXPANDs!");
         syncChrome(true);
         return true;
     }
@@ -26329,9 +26360,9 @@ syncSoundUI();
         startReach(YOU);
     }
 
-    // Predict the berry's x and the seconds until it reaches the newt's
+    // Predict the berry's x and the seconds until it reaches the axolotl's
     // bank, reflecting off the side walls. Returns null when it is not
-    // travelling toward the newt.
+    // travelling toward the axolotl.
     function predictBerryAtTopPaddle() {
         if (!berryLive || berryVY >= 0) {
             return null;
@@ -26364,7 +26395,7 @@ syncSoundUI();
         return Math.max(minCentre, Math.min(maxCentre, desired));
     }
 
-    // The newt's conservative EXPAND check, run only on its reaction tick.
+    // The axolotl's conservative EXPAND check, run only on its reaction tick.
     // It widens just when its resting coverage plus all the sliding it can
     // still do falls short of the predicted berry, but widened coverage reaches.
     function tryOppReach() {
@@ -26395,7 +26426,7 @@ syncSoundUI();
         squashTimers[side] = SETTINGS.squashSeconds; // the comic return bounce
         clampPaddleCentres();
         setMessage(side === YOU ? "EXPAND rests — it refills in eight seconds"
-            : "the newt's EXPAND rests and refills");
+            : "the axolotl rests and refills");
         syncChrome(true);
     }
 
@@ -26428,7 +26459,7 @@ syncSoundUI();
                     reach.phase = "ready";
                     reach.timer = 0;
                     setMessage(side === YOU ? "EXPAND is ready again"
-                        : "the newt's EXPAND is ready again");
+                        : "the axolotl can EXPAND again");
                     syncChrome(true);
                 }
             }
@@ -26478,7 +26509,7 @@ syncSoundUI();
         clampPaddleCentres();
     }
 
-    // The newt glides toward its last sighted target at the PAL pace.
+    // The axolotl glides toward its last sighted target at the PAL pace.
     function stepOppPaddle(dt) {
         cpuReactionTimer -= dt;
         if (cpuReactionTimer <= 0) {
@@ -26552,7 +26583,7 @@ syncSoundUI();
             bounceBerryOffPaddle(youX, false);
         }
 
-        // The newt's bank: the same rule upside down.
+        // The axolotl's bank: the same rule upside down.
         const oppTop = SETTINGS.paddleTopCentreY - SETTINGS.paddleHeightPixels / 2;
         const oppBottom = SETTINGS.paddleTopCentreY + SETTINGS.paddleHeightPixels / 2;
         if (berryVY < 0 && berryY - SETTINGS.berryRadiusPixels <= oppBottom
@@ -26607,7 +26638,7 @@ syncSoundUI();
             finishMatch(winner === YOU);
             return;
         }
-        setMessage(winner === YOU ? "a point for the frog!" : "a point for the newt!");
+        setMessage(winner === YOU ? "a point for the frog!" : "a point for the axolotl!");
         pointPauseTimer = SETTINGS.pointPauseSeconds;
         state = STATE.POINT;
         stateTime = 0;
@@ -26636,7 +26667,7 @@ syncSoundUI();
         } else {
             setPalMood(YOU, "droop", 0);
             setPalMood(OPP, "happy", 0);
-            setMessage("the newt takes this one");
+            setMessage("the axolotl takes this one");
         }
         if (score > best) {
             best = score;
@@ -26953,31 +26984,90 @@ syncSoundUI();
             SETTINGS.bankCreamStripPixels);
     }
 
+    // True for the plant-kind dressing on the left and right walls: reed,
+    // cattail, grass, clover and flower. Stones, shells, mushrooms, pumpkins,
+    // acorns, leaf piles, night hills and bank dressing stay completely still.
+    function isWallPlantItem(item) {
+        const wallWidth = SETTINGS.wallThicknessPixels;
+        if (item.x >= wallWidth && item.x < SETTINGS.stageSizePixels - wallWidth) {
+            return false;
+        }
+        return item.kind === "reed" || item.kind === "cattail"
+            || item.kind === "grass" || item.kind === "clover"
+            || item.kind === "flower";
+    }
+
+    // One plant row's gentle breeze lean in pixels. The rooted bottom row
+    // never moves, higher rows lean at most plantSwayPixels from a slow sine,
+    // and each plant gets a phase from its wall position so they do not sway
+    // in lockstep. Reduced motion is exactly zero.
+    function plantSwayForRow(item, row, rowCount, decorTime) {
+        if (motionReduced || !isWallPlantItem(item)) {
+            return 0;
+        }
+        const liftedRows = rowCount - 1 - row;
+        if (liftedRows <= 0) {
+            return 0;
+        }
+        const phase = item.x * SETTINGS.plantSwayPhaseX + item.y * SETTINGS.plantSwayPhaseY;
+        const rate = Math.PI * 2 / SETTINGS.plantSwayPeriodSeconds;
+        const wave = Math.sin(decorTime * rate + phase);
+        return Math.round(wave * SETTINGS.plantSwayPixels * liftedRows / (rowCount - 1));
+    }
+
+    // Paint a swaying wall plant row by row so its base stays rooted while
+    // its upper rows gently lean together.
+    function paintSwayingDressingItem(canvasContext, item, itemMap, itemColors, decorTime) {
+        const rowCount = itemMap.length;
+        for (let row = 0; row < rowCount; row++) {
+            const rowText = itemMap[row];
+            const rowSway = plantSwayForRow(item, row, rowCount, decorTime);
+            for (let column = 0; column < rowText.length; column++) {
+                const color = itemColors[rowText[column]];
+                if (!color) {
+                    continue;
+                }
+                const drawX = item.flip
+                    ? item.x + (rowText.length - 1 - column) + rowSway
+                    : item.x + column + rowSway;
+                canvasContext.fillStyle = color;
+                canvasContext.fillRect(drawX, item.y + row, 1, 1);
+            }
+        }
+    }
+
     // Paint one dressing item from a list using the live map palette.
-    function paintDressingItem(canvasContext, item) {
+    function paintDressingItem(canvasContext, item, decorTime) {
         const itemMap = DRESSING_MAPS[item.kind];
         const itemColors = DRESSING_LIVE_COLORS[item.kind];
         if (!itemMap || !itemColors) {
             return;
         }
-        paintPixels(canvasContext, itemMap, itemColors, item.x, item.y, item.flip);
-    }
-
-    // Paint one dressing list in order along the walls and banks.
-    function paintDressingList(canvasContext, items) {
-        for (let itemIndex = 0; itemIndex < items.length; itemIndex++) {
-            paintDressingItem(canvasContext, items[itemIndex]);
+        if (isWallPlantItem(item)) {
+            paintSwayingDressingItem(canvasContext, item, itemMap, itemColors, decorTime);
+        } else {
+            paintPixels(canvasContext, itemMap, itemColors, item.x, item.y, item.flip);
         }
     }
 
-    // Paint a soft glow and bright tip on every NIGHT reed and cattail.
-    function paintNightReedGlow(canvasContext, items) {
+    // Paint one dressing list in order along the walls and banks.
+    function paintDressingList(canvasContext, items, decorTime) {
+        for (let itemIndex = 0; itemIndex < items.length; itemIndex++) {
+            paintDressingItem(canvasContext, items[itemIndex], decorTime);
+        }
+    }
+
+    // Paint a soft glow and bright tip on every NIGHT reed and cattail. The
+    // glow head follows the same top-row sway as the plant underneath it.
+    function paintNightReedGlow(canvasContext, items, decorTime) {
         for (let itemIndex = 0; itemIndex < items.length; itemIndex++) {
             const item = items[itemIndex];
             if (item.kind !== "reed" && item.kind !== "cattail") {
                 continue;
             }
-            const headX = item.x + 2;
+            const itemMap = DRESSING_MAPS[item.kind];
+            const headSway = plantSwayForRow(item, 0, itemMap.length, decorTime);
+            const headX = item.x + 2 + headSway;
             const headY = item.y + 1;
             canvasContext.globalAlpha = SETTINGS.nightFireflyHaloAlpha;
             canvasContext.fillStyle = PALETTE.gold;
@@ -27045,12 +27135,12 @@ syncSoundUI();
         // Hand-drawn reeds, pebbles, flowers, mushrooms and map-specific
         // props sit inside the 12 px walls and banks; NIGHT adds glow.
         if (currentMap === "night") {
-            paintDressingList(canvasContext, SETTINGS.nightDressing);
-            paintNightReedGlow(canvasContext, SETTINGS.nightDressing);
+            paintDressingList(canvasContext, SETTINGS.nightDressing, decorTime);
+            paintNightReedGlow(canvasContext, SETTINGS.nightDressing, decorTime);
         } else if (currentMap === "autumn") {
-            paintDressingList(canvasContext, SETTINGS.autumnDressing);
+            paintDressingList(canvasContext, SETTINGS.autumnDressing, decorTime);
         } else {
-            paintDressingList(canvasContext, SETTINGS.pondDressing);
+            paintDressingList(canvasContext, SETTINGS.pondDressing, decorTime);
         }
         canvasContext.globalAlpha = 1;
     }
@@ -27302,6 +27392,34 @@ syncSoundUI();
         canvasContext.globalAlpha = 1;
     }
 
+    // Paint a restrained two-row faux contact shadow just under a pal body.
+    // It is purely visual, never collides and always sits under the body art.
+    function paintPalShadow(canvasContext, bodyLeft, bodyBottom, bodyWidth, shadowColor) {
+        if (!shadowColor) {
+            return;
+        }
+        canvasContext.fillStyle = shadowColor;
+        canvasContext.globalAlpha = SETTINGS.contactShadowAlpha;
+        canvasContext.fillRect(bodyLeft + SETTINGS.contactShadowInsetPixels, bodyBottom,
+            bodyWidth - SETTINGS.contactShadowInsetPixels * 2, 1);
+        canvasContext.globalAlpha = SETTINGS.contactShadowSecondAlpha;
+        canvasContext.fillRect(bodyLeft + SETTINGS.contactShadowSecondInsetPixels,
+            bodyBottom + 1, bodyWidth - SETTINGS.contactShadowSecondInsetPixels * 2, 1);
+        canvasContext.globalAlpha = 1;
+    }
+
+    // Paint the berry's tiny one-row contact shadow just below its 8 x 8 map.
+    function paintBerryShadow(canvasContext, berryLeft, berryTop, shadowColor) {
+        if (!shadowColor) {
+            return;
+        }
+        canvasContext.fillStyle = shadowColor;
+        canvasContext.globalAlpha = SETTINGS.berryShadowAlpha;
+        canvasContext.fillRect(Math.round(berryLeft) + 1,
+            Math.round(berryTop) + BERRY_MAP.length, 6, 1);
+        canvasContext.globalAlpha = 1;
+    }
+
     // Paint a pal body map at scale 1; during a hit squash the map is scaled
     // row by row and column by column so the pixel art stays crisp.
     function paintPalBody(canvasContext, bodyMap, bodyColors, leftX, topY,
@@ -27343,12 +27461,14 @@ syncSoundUI();
         const squash = faceSquashHeightOffset(side);
         const bodyTop = Math.round(centreY) - SETTINGS.paddleHeightPixels / 2 + bob + squash;
         const bodyHeight = SETTINGS.paddleHeightPixels - squash * 2;
-        const normalMap = isTop ? NEWT_MAP : FROG_MAP;
-        const wideMap = isTop ? NEWT_EXPAND_MAP : FROG_EXPAND_MAP;
+        const normalMap = isTop ? AXOLOTL_MAP : FROG_MAP;
+        const wideMap = isTop ? AXOLOTL_EXPAND_MAP : FROG_EXPAND_MAP;
         const bodyMap = expanding ? wideMap : normalMap;
-        const bodyColors = isTop ? NEWT_BODY_COLORS : FROG_BODY_COLORS;
+        const bodyColors = isTop ? AXOLOTL_BODY_COLORS : FROG_BODY_COLORS;
         const bodyWidth = bodyMap[0].length + faceSquashWidthOffset(side);
         const bodyLeft = Math.round(centreX - bodyWidth / 2) + faceLeanPixels(centreX);
+        paintPalShadow(canvasContext, bodyLeft, bodyTop + bodyHeight, bodyWidth,
+            PALETTE.contactShadow);
         paintPalBody(canvasContext, bodyMap, bodyColors, bodyLeft, bodyTop,
             bodyWidth, bodyHeight);
         paintReachGlow(canvasContext, side, bodyLeft, bodyTop, bodyWidth, bodyHeight);
@@ -27363,7 +27483,7 @@ syncSoundUI();
         for (let eyeIndex = 0; eyeIndex < 2; eyeIndex++) {
             const eyeX = eyeIndex === 0 ? eyeOneX : eyeTwoX;
             if (isTop) {
-                // The newt's big eyes sit flat on its body, shine included.
+                // The axolotl's big eyes sit flat on its body, shine included.
                 if (closed) {
                     canvasContext.fillStyle = PALETTE.ink;
                     canvasContext.fillRect(eyeX, eyeY + 1, SETTINGS.eyeSizePixels - 2, 2);
@@ -27471,9 +27591,10 @@ syncSoundUI();
         const berryFrame = motionReduced ? 0
             : Math.floor(playTime / SETTINGS.berryLeafFrameSeconds) % 2;
         const berryMap = berryFrame === 0 ? BERRY_MAP : BERRY_MAP_ALT;
-        paintPixels(canvasContext, berryMap, BERRY_COLORS,
-            Math.round(berryX) - SETTINGS.berryRadiusPixels,
-            Math.round(berryY) - SETTINGS.berryRadiusPixels);
+        const berryLeft = Math.round(berryX) - SETTINGS.berryRadiusPixels;
+        const berryTop = Math.round(berryY) - SETTINGS.berryRadiusPixels;
+        paintBerryShadow(canvasContext, berryLeft, berryTop, PALETTE.contactShadow);
+        paintPixels(canvasContext, berryMap, BERRY_COLORS, berryLeft, berryTop);
     }
 
     // Paint one tinted name bar: YOU on the bottom bank, OPP on the top.
@@ -27482,8 +27603,8 @@ syncSoundUI();
     function paintNameBar(canvasContext, side) {
         const isTop = side === OPP;
         const text = isTop ? "OPP" : "YOU";
-        const tint = isTop ? PALETTE.peach : PALETTE.mint;
-        const shade = isTop ? PALETTE.peachShade : PALETTE.mintShade;
+        const tint = isTop ? PALETTE.axolotl : PALETTE.mint;
+        const shade = isTop ? PALETTE.axolotlShade : PALETTE.mintShade;
         const textY = isTop ? SETTINGS.oppLabelY : SETTINGS.youLabelY;
         const barY = textY - 2;
         const barWidth = onePixelTextWidth(text) + SETTINGS.labelBarPadPixels * 2;
@@ -27551,8 +27672,8 @@ syncSoundUI();
     function paintReachMeter(canvasContext, side) {
         const isTop = side === OPP;
         const reach = reachFor(side);
-        const tint = isTop ? PALETTE.peach : PALETTE.mint;
-        const shade = isTop ? PALETTE.peachShade : PALETTE.mintShade;
+        const tint = isTop ? PALETTE.axolotl : PALETTE.mint;
+        const shade = isTop ? PALETTE.axolotlShade : PALETTE.mintShade;
         const meterX = isTop ? SETTINGS.oppReachMeterStartX
             : SETTINGS.youReachMeterEndX - SETTINGS.reachMeterWidthPixels;
         const meterY = isTop ? SETTINGS.oppReachMeterY : SETTINGS.youReachMeterY;
@@ -27629,9 +27750,11 @@ syncSoundUI();
     // still so the card stays calm (and fully still under reduced motion).
     function paintCardPal(canvasContext, side, leftX, topY) {
         const isTop = side === OPP;
-        const bodyMap = isTop ? NEWT_MAP : FROG_MAP;
-        const bodyColors = isTop ? NEWT_BODY_COLORS : FROG_BODY_COLORS;
+        const bodyMap = isTop ? AXOLOTL_MAP : FROG_MAP;
+        const bodyColors = isTop ? AXOLOTL_BODY_COLORS : FROG_BODY_COLORS;
         const centreX = leftX + bodyMap[0].length / 2;
+        paintPalShadow(canvasContext, leftX, topY + bodyMap.length,
+            bodyMap[0].length, PALETTE.contactShadow);
         paintPixels(canvasContext, bodyMap, bodyColors, leftX, topY);
         const eyeY = isTop ? topY + 3 : topY - 3;
         const eyeOneX = Math.round(centreX) - SETTINGS.eyeInsetPixels;
@@ -27737,7 +27860,7 @@ syncSoundUI();
                 SETTINGS.cardFirstLineY + SETTINGS.cardLineSpaceY * 3, PALETTE.berryRed,
                 null);
         }
-        // Vignette footer: two lily pads, the frog and newt cheering, and
+        // Vignette footer: two lily pads, the frog and axolotl cheering, and
         // the berry they both came to guard, all below the instruction rows.
         paintPixels(canvasContext, LILY_PAD_MAP, LILY_PAD_COLORS,
             SETTINGS.cardVignetteLilyLeftX, SETTINGS.cardVignetteLilyY);
@@ -27751,8 +27874,10 @@ syncSoundUI();
             SETTINGS.cardVignetteLilyY + SETTINGS.lilyFlowerYOffsetPixels);
         paintCardPal(canvasContext, YOU, SETTINGS.cardVignetteFrogLeftX,
             SETTINGS.cardVignetteTopY);
-        paintCardPal(canvasContext, OPP, SETTINGS.cardVignetteNewtLeftX,
+        paintCardPal(canvasContext, OPP, SETTINGS.cardVignetteAxolotlLeftX,
             SETTINGS.cardVignetteTopY);
+        paintBerryShadow(canvasContext, SETTINGS.cardVignetteBerryX,
+            SETTINGS.cardVignetteBerryY, PALETTE.contactShadow);
         paintPixels(canvasContext, BERRY_MAP, BERRY_COLORS,
             SETTINGS.cardVignetteBerryX, SETTINGS.cardVignetteBerryY);
         // Four quiet gold glints surround the berry between the two pals.
@@ -27767,7 +27892,7 @@ syncSoundUI();
             SETTINGS.cardVignetteBerryY - 4, 1, 1);
     }
 
-    // Choose the newt preview's expression for the selected CPU difficulty:
+    // Choose the axolotl preview's expression for the selected CPU difficulty:
     // relaxed EASY, focused wide-eyed MEDIUM and open-eyed, browed HARD.
     function selectPreviewMood() {
         if (difficulty === "easy") {
@@ -27905,7 +28030,7 @@ syncSoundUI();
         paintPixelTextOnePixel(canvasContext, text, centreX, topY, PALETTE.ink, null);
     }
 
-    // Paint the SELECT screen: pond, walls, dressed banks, title, newt
+    // Paint the SELECT screen: pond, walls, dressed banks, title, axolotl
     // preview, illustrated difficulty and map chips, hints and the plaque.
     function paintSelectScreen(canvasContext) {
         paintPond(canvasContext);
@@ -27975,15 +28100,17 @@ syncSoundUI();
         const bob = motionReduced ? 0 : (jumping ? faceBobPixels(side)
             : -Math.round((SETTINGS.waveMidpoint + SETTINGS.waveMidpoint * Math.sin(playTime
                 * SETTINGS.bobSpeedRadiansPerSecond)) * SETTINGS.bobAmplitudePixels));
-        const bodyMap = isTop ? NEWT_MAP : FROG_MAP;
-        const bodyColors = isTop ? NEWT_BODY_COLORS : FROG_BODY_COLORS;
+        const bodyMap = isTop ? AXOLOTL_MAP : FROG_MAP;
+        const bodyColors = isTop ? AXOLOTL_BODY_COLORS : FROG_BODY_COLORS;
         const bodyWidth = SETTINGS.endingPortraitWidthPixels;
         const bodyHeight = SETTINGS.endingPortraitHeightPixels;
         const bodyLeft = Math.round(centreX - bodyWidth / 2);
         const bodyTop = Math.round(centreY - bodyHeight / 2) + bob;
+        paintPalShadow(canvasContext, bodyLeft, bodyTop + bodyHeight, bodyWidth,
+            PALETTE.contactShadow);
         paintPalBody(canvasContext, bodyMap, bodyColors, bodyLeft, bodyTop,
             bodyWidth, bodyHeight);
-        // Big eyes: the frog's bulge above the body, the newt's flat on it.
+        // Big eyes: the frog's bulge above the body, the axolotl's flat on it.
         const eyeY = isTop ? bodyTop + 3 : bodyTop - SETTINGS.eyeSizePixels + 2;
         const eyeOneX = Math.round(centreX) - SETTINGS.eyeInsetPixels;
         const eyeTwoX = Math.round(centreX) + SETTINGS.eyeInsetPixels
@@ -28230,8 +28357,9 @@ syncSoundUI();
         const pond = SETTINGS.palette;
         const width = SETTINGS.stageSizePixels;
         const height = SETTINGS.previewWaterHeight;
-        const previewNewtColors = { "P": pond.peach, "L": pond.peachLight,
-            "S": pond.peachShade, "C": pond.cream, "I": pond.ink };
+        const previewAxolotlColors = { "P": pond.axolotl, "L": pond.axolotlLight,
+            "S": pond.axolotlShade, "F": pond.frill, "H": pond.frillLight,
+            "D": pond.frillShade, "C": pond.cream, "I": pond.ink };
         const previewFrogColors = { "M": pond.mint, "L": pond.mintLight,
             "S": pond.mintShade, "C": pond.cream, "I": pond.ink };
         const previewBerryColors = { "R": pond.berryRed, "H": pond.berryLight,
@@ -28415,39 +28543,41 @@ syncSoundUI();
                 previewDressingColors[item.kind], item.x, item.y, item.flip);
         }
         canvasContext.globalAlpha = 1;
-        // The newt's hand-drawn body with open, bright eyes and a grin.
-        const newtLeft = SETTINGS.previewNewtLeftX;
-        const newtTop = SETTINGS.previewNewtTopY;
-        const newtCentreX = newtLeft + NEWT_MAP[0].length / 2;
-        paintPixels(canvasContext, NEWT_MAP, previewNewtColors, newtLeft, newtTop);
-        const newtEyeY = newtTop + 3;
-        const newtEyeOneX = Math.round(newtCentreX) - SETTINGS.eyeInsetPixels;
-        const newtEyeTwoX = newtEyeOneX + SETTINGS.eyeInsetPixels * 2
+        // The axolotl's hand-drawn body with open, bright eyes and a grin.
+        const axolotlLeft = SETTINGS.previewAxolotlLeftX;
+        const axolotlTop = SETTINGS.previewAxolotlTopY;
+        const axolotlCentreX = axolotlLeft + AXOLOTL_MAP[0].length / 2;
+        paintPalShadow(canvasContext, axolotlLeft, axolotlTop + AXOLOTL_MAP.length,
+            AXOLOTL_MAP[0].length, pond.contactShadow);
+        paintPixels(canvasContext, AXOLOTL_MAP, previewAxolotlColors, axolotlLeft, axolotlTop);
+        const axolotlEyeY = axolotlTop + 3;
+        const axolotlEyeOneX = Math.round(axolotlCentreX) - SETTINGS.eyeInsetPixels;
+        const axolotlEyeTwoX = axolotlEyeOneX + SETTINGS.eyeInsetPixels * 2
             - SETTINGS.eyeSizePixels;
         for (let eyeIndex = 0; eyeIndex < 2; eyeIndex++) {
-            const eyeX = eyeIndex === 0 ? newtEyeOneX : newtEyeTwoX;
+            const eyeX = eyeIndex === 0 ? axolotlEyeOneX : axolotlEyeTwoX;
             canvasContext.fillStyle = pond.cream;
-            canvasContext.fillRect(eyeX, newtEyeY, SETTINGS.eyeSizePixels - 2,
+            canvasContext.fillRect(eyeX, axolotlEyeY, SETTINGS.eyeSizePixels - 2,
                 SETTINGS.eyeSizePixels - 2);
             canvasContext.fillStyle = pond.ink;
-            canvasContext.fillRect(eyeX + 1, newtEyeY + 2,
+            canvasContext.fillRect(eyeX + 1, axolotlEyeY + 2,
                 SETTINGS.pupilSizePixels, SETTINGS.pupilSizePixels);
             canvasContext.fillStyle = pond.cream;
-            canvasContext.fillRect(eyeX + 1, newtEyeY + 2,
+            canvasContext.fillRect(eyeX + 1, axolotlEyeY + 2,
                 SETTINGS.eyeHighlightPixels, SETTINGS.eyeHighlightPixels);
         }
         canvasContext.fillStyle = pond.blush;
-        canvasContext.fillRect(newtLeft + SETTINGS.blushEdgeInsetPixels,
-            newtTop + SETTINGS.blushTopOffsetPixels, SETTINGS.blushSizePixels, 1);
-        canvasContext.fillRect(newtLeft + NEWT_MAP[0].length
+        canvasContext.fillRect(axolotlLeft + SETTINGS.blushEdgeInsetPixels,
+            axolotlTop + SETTINGS.blushTopOffsetPixels, SETTINGS.blushSizePixels, 1);
+        canvasContext.fillRect(axolotlLeft + AXOLOTL_MAP[0].length
             - SETTINGS.blushEdgeInsetPixels - SETTINGS.blushSizePixels,
-            newtTop + SETTINGS.blushTopOffsetPixels, SETTINGS.blushSizePixels, 1);
+            axolotlTop + SETTINGS.blushTopOffsetPixels, SETTINGS.blushSizePixels, 1);
         canvasContext.fillStyle = pond.ink;
-        const newtMouthX = Math.round(newtCentreX) - 3;
-        const newtMouthY = newtTop + 8;
-        canvasContext.fillRect(newtMouthX - 1, newtMouthY - 1, 1, 1);
-        canvasContext.fillRect(newtMouthX + 6, newtMouthY - 1, 1, 1);
-        canvasContext.fillRect(newtMouthX, newtMouthY, 6, 1);
+        const axolotlMouthX = Math.round(axolotlCentreX) - 3;
+        const axolotlMouthY = axolotlTop + 8;
+        canvasContext.fillRect(axolotlMouthX - 1, axolotlMouthY - 1, 1, 1);
+        canvasContext.fillRect(axolotlMouthX + 6, axolotlMouthY - 1, 1, 1);
+        canvasContext.fillRect(axolotlMouthX, axolotlMouthY, 6, 1);
         // The flying berry with its two fading trail marks.
         canvasContext.globalAlpha = SETTINGS.trailAlpha;
         canvasContext.fillStyle = pond.berryLight;
@@ -28457,6 +28587,8 @@ syncSoundUI();
             canvasContext.fillRect(trailSpot.x, trailSpot.y, 2, 2);
         }
         canvasContext.globalAlpha = 1;
+        paintBerryShadow(canvasContext, SETTINGS.previewBerryX,
+            SETTINGS.previewBerryY, pond.contactShadow);
         paintPixels(canvasContext, BERRY_MAP, previewBerryColors,
             SETTINGS.previewBerryX, SETTINGS.previewBerryY);
         // The frog's hand-drawn body with bulging eyes and a smile, near
@@ -28468,6 +28600,8 @@ syncSoundUI();
         const frogEyeOneX = Math.round(frogCentreX) - SETTINGS.eyeInsetPixels;
         const frogEyeTwoX = frogEyeOneX + SETTINGS.eyeInsetPixels * 2
             - SETTINGS.eyeSizePixels;
+        paintPalShadow(canvasContext, frogLeft, frogTop + FROG_MAP.length,
+            FROG_MAP[0].length, pond.contactShadow);
         paintPixels(canvasContext, FROG_MAP, previewFrogColors, frogLeft, frogTop);
         for (let eyeIndex = 0; eyeIndex < 2; eyeIndex++) {
             const eyeX = eyeIndex === 0 ? frogEyeOneX : frogEyeTwoX;
@@ -28667,7 +28801,7 @@ syncSoundUI();
                     endingReplayReady = true;
                     setMessage(youWon
                         ? "you win the pond — tap or any key chooses a new match · R to card"
-                        : "the newt wins — tap or any key chooses a new match · R to card");
+                        : "the axolotl wins — tap or any key chooses a new match · R to card");
                     syncChrome(true);
                 }
             }
@@ -28682,7 +28816,7 @@ syncSoundUI();
         versionNumber: SETTINGS.versionNumber,
         name: "Paddle Pals",
         tagline: "block the berry, win the pond!",
-        concept: "A mint frog and a peach newt rally a red berry across a cozy pond: choose your difficulty and map, slide along your bank, EXPAND to widen your body, and the first pal to four points keeps the pond.",
+        concept: "A mint frog and a light-pink axolotl with neon-pink frills rally a red berry across a cozy pond: choose your difficulty and map, slide along your bank, EXPAND to widen your body, and the first pal to four points keeps the pond.",
         actionLabel: "EXPAND",
         hint: "A / D or arrows move · SPACE or tap to EXPAND · first to four points · ESC shelf",
         previewPaint: paintPreview,
