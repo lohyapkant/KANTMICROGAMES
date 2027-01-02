@@ -6,13 +6,13 @@
   Repository : https://github.com/lohyapkant/KANTMICROGAMES
   Play online: https://kantmicrogames.lohyapkant.workers.dev/
   Hosting    : Cloudflare Workers (https://workers.cloudflare.com/)
-  Current    : build 095-20270101 — PADDLEPALS v8: the opponent is now a
-               light-pink axolotl with three feathery neon-pink frills
-               on each side, subtle faux contact shadows sit under both
-               pals and the berry, and wall plants sway gently on the
-               breeze on POND, NIGHT and AUTUMN. The shelf guide, the
-               how-to card, the select screen, the shelf preview and the
-               docs follow; the other thirteen modules stay
+  Current    : build 096-20270102 — planning-safe manifest and drift tooling:
+               the audit manifest records planning files in section 11 and
+               never pins them; newest manifests check tracked-file coverage
+               across sections 1 and 11; verify.py reports planning drift
+               as informational and pinned drift for review, and prints a
+               non-failing NOTE for unfinished builds; no game content or
+               pinned shell region changed. The fourteen modules stay
                byte-identical and frozen.
   Names      : project and on-screen brand KANTMICROGAMES ·
                save keys and the console tag use the KANTMICROGAMES prefix
@@ -2214,7 +2214,7 @@
 
 const APP = {
     name: "KANTMICROGAMES",
-    fileVersion: "095-20270101",       // build number of THIS one-file app
+    fileVersion: "096-20270102",       // build number of THIS one-file app
     savePrefix: "KANTMICROGAMES."      // best scores live at prefix + GAMEID + ".best"
 };
 
